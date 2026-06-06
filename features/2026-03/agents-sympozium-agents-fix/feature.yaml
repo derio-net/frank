@@ -1,0 +1,8 @@
+fr_schema: 1
+base: 8495ce3dfaa1150452a6956140fa47bfa35b7821
+heads:
+- 184593f61d27632db097b00ac9bb5b2ea474b763
+formerly:
+  features:
+  - 2026-03-10--agents--sympozium-agents-fix
+  spec: 2026-03-10--agents--sympozium-agents-fix
