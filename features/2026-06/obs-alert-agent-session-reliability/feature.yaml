@@ -1,0 +1,10 @@
+fr_schema: 1
+base: c0889a38cfa8aa568ad43979cf73d9054eefeff4
+heads:
+- b519c5e5fe17035fd6edda374abbe5d90553a0c3
+formerly:
+  features:
+  - 2026-06-17--obs--alert-agent-session-reliability
+  spec: 2026-06-17--obs--alert-agent-session-reliability
+  plans:
+    obs-alert-agent-session-reliability: 2026-06-17--obs--alert-agent-session-reliability
