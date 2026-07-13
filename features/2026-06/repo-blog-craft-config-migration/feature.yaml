@@ -1,0 +1,10 @@
+fr_schema: 1
+base: 19534e18c770d88fcdcfd29e5e0b2afd93ed65a4
+heads:
+- df8a6efc97b177a0c6e88d5c61f0115effd1328b
+formerly:
+  features:
+  - 2026-06-30--repo--blog-craft-config-migration
+  spec: 2026-06-30--repo--blog-craft-config-migration
+  plans:
+    frank-blog-craft-p7: 2026-06-30-frank-blog-craft-p7
