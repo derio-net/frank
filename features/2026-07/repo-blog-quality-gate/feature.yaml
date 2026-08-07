@@ -1,0 +1,10 @@
+fr_schema: 1
+base: 4b1ae980e1edfc407b2ad7414cf20f9af13226f9
+heads:
+- 62aeb2f322f99c252fab6387cec701ac0f361756
+formerly:
+  features:
+  - 2026-07-28--repo--blog-quality-gate
+  spec: 2026-07-28--repo--blog-quality-gate
+  plans:
+    blog-quality-gate: 2026-07-28-blog-quality-gate
