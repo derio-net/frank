@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/obs-pipelinerun-failure-alerting
+base: 58f616bb93b96fca3ea97e40b2ea120c600bbbf6
+heads:
+- 05d88d04d27af73d4bc309652f42fe463ac65da1
+formerly:
+  features:
+  - feat__obs-pipelinerun-failure-alerting
+  - 2026-09-13--obs--pipelinerun-failure-alerting
+  spec: 2026-09-13--obs--pipelinerun-failure-alerting
+  plans:
+    obs-pipelinerun-failure-alerting: 2026-09-13--obs--pipelinerun-failure-alerting
+  runs:
+    obs-pipelinerun-failure-alerting: 2026-09-13-feat-obs-pipelinerun-failure-alerting
+  acceptance_merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
+  merge_records:
+  - base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+    heads:
+    - 1f71e5920455bff907fe4dd91641fa0ef5565046
+    merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
