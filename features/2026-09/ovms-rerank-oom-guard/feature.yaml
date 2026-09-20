@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: fix/ovms-rerank-oom-guard
+base: 725158fcbf448ba0ce03ab30b594502f94e3ee67
+heads:
+- b7bd6888c290fa9314c663d24283e3b2c7167559
+formerly:
+  features:
+  - fix__ovms-rerank-oom-guard
+  - 2026-09-11--infer--ovms-rerank-batch-guard
+  spec: 2026-09-11--infer--ovms-rerank-batch-guard
+  plans:
+    infer-ovms-rerank-batch-guard: 2026-09-11--infer--ovms-rerank-batch-guard
+  runs:
+    ovms-rerank-oom-guard: 2026-09-11-fix-ovms-rerank-oom-guard
+  acceptance_merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
+  merge_records:
+  - base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+    heads:
+    - 1f71e5920455bff907fe4dd91641fa0ef5565046
+    merged: 1f71e5920455bff907fe4dd91641fa0ef5565046

@@ -1,0 +1,19 @@
+schema_version: 2
+run: 2026-09-11-fix-ovms-rerank-oom-guard
+captures:
+- host: h-b3aa9ea1
+  harness: unknown
+  mode: host-worktree
+  captured_at: '2026-09-11T12:54:17+00:00'
+  at:
+  - migrated
+  sessions:
+  - session: phase/1/implement-phase#1
+    models: {}
+    activity: {}
+    steps:
+      implement:
+        usd: null
+        turns: null
+    briefs:
+      phase/1/implement-phase: 1221
