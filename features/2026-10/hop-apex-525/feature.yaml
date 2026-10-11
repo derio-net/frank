@@ -1,0 +1,9 @@
+fr_schema: 1
+base: e885f57fe187865109711f3c72901b25695e4871
+heads:
+- 35fed4c1a00508c8d2d85b2042be0b61a0948b0c
+formerly:
+  features:
+  - debug-2026-10-10-hop-apex-525
+  debug:
+    hop-apex-525: 2026-10-10-hop-apex-525
