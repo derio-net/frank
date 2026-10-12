@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/batch-pc1-hdd-longhorn
+base: 46af8cf45346d91bfe2b684327820dda640a98f1
+heads:
+- 7db03057c3a8b63ae0000821e9af974c81a8b47e
+formerly:
+  features:
+  - feat__batch-pc1-hdd-longhorn
+  - 2026-10-11--stor--pc1-hdd-longhorn
+  spec: 2026-10-11--stor--pc1-hdd-longhorn
+  plans:
+    stor-pc1-hdd-longhorn: 2026-10-11--stor--pc1-hdd-longhorn
+  runs:
+    batch-pc1-hdd-longhorn: 2026-10-11-feat-batch-pc1-hdd-longhorn
+  acceptance_merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
+  merge_records:
+  - base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+    heads:
+    - 1f71e5920455bff907fe4dd91641fa0ef5565046
+    merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
