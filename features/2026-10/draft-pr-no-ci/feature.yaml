@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 7db03057c3a8b63ae0000821e9af974c81a8b47e
+heads:
+- 70bf8ab5249a5d4da8c3df12fa44c5a396ddfed0
+formerly:
+  features:
+  - debug-2026-10-12-draft-pr-no-ci
+  debug:
+    draft-pr-no-ci: 2026-10-12-draft-pr-no-ci
