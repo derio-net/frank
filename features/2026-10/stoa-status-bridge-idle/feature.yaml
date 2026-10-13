@@ -1,0 +1,9 @@
+fr_schema: 1
+base: bda3b7a045a09b039eff414e371d8087ad24a6d4
+heads:
+- 5eb1f48fde889ec6190de4bca556430e73843947
+formerly:
+  features:
+  - debug-2026-10-13-stoa-status-bridge-idle
+  debug:
+    stoa-status-bridge-idle: 2026-10-13-stoa-status-bridge-idle
