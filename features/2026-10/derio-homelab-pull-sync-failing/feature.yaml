@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 63537c701a6329d3b4a2a6dc8ed4effcbb5e2ae6
+heads:
+- b55178063ac8a8323d1f721db1de7e0992a76015
+formerly:
+  features:
+  - debug-2026-10-13-derio-homelab-pull-sync-failing
+  debug:
+    derio-homelab-pull-sync-failing: 2026-10-13-derio-homelab-pull-sync-failing
