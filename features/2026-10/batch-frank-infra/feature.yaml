@@ -1,0 +1,9 @@
+fr_schema: 1
+base: f5d47013a846361967ca4b98068f813cecd36076
+heads:
+- bb257bcb12cd1ba9c800b696bcdc908312c8decf
+formerly:
+  features:
+  - debug-2026-10-11-batch-frank-infra
+  debug:
+    batch-frank-infra: 2026-10-11-batch-frank-infra
