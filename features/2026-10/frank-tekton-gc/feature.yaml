@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 75da68fc6357d9a7d036058f64779dc164a8d179
+heads:
+- e8929524aabbbdfb3a4dd1002fbe19e3747e3e2b
+formerly:
+  features:
+  - debug-2026-10-12-frank-tekton-gc
+  debug:
+    frank-tekton-gc: 2026-10-12-frank-tekton-gc
