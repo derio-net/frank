@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 125b64dc4540cb762edd66f9f85f7f53b7819ad3
+heads:
+- 4628313a44b809aca352c620cb5b8bf5ce8b9cbf
+formerly:
+  features:
+  - debug-2026-10-14-cicd-delivery-relative-target-urls
+  debug:
+    cicd-delivery-relative-target-urls: 2026-10-14-cicd-delivery-relative-target-urls
