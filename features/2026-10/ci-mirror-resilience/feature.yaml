@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 4628313a44b809aca352c620cb5b8bf5ce8b9cbf
+heads:
+- 3336a32e3d96562c75258d116e458ebc1a3d19a5
+formerly:
+  features:
+  - debug-2026-10-12-ci-mirror-resilience
+  debug:
+    ci-mirror-resilience: 2026-10-12-ci-mirror-resilience
