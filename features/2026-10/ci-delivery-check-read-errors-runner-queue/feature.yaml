@@ -1,0 +1,9 @@
+fr_schema: 1
+base: edf27bc90828283159730a244a74a3153bf4c667
+heads:
+- 06ebd831917139213a162dab1efcb811c396e6ee
+formerly:
+  features:
+  - debug-ci-delivery-check-read-errors-runner-queue
+  debug:
+    ci-delivery-check-read-errors-runner-queue: ci-delivery-check-read-errors-runner-queue
