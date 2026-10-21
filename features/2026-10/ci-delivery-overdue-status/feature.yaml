@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 6856fa26051a614ed81cae4a195a2d14becf7974
+heads:
+- b973160176a173673d60d50330647b18b1a761b2
+formerly:
+  features:
+  - debug-2026-10-19-ci-delivery-overdue-status
+  debug:
+    ci-delivery-overdue-status: 2026-10-19-ci-delivery-overdue-status
