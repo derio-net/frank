@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/batch-frank-alert-gaps
+base: d65aaba6ba9922c77a5691e017a6a4a2902440a6
+heads:
+- 8c9752d7b756434df5fe3e0c12ab1f292979fbdc
+formerly:
+  features:
+  - feat__batch-frank-alert-gaps
+  - 2026-10-10--obs--frank-alert-gaps
+  spec: 2026-10-10--obs--frank-alert-gaps
+  plans:
+    obs-frank-alert-gaps: 2026-10-10--obs--frank-alert-gaps
+  runs:
+    batch-frank-alert-gaps: 2026-10-10-feat-batch-frank-alert-gaps
+  acceptance_merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
+  merge_records:
+  - base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+    heads:
+    - 1f71e5920455bff907fe4dd91641fa0ef5565046
+    merged: 1f71e5920455bff907fe4dd91641fa0ef5565046
