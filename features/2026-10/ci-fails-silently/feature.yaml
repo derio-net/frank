@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 6dd35ed659b670b56a7373e96c24dc7a8b4c0af7
+heads:
+- 7fbb0168386add8e0905eaf2994944affd8b363d
+formerly:
+  features:
+  - debug-2026-10-13-ci-fails-silently
+  debug:
+    ci-fails-silently: 2026-10-13-ci-fails-silently
