@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-05-05--repo--blog-craft-skill-package
+spec: 2026-05-05--repo--blog-craft-skill-design.md
+target_repo: derio-net/blog-craft
+created: '2026-05-05'
