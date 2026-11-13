@@ -1,0 +1,153 @@
+schema_version: 2
+phase:
+  number: 6
+  title: CI drift gate + post-deploy checklist
+  tag: agentic
+  depends_on:
+  - 5
+  tracking_issue: null
+tasks:
+- number: 1
+  title: Wire --check into the blog CI workflow
+  steps:
+  - id: P6.T1.S1
+    text: |-
+      Read `.github/workflows/deploy-blog.yml` to find the right insertion point — somewhere BEFORE the `hugo --minify` step, so a drift detection short-circuits the build:
+
+      ```bash
+      cat .github/workflows/deploy-blog.yml
+      ```
+
+      Identify the job that runs Hugo build. The `--check` step needs Python + PyYAML; add a setup-python step if not already present, then the check step.
+  - id: P6.T1.S2
+    text: |-
+      Edit `.github/workflows/deploy-blog.yml` to add the drift check. Insert before the `hugo --minify` (or equivalent) step:
+
+      ```yaml
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: '3.12'
+
+            - name: Install dossier-sync deps
+              run: pip install pyyaml
+
+            - name: Check dossier ↔ blog/data/papers sync
+              run: python scripts/sync-dossier-to-data.py --check
+      ```
+
+      (If `actions/setup-python` is already present elsewhere in the job, skip its block.)
+  - id: P6.T1.S3
+    text: |-
+      Commit and push:
+
+      ```bash
+      git add .github/workflows/deploy-blog.yml
+      git commit -m "ci(blog): fail on dossier ↔ data-file drift"
+      git push origin HEAD
+      ```
+
+      Watch the workflow run:
+
+      ```bash
+      gh run watch
+      ```
+
+      Expected: the new "Check dossier ↔ blog/data/papers sync" step passes (exit 0).
+  - id: P6.T1.S4
+    text: |-
+      Negative test (optional but worth it) — on a throwaway branch, tamper with one data file and verify CI fails with the expected diff:
+
+      ```bash
+      git checkout -b drift-negative-test
+      echo "primary_sources: []" > blog/data/papers/09-secrets-bootstrap.yaml
+      git add blog/data/papers/09-secrets-bootstrap.yaml
+      git commit -m "test: intentional drift"
+      git push -u origin drift-negative-test
+      gh run watch
+      ```
+
+      Expected: the check step fails with stderr containing a unified diff for `09-secrets-bootstrap.yaml`. After verification, delete the branch:
+
+      ```bash
+      git checkout main
+      git branch -D drift-negative-test
+      git push origin :drift-negative-test
+      ```
+- number: 2
+  title: Post-deploy checklist (meta/repo layer — most steps skipped)
+  steps:
+  - id: P6.T2.S1
+    text: |-
+      Per `docs/superpowers/plan-config.yaml`, `skip_when: meta/repo layer` applies to this plan. Skipped steps (no action):
+
+      - Step 1 (expose externally): N/A — no new service.
+      - Step 2 (building blog post): SKIP — meta improvement to existing series.
+      - Step 3 (operating blog post): SKIP — same reason.
+      - Step 4 (update README): SKIP — internal infra change.
+      - Step 5 (sync runbook): SKIP — no manual-operation blocks in this plan.
+
+      One action remains:
+
+      - Step 6 (update plan status): set the plan's `Status:` to `Complete` in `_meta.yaml` (or wherever the status field surfaces — v2 plans track via `vk plan edit` or by editing the meta).
+  - id: P6.T2.S2
+    text: |-
+      Mark plan complete:
+
+      ```bash
+      vk plan edit docs/superpowers/plans/2026-05-23--repo--paper-bibliography-rendering --complete
+      ```
+
+      (If `vk plan edit` does not support `--complete` directly, set the status field manually in `_meta.yaml` or via the per-phase tick-all flow.)
+
+      Verify in the spec's Implementation Plans table that the row now shows the plan as complete:
+
+      ```bash
+      grep "paper-bibliography-rendering" docs/superpowers/specs/2026-05-22--repo--paper-bibliography-rendering-design.md
+      ```
+state:
+  steps:
+    P6.T1.S1:
+      state: x
+      ticked_at: '2026-05-22T23:00:11+00:00'
+      note: 'Read .github/workflows/deploy-blog.yml. build-pages job runs Hugo. setup-python
+        NOT present. Insert point: between Setup Hugo and Build.'
+    P6.T1.S2:
+      state: x
+      ticked_at: '2026-05-22T23:00:24+00:00'
+      note: 'Added 3 steps between Setup Hugo and Build: Setup Python (3.12), Install
+        dossier-sync deps (pip install pyyaml), Check dossier ↔ blog/data/papers sync
+        (python scripts/sync-dossier-to-data.py --check). YAML parses cleanly.'
+    P6.T1.S3:
+      state: x
+      ticked_at: '2026-05-22T23:00:57+00:00'
+      note: 'DEVIATION: workflow only triggers on push to main (push.branches: [main]);
+        pushing to bibliography-rendering will NOT fire a run, so ''gh run watch''
+        is skipped. Live verification deferred to PR merge time. Substitute local
+        validation: (a) YAML parse OK; (b) ''uv run --with pyyaml python scripts/sync-dossier-to-data.py
+        --check'' exit 0 (no drift, prior phases in sync). Committed 85a5ad4. Push
+        to origin/bibliography-rendering performed.'
+    P6.T1.S4:
+      state: '-'
+      ticked_at: '2026-05-22T23:01:07+00:00'
+      note: 'SKIPPED: workflow only triggers on push.branches: [main], so a throwaway
+        feature branch with intentional drift would not fire CI. Per Phase 6 instructions,
+        negative test is skipped; the drift gate''s live exercise happens at PR merge.'
+    P6.T2.S1:
+      state: x
+      ticked_at: '2026-05-22T23:01:28+00:00'
+      note: 'All meta/repo skips confirmed: no new service (no IngressRoute / homepage
+        tile); no blog posts (meta improvement to existing pipeline); no README update
+        (internal infra); no runbook sync (no manual-operation blocks in any phase).
+        Sole action: mark plan complete.'
+    P6.T2.S2:
+      state: x
+      ticked_at: '2026-05-22T23:01:42+00:00'
+      note: vk plan edit has no --complete flag; uses --complete-phase per phase.
+        v2 plans have no plan-wide status field in _meta.yaml — completion is encoded
+        as state.completion.at being set on every phase. Phase 6 to be marked complete
+        next via --complete-phase 6.
+  completion:
+    at: '2026-05-22T23:02:05+00:00'
+    note: null
+    observed_prs: []
