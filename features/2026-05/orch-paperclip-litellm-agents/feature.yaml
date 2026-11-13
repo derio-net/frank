@@ -1,0 +1,10 @@
+fr_schema: 1
+base: dc1b61ae216ade97adf123e8e88b14187db7a205
+heads:
+- 7281e0e58fe45d7421d4972148e16183bf06a6eb
+formerly:
+  features:
+  - 2026-05-17--orch--paperclip-litellm-agents
+  spec: 2026-05-17--orch--paperclip-litellm-agents
+  plans:
+    orch-paperclip-litellm-agents: 2026-05-17--orch--paperclip-litellm-agents
