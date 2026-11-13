@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-03-30--agents--secure-agent-pod
+spec: 2026-03-30--agents--secure-agent-pod-design.md
+target_repo: derio-net/frank
+created: '2026-03-30'
