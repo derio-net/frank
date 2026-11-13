@@ -1,0 +1,11 @@
+fr_schema: 1
+base: dc1b61ae216ade97adf123e8e88b14187db7a205
+heads:
+- 7281e0e58fe45d7421d4972148e16183bf06a6eb
+formerly:
+  features:
+  - 2026-05-04--cicd--stoa-gitea-primary
+  spec: 2026-05-04--cicd--stoa-gitea-primary
+  plans:
+    cicd-stoa-gitea-primary: 2026-05-05--cicd--stoa-gitea-primary
+    cicd-stoa-gitea-primary-rework-1: 2026-05-05--cicd--stoa-gitea-primary-rework-1
