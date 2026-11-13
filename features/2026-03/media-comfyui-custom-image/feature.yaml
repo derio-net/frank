@@ -1,0 +1,11 @@
+fr_schema: 1
+base: dc1b61ae216ade97adf123e8e88b14187db7a205
+heads:
+- 7281e0e58fe45d7421d4972148e16183bf06a6eb
+formerly:
+  features:
+  - 2026-03-16--media--comfyui-custom-image
+  spec: 2026-03-16--media--comfyui-custom-image
+  plans:
+    media-comfyui-gpu-switcher: 2026-03-14--media--comfyui-gpu-switcher
+    media-comfyui-custom-image: 2026-03-16--media--comfyui-custom-image
