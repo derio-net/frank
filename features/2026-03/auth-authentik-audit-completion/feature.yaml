@@ -1,0 +1,9 @@
+fr_schema: 1
+base: dc1b61ae216ade97adf123e8e88b14187db7a205
+heads:
+- 7281e0e58fe45d7421d4972148e16183bf06a6eb
+formerly:
+  features:
+  - 01.files.files
+  plans:
+    auth-authentik-audit-completion: 2026-03-22--auth--authentik-audit-completion
