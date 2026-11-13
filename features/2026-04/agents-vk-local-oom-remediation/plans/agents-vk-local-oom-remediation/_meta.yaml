@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-04-30--agents--vk-local-oom-remediation
+spec: 2026-04-30--agents--vk-local-oom-remediation-design.md
+target_repo: derio-net/frank
+created: '2026-04-30'

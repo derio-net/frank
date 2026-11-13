@@ -1,0 +1,74 @@
+schema_version: 2
+phase:
+  number: 5
+  title: Soak + dial-back assessment
+  tag: manual
+  depends_on:
+  - 1
+  - 2
+  - 3
+  - 4
+  tracking_issue: https://github.com/derio-net/frank/issues/156
+tasks:
+- number: 1
+  title: Collect soak data
+  steps:
+  - id: P5.T1.S1
+    text: |-
+      Daily checks
+
+
+        For 14 days from Phase 4 Task 2 merge:
+
+      ```bash
+      # Restart count (must remain at the Phase 1 baseline)
+      kubectl -n secure-agent-pod get pod -l app=secure-agent-pod \
+        -o jsonpath='{.items[0].status.containerStatuses[?(@.name=="vk-local")].restartCount}'
+
+      # Daily p99 working-set
+      # (run in Grafana — or curl vmsingle from inside-cluster)
+      quantile_over_time(0.99, container_memory_working_set_bytes{namespace="secure-agent-pod", container="vk-local"}[1d])
+
+      # Queue depth peak
+      max_over_time(vibekanban_queued_executions[1d])
+      ```
+  - id: P5.T1.S2
+    text: |-
+      Record findings
+
+
+      Append a `## Phase 5 Soak Log` section at the bottom of this plan, one row per day.
+- number: 2
+  title: Decision and follow-up PR
+  steps:
+  - id: P5.T2.S1
+    text: |-
+      After 14 days, choose one outcome and document the rationale:
+
+
+        - **(a) Keep 8 Gi.** Document p99 RSS + max queue depth in the plan. No code change.
+        - **(b) Dial back to 3 Gi.** Open a PR editing `apps/secure-agent-pod/manifests/deployment.yaml` from `8Gi` to `3Gi`. Cite Phase 5 p99 as evidence.
+        - **(c) Raise the cap.** Open a PR editing the env var value (e.g., 4 → 6). Cite sustained queue depth as evidence.
+
+        Outcome (a), (b), or (c) is permitted; the success criterion is not "the limit must shrink", it is "we know which choice the data supports."
+
+      ---
+state:
+  steps:
+    P5.T1.S1:
+      state: x
+      ticked_at: '2026-05-16'
+      note: Auto-collected by scripts/phase5-soak-daily.sh via supercronic (0 8 * * * UTC, kali sibling container). 14 days, zero OOMKills, zero container restarts.
+    P5.T1.S2:
+      state: x
+      ticked_at: '2026-05-16'
+      note: Soak log recorded in _prose.md. p99 RSS peaked 2.95 GiB (Day 2, queue=3); median ~1.1 GiB; Day 14 = 0.19 GiB.
+    P5.T2.S1:
+      state: x
+      ticked_at: '2026-05-16'
+      note: "Outcome (b): dial back to 4 Gi. vk-local limits.memory: 8Gi → 4Gi (PR #264). 14-day p99 peaked 2.95 GiB; 4 Gi provides ~35% headroom as a buffer given low workload activity during the soak window. Zero OOMKills, zero restarts across the full window."
+  completion:
+    at: '2026-05-16'
+    note: Phase 5 soak complete. Outcome (b) implemented in PR #264 (4 Gi with buffer).
+    observed_prs:
+    - https://github.com/derio-net/frank/pull/264
