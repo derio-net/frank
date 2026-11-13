@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 68e63cd27147aa82b3bdf9ef62904be48ff40b11
+heads:
+- 4eb569c0b0715c5baabbe6b8ce0752bd58a2709b
+formerly:
+  features:
+  - debug-2026-11-12-headplane-secret-from-sops
+  debug:
+    headplane-secret-from-sops: 2026-11-12-headplane-secret-from-sops
