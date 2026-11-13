@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-03-08--repo--declarative-drift-remediation
+spec: 2026-03-08--repo--declarative-drift-remediation-design.md
+target_repo: derio-net/frank
+created: '2026-03-08'
