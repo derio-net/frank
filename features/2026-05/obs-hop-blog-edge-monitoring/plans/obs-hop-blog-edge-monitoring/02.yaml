@@ -1,0 +1,591 @@
+schema_version: 2
+phase:
+  number: 2
+  title: Blog analytics — GoatCounter on Frank, Hugo snippet, counter.derio.net route,
+    dashboard
+  tag: agentic
+  depends_on:
+  - 1
+  tracking_issue: null
+tasks:
+- number: 1
+  title: Deploy GoatCounter on Frank
+  steps:
+  - id: P2.T1.S1
+    text: |-
+      GoatCounter has no first-party Helm chart. Inspect the upstream
+      container image and identify the canonical config:
+
+      ```bash
+      docker run --rm zgoat/goatcounter:latest goatcounter help serve | head -30
+      ```
+
+      Required: `-db sqlite+/data/goatcounter.sqlite3`, `-listen :8080`,
+      `-tls none` (TLS is terminated by Caddy on Hop and Traefik on
+      Frank), `-domain counter.derio.net,counter.cluster.derio.net`.
+  - id: P2.T1.S2
+    text: |-
+      Create `apps/goatcounter/manifests/deployment.yaml`, `service.yaml`,
+      `pvc.yaml`, `configmap.yaml`. Single-replica Deployment, RWO PVC
+      (Longhorn, 1 Gi), Service of type LoadBalancer with annotation
+      `lbipam.cilium.io/ips: 192.168.55.224`.
+
+      Key Deployment spec:
+
+      ```yaml
+      spec:
+        replicas: 1
+        strategy: { type: Recreate }  # RWO PVC
+        template:
+          spec:
+            containers:
+              - name: goatcounter
+                image: zgoat/goatcounter:<PINNED-VERSION>
+                args:
+                  - serve
+                  - -db=sqlite+/data/goatcounter.sqlite3
+                  - -listen=:8080
+                  - -tls=none
+                  - -domain=counter.derio.net,counter.cluster.derio.net
+                ports: [{ containerPort: 8080, name: http }]
+                volumeMounts:
+                  - { name: data, mountPath: /data }
+                resources:
+                  requests: { cpu: 20m, memory: 40Mi }
+                  limits: { memory: 128Mi }
+            volumes:
+              - name: data
+                persistentVolumeClaim: { claimName: goatcounter-data }
+      ```
+
+      **Note on real-client-IP:** GoatCounter parses `X-Forwarded-For` / `X-Real-Ip` automatically when a proxy is upstream (per upstream docs at arp242/goatcounter — no flag required). Caddy's `reverse_proxy` sets `X-Forwarded-For` by default, so the real reader IP propagates without extra config. Verify post-deploy by hitting the blog and inspecting the GoatCounter "Locations" panel for non-Hop countries.
+  - id: P2.T1.S3
+    text: |-
+      Create `apps/root/templates/goatcounter.yaml` (Application CR,
+      raw-manifests source, namespace `goatcounter-system`). Add
+      `apps/root/templates/ns-goatcounter.yaml`.
+
+      Commit, push, wait for sync:
+
+      ```bash
+      git add apps/goatcounter/ apps/root/templates/goatcounter.yaml apps/root/templates/ns-goatcounter.yaml
+      git commit -m "feat(obs): deploy goatcounter analytics backend"
+      git push origin HEAD
+      argocd app wait goatcounter --port-forward --port-forward-namespace argocd --health --timeout 300
+      ```
+  - id: P2.T1.S4
+    text: |-
+      Verify the Service got LB IP 192.168.55.224:
+
+      ```bash
+      kubectl get svc -n goatcounter-system goatcounter
+      # Expected EXTERNAL-IP: 192.168.55.224
+      ```
+
+      Bootstrap the first user via the GoatCounter CLI inside the Pod:
+
+      ```bash
+      kubectl exec -n goatcounter-system deploy/goatcounter -- \
+        goatcounter db create site -vhost counter.cluster.derio.net -user.email <YOUR-EMAIL> -user.password <STRONG-PW>
+      ```
+
+      **Manual operation block** (will be synced to runbook by /sync-runbook
+      in phase 6):
+
+      ```yaml
+      # manual-operation
+      id: obs-goatcounter-bootstrap-first-site
+      layer: obs
+      app: goatcounter
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 2, task 1, after initial deploy
+      why_manual: SQLite DB seeding cannot be expressed declaratively;
+        admin user creation needs an interactive password.
+      commands:
+        - kubectl exec -n goatcounter-system deploy/goatcounter -- goatcounter db create site -vhost counter.cluster.derio.net -user.email <email> -user.password <pw>
+      verify:
+        - curl -sI https://counter.cluster.derio.net | grep -E '^HTTP'
+      status: pending
+      ```
+- number: 2
+  title: Register the new LB IP and add the IngressRoute for the admin UI
+  steps:
+  - id: P2.T2.S1
+    text: |-
+      Update `agents/rules/frank-infrastructure.md`. Add a row to the
+      Frank Cluster Services table:
+
+      ```
+      | GoatCounter | 192.168.55.224 | Cilium L2 LoadBalancer (port 8080) |
+      ```
+
+      Insert in numeric IP order (after the row for `.223`).
+  - id: P2.T2.S2
+    text: |-
+      Add a Traefik IngressRoute in `apps/traefik/manifests/ingressroutes.yaml`
+      for `counter.cluster.derio.net` (mesh-only with Authentik
+      forward-auth). Follow existing patterns from other mesh-only routes
+      in the same file. Use the `authentik-forwardauth` middleware.
+  - id: P2.T2.S3
+    text: |-
+      Add an Authentik proxy provider entry to
+      `apps/authentik-extras/manifests/blueprints-cluster-proxy-providers.yaml`.
+      Follow the `forward_single` mode pattern (include `invalidation_flow`,
+      `redirect_uris` as object array, `signing_key` UUID — per the
+      authentik gotcha in `agents/rules/frank-gotchas.md`).
+
+      The cluster blueprint ConfigMap is already registered in
+      `apps/authentik/values.yaml` → `blueprints.configMaps:`. Verify before
+      editing:
+
+      ```bash
+      grep -A 3 blueprints apps/authentik/values.yaml
+      ```
+
+      Expected: an entry for `authentik-cluster-blueprints` (or similar). If
+      missing, add it — otherwise the new provider blueprint will silently
+      fail to apply (Authentik blueprints mount in the worker pod via
+      `blueprints.configMaps`, not via Application sync).
+  - id: P2.T2.S4
+    text: |-
+      Commit, push, wait for sync. Then run the **manual** outpost-
+      provider assignment from `agents/rules/frank-argocd.md`:
+
+      ```bash
+      kubectl exec -n authentik deploy/authentik-server -- python -c "
+      import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','authentik.root.settings')
+      import django; django.setup()
+      from authentik.providers.proxy.models import ProxyProvider
+      from authentik.outposts.models import Outpost
+      outpost = Outpost.objects.get(name='authentik Embedded Outpost')
+      provider = ProxyProvider.objects.get(name='goatcounter')
+      outpost.providers.add(provider)
+      print(f'Added {provider.name} to {outpost.name}')
+      "
+      ```
+
+      **Manual operation block:**
+
+      ```yaml
+      # manual-operation
+      id: obs-goatcounter-authentik-outpost
+      layer: obs
+      app: authentik
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 2, task 2, after proxy provider blueprint syncs
+      why_manual: Authentik blueprints cannot mutate the embedded outpost's
+        provider list without replacing existing assignments.
+      commands:
+        - kubectl exec -n authentik deploy/authentik-server -- python -c "<see plan text>"
+      verify:
+        - curl -sI https://counter.cluster.derio.net | grep -E 'set-cookie.*authentik'
+      status: pending
+      ```
+  - id: P2.T2.S5
+    text: |-
+      Verify the mesh-only UI works:
+
+      ```bash
+      # From a mesh-connected machine
+      curl -sI https://counter.cluster.derio.net | head -3
+      # Expected: redirect to authentik login OR 200 if already authenticated
+      ```
+
+      Log in via browser, complete the GoatCounter setup wizard for
+      `blog.derio.net/frank` if not already done via CLI in T1.S4.
+- number: 3
+  title: Add counter.derio.net route to Hop's Caddy and create DNS record
+  steps:
+  - id: P2.T3.S1
+    text: |-
+      Edit `clusters/hop/apps/caddy/manifests/configmap.yaml`. Append a
+      new site block before the `# --- Private routes ---` section:
+
+      ```caddyfile
+      # Analytics ingest endpoint — reverse-proxies over Tailscale mesh
+      # to GoatCounter on Frank (LB IP 192.168.55.224)
+      counter.derio.net {
+        reverse_proxy 192.168.55.224:8080
+      }
+      ```
+  - id: P2.T3.S2
+    text: |-
+      Create a Cloudflare DNS record:
+
+      - Type: A
+      - Name: counter.derio.net
+      - Value: <Hop's public IPv4>  (same as the existing
+        `blog.derio.net` and `headscale.hop.derio.net` records)
+      - Proxy: DNS only (orange cloud OFF — Caddy needs to see the real
+        client IP; matches the pattern used by other Hop public routes).
+
+      **Manual operation block:**
+
+      ```yaml
+      # manual-operation
+      id: obs-dns-counter-derio-net
+      layer: obs
+      app: cloudflare-dns
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 2, task 3, before commit so cert challenge can succeed
+      why_manual: DNS is managed in Cloudflare console, not GitOps.
+      commands:
+        - "(Cloudflare UI) Create A record counter.derio.net → $HOP_IP"
+      verify:
+        - "dig +short counter.derio.net"
+      status: pending
+      ```
+  - id: P2.T3.S3
+    text: |-
+      Commit, push, wait for Caddy to roll. Caddy will request a Let's
+      Encrypt cert via the existing DNS challenge.
+
+      ```bash
+      git add clusters/hop/apps/caddy/manifests/configmap.yaml
+      git commit -m "feat(obs): add counter.derio.net analytics ingest route"
+      git push origin HEAD
+      # Hop ArgoCD will sync the ConfigMap; restart Caddy:
+      source .env_hop
+      kubectl rollout restart deploy/caddy -n caddy-system
+      kubectl rollout status deploy/caddy -n caddy-system --timeout 120s
+      ```
+  - id: P2.T3.S4
+    text: |-
+      End-to-end smoke test:
+
+      ```bash
+      # Confirm TLS cert provisioned
+      curl -sI https://counter.derio.net | head -1
+      # Expected: HTTP/2 200 (or 404 from GoatCounter — meaning we reached it)
+
+      # Confirm the ingest endpoint responds (test the count beacon URL)
+      curl -s "https://counter.derio.net/count?p=/test&t=Test%20page" -H "Origin: https://blog.derio.net" | head -1
+      # Expected: 200 or 204 from GoatCounter
+      ```
+
+      If the request times out, check Caddy's logs — most likely the
+      Tailscale subnet route to `192.168.55.0/24` isn't being advertised
+      from Frank's worker.
+- number: 4
+  title: Inject the GoatCounter snippet in the Hugo blog
+  steps:
+  - id: P2.T4.S1
+    text: |-
+      Create `blog/layouts/partials/goatcounter.html`:
+
+      ```html
+      BEGIN blog/layouts/partials/goatcounter.html
+      {{ if eq .Site.Params.env "production" }}
+      <script data-goatcounter="https://counter.derio.net/count"
+              async src="https://counter.derio.net/count.js"></script>
+      {{ end }}
+      END blog/layouts/partials/goatcounter.html
+      ```
+
+      The `eq .Site.Params.env "production"` guard prevents local
+      `hugo server` from sending hits.
+  - id: P2.T4.S2
+    text: |-
+      Inject the partial into the global head. Find the Hextra theme's
+      `baseof.html` or the site-level override:
+
+      ```bash
+      find blog/layouts -name 'baseof.html' -o -name 'head.html' | xargs grep -l 'head'
+      ```
+
+      Add `{{ partial "goatcounter.html" . }}` inside the `<head>`
+      section. If the theme uses a `head-end.html` partial, add it
+      there instead — that's the Hextra-friendly extension point.
+  - id: P2.T4.S3
+    text: |-
+      Confirm `blog/config.yaml` (or `hugo.yaml`) has `params.env:
+      production` set for the deployed build. Check the CI workflow
+      (`.github/workflows/deploy-blog.yml`) — if it passes
+      `--environment production` to Hugo, that's the gate.
+  - id: P2.T4.S4
+    text: |-
+      Test locally first:
+
+      ```bash
+      cd blog && hugo server --buildDrafts
+      # Visit http://localhost:1313 — view source, confirm the script tag is ABSENT (env != production)
+      HUGO_PARAMS_ENV=production hugo server --buildDrafts
+      # Visit again, confirm the script tag IS present, src=https://counter.derio.net/count.js
+      ```
+  - id: P2.T4.S5
+    text: |-
+      Commit, push. The blog CI image gets rebuilt and Hop's ArgoCD
+      picks up the new tag via the existing CI loop (per recent commits
+      like `ef66a76 ci(blog): update image to fdcf914`).
+
+      ```bash
+      git add blog/layouts/
+      git commit -m "feat(obs): inject goatcounter tracker on blog production builds"
+      git push origin HEAD
+      ```
+
+      Wait for the CI tag-bump commit to land, then for ArgoCD to
+      roll out the new blog image:
+
+      ```bash
+      source .env_hop
+      kubectl rollout status deploy/blog -n blog-system --timeout 300s
+      ```
+- number: 5
+  title: Build the "Blog overview" Grafana dashboard
+  steps:
+  - id: P2.T5.S1
+    text: |-
+      Create `apps/grafana-alerting/manifests/dashboards-blog-edge/blog-overview.json`
+      (full Grafana dashboard JSON). Panels:
+
+      1. Stat: yesterday's unique visitors (GoatCounter API).
+      2. Time series: pageviews per hour, last 24h (GoatCounter).
+      3. Table: top 10 pages (last 7d, GoatCounter).
+      4. Table: top 10 referrers (last 7d, GoatCounter).
+      5. World map: country breakdown (GoatCounter).
+      6. Stat: bots-vs-humans ratio from Caddy logs (VictoriaLogs query
+         classifying known crawlers by UA regex).
+      7. Stat: search-engine inbound count (referrer classification).
+
+      Grafana provisioning sidecar already watches the
+      `dashboards-blog-edge` directory if labelled
+      `grafana_dashboard: "1"` per the existing pattern.
+  - id: P2.T5.S2
+    text: |-
+      Generate a read-only GoatCounter API token in the UI
+      (Settings → API tokens), save to Infisical, and prepare an
+      ExternalSecret to project it into the Grafana namespace.
+
+      Verify the existing Grafana secret-mount pattern by reading
+      `apps/grafana-alerting/manifests/externalsecret.yaml` (which already
+      mounts `FRANK_C2_TELEGRAM_BOT_TOKEN` etc.) — add `OBS_GOATCOUNTER_API_TOKEN`
+      as a new key in that same ExternalSecret rather than creating a new one.
+
+      **Manual operation block** (Infisical secret seeding):
+
+      ```yaml
+      # manual-operation
+      id: obs-goatcounter-api-token-infisical
+      layer: obs
+      app: grafana
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 2, task 5, before Grafana datasource sync
+      why_manual: GoatCounter API tokens are generated in the GoatCounter UI;
+        the Infisical seed step cannot be declarative.
+      commands:
+        - "(GoatCounter UI) Settings → API tokens → New (read-only)"
+        - "(Infisical UI) Add secret OBS_GOATCOUNTER_API_TOKEN"
+      verify:
+        - kubectl get externalsecret -n monitoring grafana-secrets -o jsonpath='{.status.conditions[0].type}'
+      status: pending
+      ```
+  - id: P2.T5.S3
+    text: |-
+      Grafana is a subchart of victoria-metrics — there is **no
+      `apps/grafana/values.yaml`**. Datasources are provisioned via sidecar
+      ConfigMaps with the label `grafana_datasource: "1"`. Confirm the
+      existing pattern:
+
+      ```bash
+      cat apps/victoria-metrics/manifests/grafana-victorialogs-ds.yaml
+      ```
+
+      Mirror it. Create `apps/victoria-metrics/manifests/grafana-goatcounter-ds.yaml`:
+
+      BEGIN apps/victoria-metrics/manifests/grafana-goatcounter-ds.yaml
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: grafana-goatcounter-datasource
+        namespace: monitoring
+        labels:
+          grafana_datasource: "1"
+      data:
+        goatcounter-datasource.yaml: |
+          apiVersion: 1
+          datasources:
+            - name: GoatCounter
+              type: yesoreyeram-infinity-datasource
+              access: proxy
+              url: https://counter.cluster.derio.net
+              isDefault: false
+              version: 1
+              editable: false
+              jsonData:
+                global_queries: []
+              secureJsonData:
+                httpHeaderValue1: "Bearer $OBS_GOATCOUNTER_API_TOKEN"
+      END apps/victoria-metrics/manifests/grafana-goatcounter-ds.yaml
+
+      Verify the Infinity datasource plugin is included in
+      `apps/victoria-metrics/values.yaml` under `grafana.plugins:`. If not, add:
+
+      ```yaml
+      grafana:
+        plugins:
+          - yesoreyeram-infinity-datasource
+      ```
+  - id: P2.T5.S4
+    text: |-
+      Commit, push, verify the dashboard renders:
+
+      ```bash
+      git add apps/grafana-alerting/manifests/dashboards-blog-edge/ \
+              apps/grafana-alerting/manifests/externalsecret.yaml \
+              apps/victoria-metrics/manifests/grafana-goatcounter-ds.yaml \
+              apps/victoria-metrics/values.yaml
+      git commit -m "feat(obs): blog overview grafana dashboard + goatcounter datasource"
+      git push origin HEAD
+      ```
+
+      The provisioning sidecar picks up new ConfigMaps without a Grafana
+      restart, but a plugin install requires Grafana to restart:
+
+      ```bash
+      kubectl rollout restart deploy/grafana -n monitoring
+      kubectl rollout status deploy/grafana -n monitoring --timeout 180s
+      ```
+
+      Then in the Grafana UI navigate to Dashboards → "Blog overview".
+      Confirm all panels render without errors.
+- number: 6
+  title: End-to-end smoke test + post-deploy tile
+  steps:
+  - id: P2.T6.S1
+    text: |-
+      Add a tile to the homepage dashboard at `master.cluster.derio.net`
+      via `apps/homepage/manifests/configmap-services.yaml`. The schema
+      nests tiles under category keys (`Infrastructure:`, `CI/CD:`,
+      `Development:`); GoatCounter belongs under `Infrastructure:`
+      alongside Grafana.
+
+      Insert the tile under the existing `- Infrastructure:` key, after
+      the Grafana entry:
+
+      ```yaml
+          - GoatCounter:
+              icon: chart-bar  # use /homepage-icon-finder for a better match
+              href: https://counter.cluster.derio.net
+              description: Blog analytics for blog.derio.net/frank
+              siteMonitor: http://goatcounter.goatcounter-system:8080
+      ```
+
+      Indentation matches the sibling tiles in the file (8 spaces for
+      the dash, 12 for the keys).
+  - id: P2.T6.S2
+    text: |-
+      End-to-end smoke test:
+
+      1. Open an incognito browser window.
+      2. Visit `https://blog.derio.net/frank/papers/00-why-homelab-in-2026/`.
+      3. Within 30s, confirm:
+         - `https://counter.cluster.derio.net` shows a new hit on that
+           path.
+         - Grafana Explore (VictoriaLogs) for last 5m shows the Caddy
+           access log line for the request.
+         - "Blog overview" dashboard's "today's unique visitors" stat
+           incremented.
+state:
+  steps:
+    P2.T1.S1:
+      state: x
+      ticked_at: '2026-05-23T22:45:42+00:00'
+      note: null
+    P2.T1.S2:
+      state: x
+      ticked_at: '2026-05-24T07:14:50+00:00'
+      note: null
+    P2.T1.S3:
+      state: x
+      ticked_at: '2026-05-24T07:14:52+00:00'
+      note: null
+    P2.T1.S4:
+      state: x
+      ticked_at: '2026-05-24T07:14:54+00:00'
+      note: null
+    P2.T2.S1:
+      state: x
+      ticked_at: '2026-05-24T07:21:13+00:00'
+      note: null
+    P2.T2.S2:
+      state: x
+      ticked_at: '2026-05-24T07:21:15+00:00'
+      note: null
+    P2.T2.S3:
+      state: x
+      ticked_at: '2026-05-24T07:21:17+00:00'
+      note: null
+    P2.T2.S4:
+      state: x
+      ticked_at: '2026-05-24T07:21:20+00:00'
+      note: null
+    P2.T2.S5:
+      state: x
+      ticked_at: '2026-05-24T07:21:22+00:00'
+      note: null
+    P2.T3.S1:
+      state: x
+      ticked_at: '2026-05-24T07:23:21+00:00'
+      note: null
+    P2.T3.S2:
+      state: x
+      ticked_at: '2026-05-24T07:23:24+00:00'
+      note: null
+    P2.T3.S3:
+      state: x
+      ticked_at: '2026-05-24T07:23:26+00:00'
+      note: null
+    P2.T3.S4:
+      state: x
+      ticked_at: '2026-05-24T07:23:28+00:00'
+      note: null
+    P2.T4.S1:
+      state: x
+      ticked_at: '2026-05-24T07:25:24+00:00'
+      note: null
+    P2.T4.S2:
+      state: x
+      ticked_at: '2026-05-24T07:25:26+00:00'
+      note: null
+    P2.T4.S3:
+      state: x
+      ticked_at: '2026-05-24T07:25:28+00:00'
+      note: null
+    P2.T4.S4:
+      state: x
+      ticked_at: '2026-05-24T07:25:30+00:00'
+      note: null
+    P2.T4.S5:
+      state: x
+      ticked_at: '2026-05-24T07:25:32+00:00'
+      note: null
+    P2.T5.S1:
+      state: x
+      ticked_at: '2026-05-24T07:35:04+00:00'
+      note: null
+    P2.T5.S2:
+      state: '-'
+      ticked_at: '2026-05-24T07:35:06+00:00'
+      note: Infisical seed deferred; secret created directly in monitoring ns as grafana-goatcounter-token
+        (runbook entry pending)
+    P2.T5.S3:
+      state: x
+      ticked_at: '2026-05-24T07:35:08+00:00'
+      note: null
+    P2.T5.S4:
+      state: x
+      ticked_at: '2026-05-24T07:35:10+00:00'
+      note: null
+    P2.T6.S1:
+      state: x
+      ticked_at: '2026-05-24T07:35:56+00:00'
+      note: null
+    P2.T6.S2:
+      state: x
+      ticked_at: '2026-05-24T07:35:58+00:00'
+      note: null
+  completion:
+    at: '2026-05-24T07:36:00+00:00'
+    note: null
+    observed_prs: []

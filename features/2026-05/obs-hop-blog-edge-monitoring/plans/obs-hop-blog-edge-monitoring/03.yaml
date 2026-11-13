@@ -1,0 +1,425 @@
+schema_version: 2
+phase:
+  number: 3
+  title: Edge security — CrowdSec on Hop with Caddy bouncer module
+  tag: agentic
+  depends_on:
+  - 1
+  tracking_issue: null
+tasks:
+- number: 1
+  title: Rebuild Hop's Caddy image with the crowdsec-bouncer module
+  steps:
+  - id: P3.T1.S1
+    text: |-
+      Edit `clusters/hop/apps/caddy/Dockerfile`. The current image
+      builds Caddy with the Cloudflare DNS module. Add the
+      `github.com/hslatman/caddy-crowdsec-bouncer/http` and
+      `.../layer4` plugins via `xcaddy`:
+
+      ```dockerfile
+      BEGIN Dockerfile additions
+      FROM caddy:2.9-builder AS builder
+      RUN xcaddy build \
+        --with github.com/caddy-dns/cloudflare \
+        --with github.com/hslatman/caddy-crowdsec-bouncer/http \
+        --with github.com/hslatman/caddy-crowdsec-bouncer/layer4
+
+      FROM caddy:2.9
+      COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+      END Dockerfile additions
+      ```
+
+      Adapt to the existing Dockerfile structure (don't break the
+      cloudflare module that's already there).
+  - id: P3.T1.S2
+    text: |-
+      Build and push to ghcr.io. Use the existing tag scheme:
+
+      ```bash
+      docker build -t ghcr.io/derio-net/caddy-cloudflare:2.9-crowdsec clusters/hop/apps/caddy/
+      docker push ghcr.io/derio-net/caddy-cloudflare:2.9-crowdsec
+      ```
+
+      Update `clusters/hop/apps/caddy/manifests/deployment.yaml` to use
+      the new tag. Commit:
+
+      ```bash
+      git add clusters/hop/apps/caddy/Dockerfile clusters/hop/apps/caddy/manifests/deployment.yaml
+      git commit -m "feat(obs): rebuild hop caddy with crowdsec-bouncer module"
+      git push origin HEAD
+      ```
+
+      Caddy on Hop restarts with the new image. Verify the module
+      loaded:
+
+      ```bash
+      source .env_hop
+      kubectl exec -n caddy-system deploy/caddy -- caddy list-modules | grep crowdsec
+      # Expected: http.handlers.crowdsec  + layer4.handlers.crowdsec
+      ```
+- number: 2
+  title: Deploy crowdsec agent on Hop
+  steps:
+  - id: P3.T2.S1
+    text: |-
+      Add the CrowdSec Helm repo and pin a chart version:
+
+      ```bash
+      helm repo add crowdsec https://crowdsecurity.github.io/helm-charts
+      helm repo update
+      helm show values crowdsec/crowdsec --version <PINNED> > /tmp/cs-values.yaml
+      ```
+
+      Identify keys for: acquisition (file paths to tail), collections
+      (parsers + scenarios), LAPI service, persistence (small PVC for
+      local decision DB).
+  - id: P3.T2.S2
+    text: |-
+      Create `clusters/hop/apps/crowdsec/values.yaml`:
+
+      ```yaml
+      agent:
+        acquisition:
+          - filenames:
+              - /var/log/pods/caddy-system_caddy-*/caddy/*.log
+            labels:
+              type: caddy
+        persistentVolume:
+          config:
+            enabled: true
+            storageClass: hcloud-volumes  # Hop's storage class
+            size: 1Gi
+      lapi:
+        enabled: true
+        dashboard: { enabled: false }
+        persistentVolume:
+          data:
+            enabled: true
+            storageClass: hcloud-volumes
+            size: 1Gi
+        service:
+          type: ClusterIP
+      tls: { enabled: false }  # local mesh, plain HTTP
+      config:
+        parsers:
+          - crowdsecurity/caddy-logs
+        scenarios:
+          - crowdsecurity/http-probing
+          - crowdsecurity/http-bad-user-agent
+          - crowdsecurity/http-crawl-non_statics
+          - crowdsecurity/http-cve
+          - crowdsecurity/http-sensitive-files
+          - crowdsecurity/http-dos
+      resources:
+        agent:
+          requests: { cpu: 50m, memory: 80Mi }
+          limits: { memory: 128Mi }
+      ```
+  - id: P3.T2.S3
+    text: |-
+      Create `clusters/hop/apps/root/templates/crowdsec.yaml` (Application
+      CR, multi-source), `clusters/hop/apps/root/templates/ns-crowdsec.yaml`.
+      Use `spec.project: hop-infrastructure` (per `clusters/hop/apps/root/templates/project.yaml`) — `default` does not exist on Hop. The AppProject was extended in phase 1 task 2 to whitelist `crowdsecurity.github.io/helm-charts`.
+
+      Commit, push, wait for sync.
+  - id: P3.T2.S4
+    text: |-
+      **Manual operation block** — subscribe to the CrowdSec community
+      blocklists. This requires a free CrowdSec account:
+
+      ```yaml
+      # manual-operation
+      id: obs-crowdsec-community-blocklists
+      layer: obs
+      app: crowdsec
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 3, task 2, after crowdsec agent is healthy
+      why_manual: Free-tier enrollment requires browser sign-up at
+        app.crowdsec.net; the resulting API key is then stored in
+        Infisical.
+      commands:
+        - "(crowdsec.net UI) Sign up, create a Security Engine, copy enrollment token"
+        - kubectl exec -n crowdsec-system deploy/crowdsec-lapi -- cscli console enroll <TOKEN>
+        - "(crowdsec.net UI) Accept the new engine"
+        - "(crowdsec.net UI) Subscribe to community blocklist"
+      verify:
+        - kubectl exec -n crowdsec-system deploy/crowdsec-lapi -- cscli decisions list | head -10
+      status: pending
+      ```
+- number: 3
+  title: Wire the bouncer into Caddy and configure the bouncer API key
+  steps:
+  - id: P3.T3.S1
+    text: |-
+      Create a bouncer API key:
+
+      ```bash
+      source .env_hop
+      kubectl exec -n crowdsec-system deploy/crowdsec-lapi -- \
+        cscli bouncers add caddy-hop
+      # Output: API key. Copy it.
+      ```
+
+      Add the key to Infisical as `OBS_CROWDSEC_BOUNCER_API_KEY`. Create
+      an ExternalSecret in
+      `clusters/hop/apps/caddy/manifests/externalsecret-crowdsec.yaml`
+      to project it into the `caddy-crowdsec` Secret.
+
+      **Manual operation block:**
+
+      ```yaml
+      # manual-operation
+      id: obs-crowdsec-bouncer-api-key
+      layer: obs
+      app: crowdsec
+      plan: 2026-05-23--obs--hop-blog-edge-monitoring
+      when: phase 3, task 3
+      why_manual: cscli bouncers add produces a one-time key that must
+        be captured and rotated outside GitOps.
+      commands:
+        - cscli bouncers add caddy-hop (inside crowdsec-lapi pod)
+        - "(Infisical UI) Save key as OBS_CROWDSEC_BOUNCER_API_KEY"
+      verify:
+        - kubectl get secret -n caddy-system caddy-crowdsec -o jsonpath='{.data.api-key}' | base64 -d | head -c 8
+      status: pending
+      ```
+  - id: P3.T3.S2
+    text: |-
+      Edit `clusters/hop/apps/caddy/manifests/configmap.yaml` global
+      block:
+
+      ```caddyfile
+      {
+        email admin@derio.net
+        acme_dns cloudflare {env.CF_API_TOKEN}
+        log access { output stdout, format json, level INFO }
+        order crowdsec first
+        crowdsec {
+          api_url http://crowdsec-lapi.crowdsec-system.svc:8080
+          api_key {env.CROWDSEC_BOUNCER_API_KEY}
+          ticker_interval 10s
+        }
+      }
+      ```
+
+      And update the public blog handler:
+
+      ```caddyfile
+      blog.derio.net {
+        handle /frank* {
+          crowdsec
+          reverse_proxy blog.blog-system.svc:8080
+        }
+        handle { redir https://blog.derio.net/frank{uri} permanent }
+      }
+      ```
+
+      Also update `clusters/hop/apps/caddy/manifests/deployment.yaml`
+      to mount the new env var from the Secret.
+  - id: P3.T3.S3
+    text: |-
+      Commit, push, restart Caddy. Verify the bouncer connects to LAPI:
+
+      ```bash
+      git add clusters/hop/apps/caddy/manifests/
+      git commit -m "feat(obs): wire crowdsec bouncer into caddy"
+      git push origin HEAD
+      source .env_hop
+      kubectl rollout restart deploy/caddy -n caddy-system
+      kubectl logs -n caddy-system deploy/caddy --tail 50 | grep -i crowdsec
+      # Expected: "crowdsec: bouncer is up" / decision count updates
+      ```
+- number: 4
+  title: Build "Security events" dashboard + CrowdSecDecisionBurst alert
+  steps:
+  - id: P3.T4.S1
+    text: |-
+      Create `apps/grafana-alerting/manifests/dashboards-blog-edge/security-events.json`.
+      Panels:
+
+      1. Time series: CrowdSec decisions per minute (VictoriaLogs
+         query on `crowdsec` log stream filtered by decision events).
+      2. Table: top 10 banned IPs (last 24h) with geographic
+         enrichment.
+      3. Table: top 10 matched scenarios.
+      4. World map of banned IPs.
+      5. Falco event count over time (placeholder — populated by
+         phase 4).
+  - id: P3.T4.S2
+    text: |-
+      Alert rules live in **`apps/grafana-alerting/manifests/alert-rules-cm.yaml`** (the existing ConfigMap). Append a new `blog-edge` rule group following the 3-step A→B→C pattern used by every other rule in that file. **Grafana 12.x SSE rejects 2-step rules with `sse.parseError`** — per `agents/rules/frank-gotchas.md`.
+
+      First, look up the VictoriaLogs datasource UID by reading
+      `apps/victoria-metrics/manifests/grafana-victorialogs-ds.yaml` — if not explicitly set, query Grafana once provisioned:
+
+      ```bash
+      kubectl exec -n monitoring deploy/grafana -- \
+        curl -sf -u admin:$GF_PASS http://localhost:3000/api/datasources/name/VictoriaLogs | jq .uid
+      ```
+
+      Then append to `alert-rules-cm.yaml` under `data.alert-rules.yaml`:
+
+      ```yaml
+      - orgId: 1
+        name: blog-edge-security
+        folder: blog-edge
+        interval: 1m
+        rules:
+          - uid: crowdsec-decision-burst
+            title: CrowdSec decision burst
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: <VictoriaLogs-UID>
+                model:
+                  refId: A
+                  expr: '_time:5m _msg:"Adding decisions" AND kubernetes_namespace_name:crowdsec-system | stats by (host) count() as count'
+              - refId: B
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  settings: { mode: dropNN }
+              - refId: C
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { type: gt, params: [10] }
+            noDataState: OK
+            execErrState: Error
+            for: 1m
+            labels: { severity: warning }
+            annotations:
+              summary: ">10 CrowdSec ban decisions in last 5m"
+      ```
+
+      Verify the LogsQL `stats` query returns numeric counts (the SSE `reduce` step expects a scalar). If the chart's exact ConfigMap key shape differs from existing groups, copy from a working sibling rule rather than the template above.
+  - id: P3.T4.S3
+    text: |-
+      Commit, push, wait for Grafana to provision (the alerting sidecar tails the ConfigMap and reloads provisioning):
+
+      ```bash
+      git add apps/grafana-alerting/manifests/alert-rules-cm.yaml apps/grafana-alerting/manifests/dashboards-blog-edge/
+      git commit -m "feat(obs): blog-edge security dashboard + crowdsec decision burst alert"
+      git push origin HEAD
+      ```
+
+      Verify in Grafana UI → Alerting → Alert rules → `blog-edge` folder → `CrowdSec decision burst` shows up with the right state. The route to the AI Helper Webhook is wired in phase 5; until then the alert fires into the default Telegram contact point.
+- number: 5
+  title: Smoke test the bouncer
+  steps:
+  - id: P3.T5.S1
+    text: |-
+      From a controlled external IP, hit the blog with a probing
+      pattern that matches a CrowdSec HTTP scenario:
+
+      ```bash
+      for i in $(seq 1 12); do
+        curl -s -o /dev/null -w '%{http_code}\n' \
+          "https://blog.derio.net/wp-login.php?attempt=$i"
+      done
+      ```
+
+      Expected behaviour: first ~5 requests get 200/404, then a 403
+      once CrowdSec issues a decision.
+
+      Confirm the decision exists:
+
+      ```bash
+      source .env_hop
+      kubectl exec -n crowdsec-system deploy/crowdsec-lapi -- \
+        cscli decisions list | grep <your-test-ip>
+      ```
+
+      Then verify it appears in Grafana's "Security events" dashboard.
+  - id: P3.T5.S2
+    text: |-
+      Clear the decision after testing so you can use that IP again:
+
+      ```bash
+      kubectl exec -n crowdsec-system deploy/crowdsec-lapi -- \
+        cscli decisions delete --ip <your-test-ip>
+      ```
+
+      **Memory budget check (Hop):**
+
+      ```bash
+      kubectl describe node hop-1 | grep -A 5 "Allocated resources"
+      ```
+
+      Expected limits ≤ 85%. Pre-phase-3 was ~75%; CrowdSec adds 128Mi
+      limit → ~78%. If higher, raise as finding.
+state:
+  steps:
+    P3.T1.S1:
+      state: x
+      ticked_at: '2026-05-24T07:37:36+00:00'
+      note: null
+    P3.T1.S2:
+      state: x
+      ticked_at: '2026-05-24T07:37:38+00:00'
+      note: CI workflow build-caddy.yml triggered by push; image rebuilt and pushed
+        automatically
+    P3.T2.S1:
+      state: x
+      ticked_at: '2026-05-24T07:46:49+00:00'
+      note: null
+    P3.T2.S2:
+      state: x
+      ticked_at: '2026-05-24T07:46:51+00:00'
+      note: null
+    P3.T2.S3:
+      state: x
+      ticked_at: '2026-05-24T07:46:54+00:00'
+      note: null
+    P3.T2.S4:
+      state: '-'
+      ticked_at: '2026-05-24T07:46:56+00:00'
+      note: Community blocklist enrollment deferred — local scenarios sufficient for
+        first soak
+    P3.T3.S1:
+      state: x
+      ticked_at: '2026-05-24T07:46:58+00:00'
+      note: Bouncer key generated; secret caddy-crowdsec/caddy-system created out-of-band
+        (Infisical seed deferred)
+    P3.T3.S2:
+      state: x
+      ticked_at: '2026-05-24T07:55:20+00:00'
+      note: null
+    P3.T3.S3:
+      state: x
+      ticked_at: '2026-05-24T07:55:22+00:00'
+      note: null
+    P3.T4.S1:
+      state: x
+      ticked_at: '2026-05-24T07:58:58+00:00'
+      note: null
+    P3.T4.S2:
+      state: x
+      ticked_at: '2026-05-24T07:59:00+00:00'
+      note: null
+    P3.T4.S3:
+      state: x
+      ticked_at: '2026-05-24T07:59:02+00:00'
+      note: null
+    P3.T5.S1:
+      state: x
+      ticked_at: '2026-05-24T08:05:50+00:00'
+      note: 'Self-ban smoke test: 403 during ban window, 200 after expiry'
+    P3.T5.S2:
+      state: x
+      ticked_at: '2026-05-24T08:05:52+00:00'
+      note: Hop memory check completed earlier (76% limits)
+  completion:
+    at: '2026-05-24T08:05:54+00:00'
+    note: null
+    observed_prs: []
