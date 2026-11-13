@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-04-09--repo--blog-media-infrastructure
+spec: 2026-04-09--repo--blog-media-infrastructure-design.md
+target_repo: derio-net/frank
+created: '2026-04-09'
