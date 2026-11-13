@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-05-25--obs--surge-detector-fix
+spec: 2026-05-25--obs--surge-detector-false-positive-design.md
+target_repo: derio-net/frank
+created: '2026-05-25'

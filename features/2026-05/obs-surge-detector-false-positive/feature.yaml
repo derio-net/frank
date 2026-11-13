@@ -1,0 +1,11 @@
+fr_schema: 1
+base: dc1b61ae216ade97adf123e8e88b14187db7a205
+heads:
+- 7281e0e58fe45d7421d4972148e16183bf06a6eb
+formerly:
+  features:
+  - 2026-05-25--obs--surge-detector-false-positive
+  spec: 2026-05-25--obs--surge-detector-false-positive
+  plans:
+    obs-surge-detector-fix: 2026-05-25--obs--surge-detector-fix
+    obs-surge-detector-fix-rework-1: 2026-05-25--obs--surge-detector-fix-rework-1
