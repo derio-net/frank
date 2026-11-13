@@ -1,0 +1,5 @@
+schema_version: 2
+plan: 2026-03-08--secrets--infisical-eso
+spec: 2026-03-07--secrets--infisical-eso-design.md
+target_repo: derio-net/frank
+created: '2026-03-08'
