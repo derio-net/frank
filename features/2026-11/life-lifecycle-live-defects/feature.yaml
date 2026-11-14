@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 90a6f2343fee3532b89a1fefc7dfef4a8e9ae113
+heads:
+- 55579e77a64006343d84e6468da6019e7691ba1a
+formerly:
+  features:
+  - debug-life-lifecycle-live-defects
+  debug:
+    life-lifecycle-live-defects: life-lifecycle-live-defects
