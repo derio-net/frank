@@ -1,0 +1,402 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-11-08--agents--retire-vk
+repo: derio-net/frank
+rows:
+  - id: vk-alerts-retired
+    capability: alerting
+    acceptance: The VK bridge and executor alerts are gone from Grafana and cannot fire.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R1
+    levels: {}
+    status: walked
+    notes: 2026-11-12 after PR949 and a Grafana restart. The running Grafana provisioning
+      API lists 63 rules and none with a vk- UID. Layer 18 Persistent Agent Heartbeat
+      Stale has no vk_issue_bridge instance. The retained pushgateway group was deleted.
+      Both retirement silences were deleted and no VK alert fires without them.
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T12:43:42Z'
+      evidence: 2026-11-12 after PR949 and a Grafana restart. The running Grafana provisioning
+        API lists 63 rules and none with a vk- UID. Layer 18 Persistent Agent Heartbeat
+        Stale has no vk_issue_bridge instance. The retained pushgateway group was deleted.
+        Both retirement silences were deleted and no VK alert fires without them.
+  - id: pod-removal-silent
+    capability: alerting
+    acceptance: Removing the pod raises no alert, and no dashboard or scrape depends
+      on it.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R11
+    levels: {}
+    status: not-implemented
+    notes: Phase 2, tracked in derio-net/frank#950
+    verify: live
+    issues:
+    - derio-net/frank#950
+  - id: vk-remote-removed
+    capability: agents
+    acceptance: The vk-remote stack is gone from the cluster, and its database dump
+      was verified first.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R2
+    levels: {}
+    status: walked
+    notes: 2026-11-12. Application vk-remote and namespace agents are NotFound. The
+      Mac dump was created 2026-11-09 21:04:47 UTC, about 70 seconds after the merge
+      and before the cascade removed the database, and pg_restore lists 331 TOC entries
+      with 35 table data entries. The listing was first proved on 2026-11-12, so verified-first
+      holds for the dump existing, not for the listing.
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T12:43:44Z'
+      evidence: 2026-11-12. Application vk-remote and namespace agents are NotFound.
+        The Mac dump was created 2026-11-09 21:04:47 UTC, about 70 seconds after the
+        merge and before the cascade removed the database, and pg_restore lists 331
+        TOC entries with 35 table data entries. The listing was first proved on 2026-11-12,
+        so verified-first holds for the dump existing, not for the listing.
+  - id: pod-undisturbed-phase-1
+    capability: agents
+    acceptance: Retiring VK's dependencies does not restart the secure-agent-pod or
+      end a session running on it.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R7
+    levels: {}
+    status: walked
+    notes: 2026-11-12 12:30 UTC, after the whole Phase 1 sweep. Pod UID 26422d60-2ec3-4181-ad18-074e102d9704
+      and kali restart count 0 equal the baseline. Pod created and kali started 2026-10-21,
+      before the merge.
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T12:43:49Z'
+      evidence: 2026-11-12 12:30 UTC, after the whole Phase 1 sweep. Pod UID 26422d60-2ec3-4181-ad18-074e102d9704
+        and kali restart count 0 equal the baseline. Pod created and kali started 2026-10-21,
+        before the merge.
+  - id: pod-removed-after-archive
+    capability: agents
+    acceptance: The secure-agent-pod and its storage, addresses and cluster-admin binding
+      are gone, only after its unique files were archived and verified. Its crons, including
+      chorebot, stop with it.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R9
+    - spec:2026-11-08--agents--retire-vk#R10
+    - spec:2026-11-08--agents--retire-vk#R15
+    levels: {}
+    status: not-implemented
+    notes: Phase 2, tracked in derio-net/frank#950
+    verify: live
+    issues:
+    - derio-net/frank#950
+  - id: vk-surface-removed
+    capability: ingress
+    acceptance: vk.cluster.derio.net has no route, Authentik has no VK provider, and
+      the homepage has no VK tile.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R3
+    levels: {}
+    status: walked
+    notes: 2026-11-12. IngressRoute vk-remote survived the merge under prune false,
+      was deleted by hand, and is NotFound. vk.cluster.derio.net answers Traefik 404.
+      The Authentik ORM returns no VK application or proxy provider. The live homepage
+      ConfigMaps hold no VK tile.
+    verify: live
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T12:43:47Z'
+      evidence: 2026-11-12. IngressRoute vk-remote survived the merge under prune false,
+        was deleted by hand, and is NotFound. vk.cluster.derio.net answers Traefik 404.
+        The Authentik ORM returns no VK application or proxy provider. The live homepage
+        ConfigMaps hold no VK tile.
+  - id: vk-mirror-retired
+    capability: ci
+    acceptance: Frank no longer mirrors or budgets derio-net/vibe-kanban, and that repo
+      is archived.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R4
+    levels: {}
+    status: walked
+    notes: 2026-11-12. derio-net/vibe-kanban reports archived true with 0 webhooks.
+      ci-delivery-check no longer lists the fork and holds no series for it. Removing
+      the four VK_REMOTE keys from Infisical is still owed by the operator.
+    verify: live
+    issues:
+    - derio-net/frank#950
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T17:11:54Z'
+      evidence: 2026-11-12. derio-net/vibe-kanban reports archived true with 0 webhooks.
+        ci-delivery-check no longer lists the fork and holds no series for it. Removing
+        the four VK_REMOTE keys from Infisical is still owed by the operator.
+  - id: vk-images-retired
+    capability: ci
+    acceptance: vk-local is no longer built, vk-remote, vk-local and secure-agent-kali
+      are no longer bumped, and bumps succeed for every remaining image.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R5
+    levels: {}
+    status: walked
+    notes: 2026-11-12. agent-images PR176 merged as fe2fb9b and no longer builds vk-local.
+      Main build 43260930622 is green. Frank bump run 43264032464 succeeded with Verify
+      coverage green, and its bump PR 957 touches no vk-remote, vk-local or secure-agent-kali
+      pin.
+    verify: live
+    issues:
+    - derio-net/frank#950
+    walks:
+    - strategy: live
+      harness: claude-code
+      model: claude-fable-5-2
+      outcome: pass
+      at: '2026-11-12T17:12:02Z'
+      evidence: 2026-11-12. agent-images PR176 merged as fe2fb9b and no longer builds
+        vk-local. Main build 43260930622 is green. Frank bump run 43264032464 succeeded
+        with Verify coverage green, and its bump PR 957 touches no vk-remote, vk-local
+        or secure-agent-kali pin.
+  - id: gitops-push-token-continuity
+    capability: ci
+    acceptance: Promotion pushes keep working, because frank-gitops-push keeps minting
+      tokens before and after the pod is gone.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R6
+    levels: {}
+    status: not-implemented
+    notes: Phase 1 half walked 2026-11-12. github-app-derio is tracked by tekton-extras
+      and frank-gitops-push is SecretSynced with a refresh after a forced resync. The
+      row stays open until Phase 2 proves the same after the pod is gone.
+    verify: live
+    issues:
+    - derio-net/frank#950
+  - id: kali-image-retired
+    capability: ci
+    acceptance: secure-agent-kali is no longer built, and bumps succeed for every remaining
+      image.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R12
+    levels: {}
+    status: not-implemented
+    notes: Phase 2, tracked in derio-net/frank#950
+    verify: live
+    issues:
+    - derio-net/frank#950
+  - id: no-vk-references-remain
+    capability: repo
+    acceptance: No Frank workload, secret or client config still expects VK or the pod.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R13
+    levels: {}
+    status: not-implemented
+    notes: Phase 2, tracked in derio-net/frank#950
+    verify: none
+    issues:
+    - derio-net/frank#950
+  - id: vk-tooling-retired
+    capability: repo
+    acceptance: VK-only tooling, tests and docs are removed or marked historical.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R8
+    levels:
+      unit:
+      - frank:scripts/tests/test_vk_retired.py
+    status: ci
+    notes: Delivered in this PR, and guarded by test_vk_retired.py in the tripwires
+      job
+    verify: none
+  - id: vk-posts-superseded
+    capability: blog
+    acceptance: Readers of a VK or secure-agent-pod post see that it is superseded,
+      with the post still published.
+    origin:
+    - spec:2026-11-08--agents--retire-vk#R14
+    levels: {}
+    status: not-implemented
+    notes: Phase 2, tracked in derio-net/frank#950
+    verify: none
+    issues:
+    - derio-net/frank#950
+amendments:
+  - row: vk-mirror-retired
+    op: set-status
+    base: 0
+    status: walked
+    notes: 2026-11-12. derio-net/vibe-kanban reports archived true with 0 webhooks.
+      ci-delivery-check no longer lists the fork and holds no series for it. The four
+      VK_REMOTE keys were removed from Infisical by the operator on 2026-11-12, so nothing
+      is owed here.
+    why: 2026-11-12. derio-net/vibe-kanban reports archived true with 0 webhooks. ci-delivery-check
+      no longer lists the fork and holds no series for it. The four VK_REMOTE keys were
+      removed from Infisical by the operator on 2026-11-12, so nothing is owed here.
+  - row: pod-removed-after-archive
+    op: set-status
+    base: 0
+    status: walk-owed
+    notes: '2026-11-13. Removal is proven live: Application, namespace, PV and LBs .215/.218/.219
+      NotFound (step-8), cluster-admin binding gone and a server-side SubjectAccessReview
+      for agent-sa answers false with a system:masters control true (step-9, frank#963
+      is why can-i --as is not used). Archive ~/Archives/secure-agent-pod-2026-11 (0700)
+      passed MACHINE verification only (verify --live rc=0, no FAIL, 14 repo bundles
+      self-contained). R9 asks for verification on the operator''s Mac and the operator
+      has NOT yet inspected the archive by hand, so that half is owed: do it, then walk
+      this row. Not papered over.'
+    why: '2026-11-13. Removal is proven live: Application, namespace, PV and LBs .215/.218/.219
+      NotFound (step-8), cluster-admin binding gone and a server-side SubjectAccessReview
+      for agent-sa answers false with a system:masters control true (step-9, frank#963
+      is why can-i --as is not used). Archive ~/Archives/secure-agent-pod-2026-11 (0700)
+      passed MACHINE verification only (verify --live rc=0, no FAIL, 14 repo bundles
+      self-contained). R9 asks for verification on the operator''s Mac and the operator
+      has NOT yet inspected the archive by hand, so that half is owed: do it, then walk
+      this row. Not papered over.'
+  - row: pod-removal-silent
+    op: set-status
+    base: 0
+    status: walked
+    notes: '2026-11-13 (post-merge, PR955 c23a34d8). Grafana provisioning API lists
+      58 rules and none of the five pod rule uids after the restart; pushgateway jobs
+      exercise_reminder/session_manager/audit_digest deleted (remaining: ci-delivery-check);
+      grafana-secure-agent-pod-dashboard ConfigMap deleted. More than an hour after
+      the 48h silence was deleted no pod-related alert fired (only unrelated TLS canaries
+      and Layer 16).'
+    walk:
+      strategy: live
+      harness: claude-code
+      model: claude-sonnet-5-5
+      outcome: pass
+      at: '2026-11-13T22:00:00Z'
+      evidence: 'step-10: Grafana API 58 rules, none of the five uids; pushgateway DELETE
+        202 for the three jobs; dashboard CM gone; no pod-related alert firing at 11:53Z,
+        over 1h after silence delete.'
+    why: '2026-11-13 (post-merge, PR955 c23a34d8). Grafana provisioning API lists 58
+      rules and none of the five pod rule uids after the restart; pushgateway jobs exercise_reminder/session_manager/audit_digest
+      deleted (remaining: ci-delivery-check); grafana-secure-agent-pod-dashboard ConfigMap
+      deleted. More than an hour after the 48h silence was deleted no pod-related alert
+      fired (only unrelated TLS canaries and Layer 16).'
+  - row: gitops-push-token-continuity
+    op: set-status
+    base: 0
+    status: walked
+    notes: '2026-11-13. Phase 1 half walked 2026-11-12; Phase 2 half proven with the
+      pod gone: namespace, Application, PV and LBs NotFound (step-8), github-app-derio
+      still tracked by tekton-extras, frank-gitops-push SecretSynced and refreshed 487s
+      before the 11:53Z check, key fingerprint equal across the live Secret and both
+      SOPS files.'
+    walk:
+      strategy: live
+      harness: claude-code
+      model: claude-sonnet-5-5
+      outcome: pass
+      at: '2026-11-13T22:00:00Z'
+      evidence: 'step-8 and step-10, 2026-11-13 11:53Z: frank-gitops-push SecretSynced
+        refreshed 487s ago with the pod gone.'
+    why: '2026-11-13. Phase 1 half walked 2026-11-12; Phase 2 half proven with the pod
+      gone: namespace, Application, PV and LBs NotFound (step-8), github-app-derio still
+      tracked by tekton-extras, frank-gitops-push SecretSynced and refreshed 487s before
+      the 11:53Z check, key fingerprint equal across the live Secret and both SOPS files.'
+  - row: kali-image-retired
+    op: set-status
+    base: 0
+    status: walked
+    notes: 2026-11-13. agent-images PR177 merged 2026-11-13T15:09Z and stops building
+      secure-agent-kali. First agent-images bump after both Phase 2 PRs (build dbdf5f69
+      green, frank bump run 43453158820 success) passed its coverage check; bump PR
+      971 merged and rolled out all 8 bumped containers healthy. No apps/ or .github
+      reference to secure-agent-kali remains on main.
+    walk:
+      strategy: live
+      harness: claude-code
+      model: claude-sonnet-5-5
+      outcome: pass
+      at: '2026-11-13T22:00:00Z'
+      evidence: step-11 plus agent-images#177 merged; bump run 43453158820 success;
+        frank#971 rolled out healthy.
+    why: 2026-11-13. agent-images PR177 merged 2026-11-13T15:09Z and stops building
+      secure-agent-kali. First agent-images bump after both Phase 2 PRs (build dbdf5f69
+      green, frank bump run 43453158820 success) passed its coverage check; bump PR
+      971 merged and rolled out all 8 bumped containers healthy. No apps/ or .github
+      reference to secure-agent-kali remains on main.
+  - row: pod-removed-after-archive
+    op: set-status
+    base: 1
+    status: walked
+    notes: '2026-11-14. Removal proven live 2026-11-13: Application, namespace, PV and
+      LBs 215/218/219 NotFound, cluster-admin binding gone, SubjectAccessReview for
+      agent-sa answers false. Archive ~/Archives/secure-agent-pod-2026-11 passed machine
+      verify --live with rc 0 and no FAIL, and the operator inspected it by hand on
+      2026-11-14 and said the archive is fine, so R9 is met.'
+    walk:
+      strategy: live
+      harness: claude-code
+      model: claude-sonnet-5-5
+      outcome: pass
+      at: '2026-11-14T08:00:00Z'
+      evidence: Machine verify --live rc 0 no FAIL (2026-11-13) plus operator hand inspection
+        of the archive 2026-11-14 (archive is fine).
+    why: '2026-11-14. Removal proven live 2026-11-13: Application, namespace, PV and
+      LBs 215/218/219 NotFound, cluster-admin binding gone, SubjectAccessReview for
+      agent-sa answers false. Archive ~/Archives/secure-agent-pod-2026-11 passed machine
+      verify --live with rc 0 and no FAIL, and the operator inspected it by hand on
+      2026-11-14 and said the archive is fine, so R9 is met.'
+  - row: no-vk-references-remain
+    op: set-status
+    base: 0
+    status: ci
+    notes: 2026-11-14. Guarded by test_vk_retired.py. A grep of apps, clusters and .github
+      finds only historical comments about the retired pod and the Authentik state absent
+      tombstone for vk-remote-cluster. The operator also removed the Infisical tier2
+      keys, the user-level vibe_kanban MCP entry, the wezterm workspace and frank-ops#18
+      on 2026-11-13/14.
+    why: 2026-11-14. Guarded by test_vk_retired.py. A grep of apps, clusters and .github
+      finds only historical comments about the retired pod and the Authentik state absent
+      tombstone for vk-remote-cluster. The operator also removed the Infisical tier2
+      keys, the user-level vibe_kanban MCP entry, the wezterm workspace and frank-ops#18
+      on 2026-11-13/14.
+  - row: no-vk-references-remain
+    op: add-level
+    base: 1
+    level: unit
+    ref: frank:scripts/tests/test_vk_retired.py
+    why: 2026-11-14. Guarded by test_vk_retired.py. A grep of apps, clusters and .github
+      finds only historical comments about the retired pod and the Authentik state absent
+      tombstone for vk-remote-cluster. The operator also removed the Infisical tier2
+      keys, the user-level vibe_kanban MCP entry, the wezterm workspace and frank-ops#18
+      on 2026-11-13/14.
+  - row: vk-posts-superseded
+    op: set-status
+    base: 0
+    status: walked
+    notes: '2026-11-14. All nine posts stay published (draft false, HTTP 200 on blog.derio.net/frank)
+      and carry a retirement notice that says retired rather than superseded: building
+      18, 21, 25, 26, 28, operating 14, 20, 21, and paper 17 (own wording). Added by
+      PR955.'
+    walk:
+      strategy: live
+      harness: claude-code
+      model: claude-sonnet-5-5
+      outcome: pass
+      at: '2026-11-14T10:00:00Z'
+      evidence: 'curl of all 9 live pages 2026-11-14: HTTP 200, notice text present
+        in each served page.'
+    verify: live
+    why: '2026-11-14. All nine posts stay published (draft false, HTTP 200 on blog.derio.net/frank)
+      and carry a retirement notice that says retired rather than superseded: building
+      18, 21, 25, 26, 28, operating 14, 20, 21, and paper 17 (own wording). Added by
+      PR955.'
