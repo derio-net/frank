@@ -1,0 +1,10 @@
+fr_schema: 1
+base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+heads:
+- 1f71e5920455bff907fe4dd91641fa0ef5565046
+formerly:
+  features:
+  - 2026-07-13--obs--alert-triage-and-agent-report-fixes
+  spec: 2026-07-13--obs--alert-triage-and-agent-report-fixes
+  plans:
+    obs-alert-triage-agent-fixes: 2026-07-13--obs--alert-triage-agent-fixes
