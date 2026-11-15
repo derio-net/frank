@@ -1,0 +1,18 @@
+fr_schema: 1
+base: 65b39d1ab529de421f4c25db21aff30bbad04db8
+heads:
+- 1f71e5920455bff907fe4dd91641fa0ef5565046
+formerly:
+  features:
+  - 2026-07-26--cicd--kid-laptops-tekton-ci
+  - 2026-07-26-cicd-kid-laptops-tekton-ci
+  spec: 2026-07-26--cicd--kid-laptops-tekton-ci
+  plans:
+    cicd-kid-laptops-tekton-ci: 2026-07-26-cicd-kid-laptops-tekton-ci
+  paths:
+    docs/fr/journals/specs/2026-07-26-cicd-kid-laptops-tekton-ci.md: spec-journal.md
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73

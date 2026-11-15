@@ -1,0 +1,107 @@
+schema_version: 2
+phase:
+  number: 6
+  title: '[manual] Operator enrollment and post-merge verification'
+  tag: manual
+  depends_on: []
+  tracking_issue: null
+tasks:
+- number: 1
+  title: Pre-merge — the one value an agent cannot know
+  steps:
+  - id: P6.T1.S1
+    text: |-
+      Install the `derio-fr-automation` GitHub App (3994132) into the
+      `derio-homelab` org, granting it access to `kid-laptops` only.
+      Capture the installation id from the URL
+      (`.../settings/installations/<installID>`) or via
+      `gh api /orgs/derio-homelab/installations`.
+      Replace `REPLACE_AFTER_APP_INSTALL` in
+      `apps/tekton/manifests/clustergenerator-derio-homelab-github-app.yaml`
+      and push to THIS PR before merging — merging with the sentinel in
+      place would create a permanently failing ExternalSecret while ArgoCD
+      stayed green.
+      Also apply the App private key into `tekton-pipelines` if not already
+      present there.
+- number: 2
+  title: Post-merge — Gitea side and webhooks
+  steps:
+  - id: P6.T2.S1
+    text: |-
+      Create the Gitea org `derio-homelab` and repo `kid-laptops`, PUBLIC
+      within Gitea (the git resolver in URL mode cannot authenticate).
+      Grant the Gitea push bot write access.
+  - id: P6.T2.S2
+    text: |-
+      Create the GitHub webhook on derio-homelab/kid-laptops pointing at
+      `https://webhooks.hop.derio.net`, content-type json, secret matching
+      `derio-homelab-github-webhook-secret`, push events.
+      Note: `gh` must run with GITHUB_TOKEN unset to use the account that
+      owns the org.
+  - id: P6.T2.S3
+    text: |-
+      Create the GITEA webhook on the mirror repo pointing at
+      `http://el-gitea-listener.tekton-pipelines.svc.cluster.local:8080`,
+      push events, no secret (these triggers validate with `cel` only).
+      This is the step most likely to be skipped: adding a trigger to
+      gitea-listener provisions nothing that delivers to it, and the
+      failure mode is a mirror that syncs perfectly while no PipelineRun
+      is ever created.
+- number: 3
+  title: Post-merge — run the Test Plan and report
+  steps:
+  - id: P6.T3.S1
+    text: |-
+      Execute the spec's Test Plan steps 1-7: push a trivial commit,
+      confirm the mirror, confirm EXACTLY ONE PipelineRun in
+      `kid-laptops-ci`, confirm clone/lint/syntax/unit-tests green and
+      molecule SKIPPED (not failed), and confirm the SA authorisation
+      check answers yes.
+  - id: P6.T3.S2
+    text: |-
+      Report the run on derio-homelab/kid-laptops#43: Tekton versions and
+      resolver state, the Harbor-to-Zot correction, the inverted build-host
+      correction, KubeVirt's absence and the companion spec, what is
+      deferred (requirements 7 and 8) and why.
+      Do NOT flip their acceptance rows —
+      `every-push-runs-ci-pipeline` is only half satisfied while molecule
+      is skipped and `base-role-verified-in-ci-vm` is not satisfied at all.
+state:
+  steps:
+    P6.T1.S1:
+      state: x
+      ticked_at: '2026-07-27T12:07:44+00:00'
+      note: null
+    P6.T2.S1:
+      state: x
+      ticked_at: '2026-07-27T18:05:37+00:00'
+      note: null
+    P6.T2.S2:
+      state: x
+      ticked_at: '2026-07-27T18:05:39+00:00'
+      note: null
+    P6.T2.S3:
+      state: x
+      ticked_at: '2026-07-27T18:05:40+00:00'
+      note: null
+    P6.T3.S1:
+      state: x
+      ticked_at: '2026-07-27T18:05:42+00:00'
+      note: null
+    P6.T3.S2:
+      state: x
+      ticked_at: '2026-07-27T18:05:43+00:00'
+      note: null
+  completion:
+    at: '2026-07-27T18:06:00+00:00'
+    note: 'Operator + agent, 2026-07-27. App homelab-fr-automation (4403773) created
+      and installed scoped to kid-laptops; Infisical /derio-homelab/GITHUB_WEBHOOK_SECRET
+      added in the frank-cluster project (it was first created in a sibling ''homelab''
+      project ESO cannot read); Gitea org + public repo created, stoa-bot granted
+      write; both webhooks created. Test Plan green: PipelineRun kid-laptops-ci-fqs2h,
+      51s, clone/lint/syntax/unit-tests Succeeded, molecule-base + molecule-teardown
+      Skipped on enable-molecule, exactly one PipelineRun and zero generic gitea-ci
+      runs. Reported on kid-laptops#43 (comment 5094966026). Required two follow-up
+      PRs in kid-laptops: #48 (taskRefs resolved from git — bare names needed a cluster-side
+      install) and #50 (vault shim hoisted to cover ansible-lint).'
+    observed_prs: []
