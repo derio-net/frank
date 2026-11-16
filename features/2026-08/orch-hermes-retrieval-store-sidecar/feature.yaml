@@ -1,0 +1,10 @@
+fr_schema: 1
+base: a0877acd0cfce85184a9e2d07ba028214eb2ce52
+heads:
+- fa46d8ac53e86e91195d1cf26311e82f6b6e4f97
+formerly:
+  features:
+  - 2026-08-03--orch--hermes-retrieval-store-sidecar
+  spec: 2026-08-03--orch--hermes-retrieval-store-sidecar
+  plans:
+    hermes-retrieval-store-sidecar: 2026-08-03-hermes-retrieval-store-sidecar
