@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/gpu-speech-service-1006
+base: 88ca359e68adf4d372c8be7a7eca572534844408
+heads:
+- 73936cb94a62badf009f267f10ad3dfdd7a97cc9
+formerly:
+  features:
+  - feat__gpu-speech-service-1006
+  - 2026-11-16--infer--speech-service
+  spec: 2026-11-16--infer--speech-service
+  plans:
+    infer-speech-service: 2026-11-16--infer--speech-service
+  runs:
+    gpu-speech-service-1006: 2026-11-16-feat-gpu-speech-service-1006
+  acceptance_merged: 73936cb94a62badf009f267f10ad3dfdd7a97cc9
+  merge_records:
+  - base: 88ca359e68adf4d372c8be7a7eca572534844408
+    heads:
+    - 73936cb94a62badf009f267f10ad3dfdd7a97cc9
+    merged: 73936cb94a62badf009f267f10ad3dfdd7a97cc9
