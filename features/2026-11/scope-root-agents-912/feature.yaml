@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/scope-root-agents-912
+base: 88ca359e68adf4d372c8be7a7eca572534844408
+heads:
+- 73936cb94a62badf009f267f10ad3dfdd7a97cc9
+formerly:
+  features:
+  - feat__scope-root-agents-912
+  - 2026-11-14--auth--root-agents-least-privilege
+  spec: 2026-11-14--auth--root-agents-least-privilege
+  plans:
+    auth-root-agents-least-privilege: 2026-11-14--auth--root-agents-least-privilege
+  runs:
+    scope-root-agents-912: 2026-11-14-feat-scope-root-agents-912
+  acceptance_merged: 47a5073cd4d5ca0a23980f14f051feca6fbbff2e
+  merge_records:
+  - base: fa46d8ac53e86e91195d1cf26311e82f6b6e4f97
+    heads:
+    - 47a5073cd4d5ca0a23980f14f051feca6fbbff2e
+    merged: 47a5073cd4d5ca0a23980f14f051feca6fbbff2e
