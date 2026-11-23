@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/retire-vk
+base: 03efdcee3a355f46a362e9ea10f45a820b18bb46
+heads:
+- 3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf
+formerly:
+  features:
+  - feat__retire-vk
+  - 2026-11-08--agents--retire-vk.files
+  spec: 2026-11-08--agents--retire-vk
+  plans:
+    agents-retire-vk: 2026-11-08--agents--retire-vk
+  runs:
+    retire-vk: 2026-11-08-feat-retire-vk
+  acceptance_merged: 5a4a58347b0a7d7aa0777640b941f1ad45efeffa
+  merge_records:
+  - base: 9109e49fe0dc591e7d5bd9b617c85668a0ef7b8c
+    heads:
+    - 5a4a58347b0a7d7aa0777640b941f1ad45efeffa
+    merged: 5a4a58347b0a7d7aa0777640b941f1ad45efeffa
