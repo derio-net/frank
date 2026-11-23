@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 03efdcee3a355f46a362e9ea10f45a820b18bb46
+heads:
+- 3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf
+formerly:
+  features:
+  - debug-2026-11-23-status-bridge-toctou
+  debug:
+    status-bridge-toctou: 2026-11-23-status-bridge-toctou
