@@ -38,7 +38,7 @@ yaml = pytest.importorskip("yaml")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"
 LOCK = ROOT / "uv.lock"
-PROFILES = ROOT / ".devcontainer" / "fr-profiles.yaml"
+PROFILES = ROOT / ".fr" / "profiles.yaml"
 DEVCONTAINER = ROOT / ".devcontainer" / "dev" / "devcontainer.json"
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 

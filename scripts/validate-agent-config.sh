@@ -37,7 +37,7 @@ for path in \
   CLAUDE.md \
   GEMINI.md \
   docs/layers.yaml \
-  docs/superpowers/plan-config.yaml \
+  .fr/plan-config.yaml \
   docs/runbooks/manual-operations.yaml \
   agents/rules/frank-argocd.md \
   agents/rules/frank-commands.md \
