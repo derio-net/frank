@@ -1,0 +1,70 @@
+schema_version: 2
+run: 2026-11-29-fix-gitea-frank-mirror-commit-graph
+captures:
+- host: h-8a3e93e5
+  harness: claude-code
+  mode: host-worktree
+  captured_at: '2026-11-29T10:51:44+00:00'
+  at:
+  - resolve:debug
+  sessions:
+  - session: 13f41bc0-bbfb-4070-be75-885bec891d53
+    role: main
+    models:
+      claude-sonnet-5-5:
+        input: 220
+        cache_write: 250428
+        cache_read: 22345877
+        output: 65141
+        usd: null
+        usd_source: none
+    activity:
+      implementation:
+        usd: null
+        turns: 13
+      other:
+        usd: null
+        turns: 82
+      paperwork:
+        usd: null
+        turns: 11
+    steps:
+      (outside run):
+        usd: null
+        turns: 52
+        input: 116
+        cache_write: 191440
+        cache_read: 9546672
+        output: 27666
+      debug:
+        usd: null
+        turns: 51
+        input: 104
+        cache_write: 58988
+        cache_read: 12799205
+        output: 37475
+    steps_by_role:
+      main:
+        (outside run):
+          usd: null
+          turns: 52
+          input: 116
+          cache_write: 191440
+          cache_read: 9546672
+          output: 27666
+        debug:
+          usd: null
+          turns: 51
+          input: 104
+          cache_write: 58988
+          cache_read: 12799205
+          output: 37475
+    units:
+      step/debug:
+        orchestrator:
+          usd: null
+          turns: 1
+          input: 2
+          cache_write: 1094
+          cache_read: 277775
+          output: 400
