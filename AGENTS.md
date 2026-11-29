@@ -87,7 +87,7 @@ inference, see #461 and derio-net/agent-skills#1).
 ## Machine-Readable Configuration
 
 - Layer registry: `docs/layers.yaml`
-- Plan profile: `docs/superpowers/plan-config.yaml`
+- Plan profile: `.fr/plan-config.yaml`
 - Manual operations runbook: `docs/runbooks/manual-operations.yaml`
 
 ## Safety And Enforcement

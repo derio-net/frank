@@ -50,6 +50,9 @@ gitea:
     # then fails on every mirror sync (tekton-bot/frank, ~80x/day from
     # 2026-11-12). Plain gc (empty ARGS) is the proven repair; it keeps
     # unreachable objects younger than gc's 2-week expiry in a cruft pack.
+    # The @every interval counts from scheduler start (RUN_AT_START is off),
+    # so a pod restarted more often than every 72h never gc's; Gitea's admin
+    # Monitor > Cron page can run it by hand.
     # Guard: scripts/tests/test_gitea_git_gc_cron.py.
     cron.git_gc_repos:
       ENABLED: true
