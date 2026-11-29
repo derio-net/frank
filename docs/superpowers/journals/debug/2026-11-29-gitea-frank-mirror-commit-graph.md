@@ -73,3 +73,8 @@ Operator prefers migrations as their own chore PR; .fr/plan-config.yaml is byte-
 ### d-r4-resolved · finding [out-of-scope] · resolves d-r4: fr artifact migration bundled into a bug-fix branch; its message overstates the plan-config change
 
 Forced by fr, not by this fix: fr 9.1 refuses every command until the artifacts are migrated, and migrated them at `fr run start` on this branch. The follow-up repoint (d53ab2c0) is the minimum needed for the pre-commit hook to accept any commit here. The commit-message wording is fr's own output.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4-resolved-2 created=2026-11-29T10:56:23+00:00 state=open resolves=d-r4 tracked_by=https://github.com/derio-net/frank/issues/1033 -->
+### d-r4-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1033] · resolves d-r4: fr artifact migration bundled into a bug-fix branch; its message overstates the plan-config change
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1033.
