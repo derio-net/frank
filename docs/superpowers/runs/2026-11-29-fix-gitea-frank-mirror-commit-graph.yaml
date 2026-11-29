@@ -3,7 +3,7 @@ run: 2026-11-29-fix-gitea-frank-mirror-commit-graph
 workflow: fr-debugging@1
 branch: fix/gitea-frank-mirror-commit-graph
 started: '2026-11-29T10:38:53+00:00'
-cursor: review
+cursor: deliver
 steps:
   debug:
     state: done
@@ -20,8 +20,8 @@ steps:
           returned: '2026-11-29T10:51:44+00:00'
           outcome: done
   review:
-    state: running
-    at: '2026-11-29T10:51:46+00:00'
+    state: done
+    at: '2026-11-29T10:56:04+00:00'
     units:
       step/review:
         attempts:
@@ -29,6 +29,12 @@ steps:
           harness: claude-code
           model: claude-sonnet-5-5
           session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-11-29T10:56:04+00:00'
+          outcome: done
+        evidence:
+          review: review-1
+          reviewer: a6e212545a5f07311
+          findings: b307cf5e003d,d-r1,d-r2,d-r3,d-r4
   deliver:
     state: pending
 fr_version: 9.1.0rc9

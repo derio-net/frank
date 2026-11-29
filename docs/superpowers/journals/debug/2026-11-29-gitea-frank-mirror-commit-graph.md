@@ -25,3 +25,51 @@ Gitea's post-sync `git commit-graph write` scans every commit in every pack. Dan
 ### b307cf5e003d · finding [fixed] · Declare cron.git_gc_repos (plain git gc, 72h); one-off gc + pod roll as a manual op
 
 Failing test first: scripts/tests/test_gitea_git_gc_cron.py failed (section absent), then passed after apps/gitea/values.yaml declared `cron.git_gc_repos` (ENABLED, @every 72h, 60m, empty ARGS). helm template (gitea chart 12.5.0) renders ENABLED=true/SCHEDULE/TIMEOUT into gitea-inline-config. Plain `git gc` proven on a copy of the live repo: commit-graph write rc=128 → rc=0, main unchanged. The pod must be rolled for the config to load, and the repo gc'd once: manual op `cicd-gitea-git-gc-cron-and-frank-mirror-repair` (pending).
+
+<!-- fr:journal kind=review scope=debug id=review-1 created=2026-11-29T10:56:04+00:00 -->
+### review-1 · review · code-reviewer: fix correct and safe to merge; 3 low in-scope findings, 1 out-of-scope
+
+Independent reviewer (code-reviewer, worktree-isolated, read-only) verified against Gitea v1.25.4 source and a live read-only pod survey:
+chart key `cron.git_gc_repos` renders into [cron.git_gc_repos] via env-to-ini; ENABLED/SCHEDULE/TIMEOUT valid (TIMEOUT is per-repo, default 60s);
+root cause confirmed in source (WriteCommitGraph runs `commit-graph write` without --reachable, called at mirror_pull.go:329);
+72h plain gc safe (git 2.49.1 cruft packs, no --prune=now, serial per-repo, 24 repos ~990MB, 8.4GB free); manual-op commands, container user, paths and order correct.
+
+<!-- fr:journal kind=finding scope=debug id=d-r1 created=2026-11-29T10:56:04+00:00 state=open review_scope=in -->
+### d-r1 · finding [open] (reviewer: in scope) · Migration repoint leaves four always-loaded docs naming the removed docs/superpowers/plan-config.yaml
+
+AGENTS.md:90, agents/rules/repo-principles.md:22, repo-workflows.md:6, plan-post-deploy-checklist.md:2.
+
+<!-- fr:journal kind=finding scope=debug id=d-r2 created=2026-11-29T10:56:04+00:00 state=open review_scope=in -->
+### d-r2 · finding [open] (reviewer: in scope) · Manual op gives no next step when gitea-inline-config lacks the new key
+
+ArgoCD can stay Synced at a pre-merge revision; the op should check the synced revision and give the explicit sync operation.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3 created=2026-11-29T10:56:04+00:00 state=open review_scope=in -->
+### d-r3 · finding [open] (reviewer: in scope) · @every 72h interval resets on every Gitea restart
+
+RUN_AT_START is false, so a pod restarted more often than every 72h never runs gc.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4 created=2026-11-29T10:56:04+00:00 state=open review_scope=out -->
+### d-r4 · finding [open] (reviewer: out of scope) · fr artifact migration bundled into a bug-fix branch; its message overstates the plan-config change
+
+Operator prefers migrations as their own chore PR; .fr/plan-config.yaml is byte-identical to the old file despite "schema 1 -> 2".
+
+<!-- fr:journal kind=finding scope=debug id=d-r1-resolved created=2026-11-29T10:56:04+00:00 state=fixed resolves=d-r1 -->
+### d-r1-resolved · finding [fixed] · resolves d-r1: Migration repoint leaves four always-loaded docs naming the removed docs/superpowers/plan-config.yaml
+
+826db9b6 repoints all four lines at .fr/plan-config.yaml; git grep finds no other non-archive reference.
+
+<!-- fr:journal kind=finding scope=debug id=d-r2-resolved created=2026-11-29T10:56:04+00:00 state=fixed resolves=d-r2 -->
+### d-r2-resolved · finding [fixed] · resolves d-r2: Manual op gives no next step when gitea-inline-config lacks the new key
+
+826db9b6 adds a check of .status.operationState.operation.sync.revisions against the merge SHA and the explicit multi-source sync operation (revisions in .spec.sources order: chart 12.5.0, then values ref) before the Secret check.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3-resolved created=2026-11-29T10:56:04+00:00 state=fixed resolves=d-r3 -->
+### d-r3-resolved · finding [fixed] · resolves d-r3: @every 72h interval resets on every Gitea restart
+
+826db9b6 documents the reset in the values comment and the tekton.md gotcha, with the manual run path. A fixed cron expression was not adopted: Gitea's accepted SCHEDULE syntax beyond @every/descriptors was not verified, and the live pod's 48d uptime makes the risk low.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4-resolved created=2026-11-29T10:56:04+00:00 state=open resolves=d-r4 out_of_scope=true -->
+### d-r4-resolved · finding [out-of-scope] · resolves d-r4: fr artifact migration bundled into a bug-fix branch; its message overstates the plan-config change
+
+Forced by fr, not by this fix: fr 9.1 refuses every command until the artifacts are migrated, and migrated them at `fr run start` on this branch. The follow-up repoint (d53ab2c0) is the minimum needed for the pre-commit hook to accept any commit here. The commit-message wording is fr's own output.
