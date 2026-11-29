@@ -1,0 +1,14 @@
+schema_version: 12
+run: 2026-11-29-fix-gitea-frank-mirror-commit-graph
+workflow: fr-debugging@1
+branch: fix/gitea-frank-mirror-commit-graph
+started: '2026-11-29T10:38:53+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 9.1.0rc9
