@@ -95,3 +95,8 @@ Already decided by the operator in the debug session of 2026-11-29 (repair plus 
 ### p1-r12-resolved-2 · finding [deferred → https://github.com/derio-net/super-fr/issues/1865] · resolves p1-r12: Copies outside the repo can only be neutralised by revoking (phase 1)
 
 The general mechanism (detect, contain, revoke, purge local copies) is super-fr#1865; here the revoke op carries it.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r13-resolved-2 created=2026-12-01T06:54:54+00:00 phase=1 state=open resolves=p1-r13 tracked_by=https://github.com/derio-net/frank/issues/1035 -->
+### p1-r13-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1035] · resolves p1-r13: Delete the unused mirror instead of repairing it (phase 1)
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1035.
