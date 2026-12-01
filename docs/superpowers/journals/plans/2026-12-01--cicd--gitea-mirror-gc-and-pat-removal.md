@@ -30,3 +30,8 @@ drop-embedded-pat's apply and check now fail while any Gitea repo config embeds 
 ### p1-r3 · finding [fixed] (reviewer: in scope) · drop-pat check held the token-bearing URL in a shell variable (phase 1)
 
 Check pipes git config into grep -qxF inside the pod; the URL never enters a variable or argv. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r4 created=2026-12-01T06:37:43+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r4 · finding [fixed] (reviewer: in scope) · Finding the token by Last used is unreliable (phase 1)
+
+Commands identify it by repo access, name and expiry, name the org Active tokens view, and say to revoke every candidate if ambiguous. ed72d612.
