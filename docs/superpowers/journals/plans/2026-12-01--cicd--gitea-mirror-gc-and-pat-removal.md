@@ -35,3 +35,8 @@ Check pipes git config into grep -qxF inside the pod; the URL never enters a var
 ### p1-r4 · finding [fixed] (reviewer: in scope) · Finding the token by Last used is unreliable (phase 1)
 
 Commands identify it by repo access, name and expiry, name the org Active tokens view, and say to revoke every candidate if ambiguous. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r5 created=2026-12-01T06:37:47+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r5 · finding [fixed] (reviewer: in scope) · Chart version hardcoded in the explicit sync (phase 1)
+
+Read live from .spec.sources[0].targetRevision, after asserting sources[1].ref == values. ed72d612.
