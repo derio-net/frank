@@ -90,3 +90,8 @@ Reflected in the revoke op (do it promptly; it names the unscrubbable copies). T
 ### p1-r13-resolved · finding [out-of-scope] · resolves p1-r13: Delete the unused mirror instead of repairing it (phase 1)
 
 Already decided by the operator in the debug session of 2026-11-29 (repair plus gc, keep the mirror); recorded in debug journal 2026-11-29-gitea-frank-mirror-commit-graph.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r12-resolved-2 created=2026-12-01T06:54:46+00:00 phase=1 state=open resolves=p1-r12 tracked_by=https://github.com/derio-net/super-fr/issues/1865 -->
+### p1-r12-resolved-2 · finding [deferred → https://github.com/derio-net/super-fr/issues/1865] · resolves p1-r12: Copies outside the repo can only be neutralised by revoking (phase 1)
+
+The general mechanism (detect, contain, revoke, purge local copies) is super-fr#1865; here the revoke op carries it.
