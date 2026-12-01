@@ -71,8 +71,10 @@ steps:
           findings: none
           lenses: none
   deliver:
-    state: running
-    at: '2026-12-01T06:40:43+00:00'
+    state: done
+    at: '2026-12-01T07:24:08+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1034
     units:
       step/deliver:
         attempts:
@@ -80,3 +82,11 @@ steps:
           harness: claude-code
           model: claude-sonnet-5-5
           session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-12-01T07:23:30+00:00'
+          outcome: done
+        evidence:
+          tests: ci:b4b0adb1e217b04069e010c0f2720d398d9cfd31+3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf;tree=d33de0d043ecd2daa138bbf967c7d3c4f9ac684df4edaeb120e316d8ab6c55e0
+          proportionality: 3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf:9fd59eb93276159becab128bbe4dbc1c0f644169481f76b4aaf2cfe4dc73bc1e
+          docs: none
+          visual: none
+          settle: fix/fix:clean/green@b4b0adb1e217b04069e010c0f2720d398d9cfd31
