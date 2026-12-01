@@ -1,0 +1,88 @@
+schema_version: 2
+run: 2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
+captures:
+- host: h-0202e376
+  harness: claude-code
+  mode: host-worktree
+  captured_at: '2026-12-01T06:30:28+00:00'
+  at:
+  - resolve:implement-phase
+  sessions:
+  - session: 13f41bc0-bbfb-4070-be75-885bec891d53
+    role: main
+    models:
+      claude-sonnet-5-5:
+        input: 390
+        cache_write: 780791
+        cache_read: 44399474
+        output: 127507
+        usd: null
+        usd_source: none
+    activity:
+      implementation:
+        usd: null
+        turns: 24
+      other:
+        usd: null
+        turns: 129
+      paperwork:
+        usd: null
+        turns: 40
+    steps:
+      (outside run):
+        usd: null
+        turns: 185
+        input: 386
+        cache_write: 778716
+        cache_read: 43697046
+        output: 126524
+      implement:
+        usd: null
+        turns: 2
+        input: 4
+        cache_write: 2075
+        cache_read: 702428
+        output: 983
+    steps_by_role:
+      main:
+        (outside run):
+          usd: null
+          turns: 159
+          input: 334
+          cache_write: 606256
+          cache_read: 39738756
+          output: 107509
+        implement:
+          usd: null
+          turns: 2
+          input: 4
+          cache_write: 2075
+          cache_read: 702428
+          output: 983
+      subagent:
+        (outside run):
+          usd: null
+          turns: 26
+          input: 52
+          cache_write: 172460
+          cache_read: 3958290
+          output: 19015
+    units:
+      phase/1/implement-phase:
+        orchestrator:
+          usd: null
+          turns: 2
+          input: 4
+          cache_write: 1674
+          cache_read: 706342
+          output: 859
+      (unattributed):
+        subagent:
+          usd: null
+          turns: 26
+          input: 52
+          cache_write: 172460
+          cache_read: 3958290
+          output: 19015
+    briefs:
+      a6e212545a5f07311: 3179

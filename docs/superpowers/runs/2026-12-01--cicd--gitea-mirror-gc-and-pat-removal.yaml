@@ -23,7 +23,7 @@ steps:
     - review-phase
     units:
       phase/1/implement-phase:
-        state: running
+        state: done
         attempts:
         - dispatched: '2026-12-01T06:29:58+00:00'
           agent_type: super-fr:fr-phase-executor
@@ -31,6 +31,10 @@ steps:
           tier: mechanical
           bound: haiku
           session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-12-01T06:30:27+00:00'
+          outcome: done
+        evidence:
+          visual: none
   journal-check:
     state: pending
   lens-review:
