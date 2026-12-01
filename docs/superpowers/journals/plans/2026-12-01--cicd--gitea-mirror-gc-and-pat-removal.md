@@ -65,3 +65,8 @@ set -o pipefail inside the sh -c; live check rc 128. ed72d612.
 ### p1-r10 · finding [refuted] (reviewer: in scope) · DB sanitized-address claim unverified (phase 1)
 
 Verified on 2026-12-01 through the Gitea API: original_url, clone_url and mirror fields hold no credential. original_url is write-once, so a recurring probe (and a Gitea token in the ops profile) would re-prove a constant.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r11 created=2026-12-01T06:38:09+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r11 · finding [fixed] (reviewer: in scope) · Orphan gc's need on the cron op not required (phase 1)
+
+Dropped; gc is pre-merge and independent. ed72d612.
