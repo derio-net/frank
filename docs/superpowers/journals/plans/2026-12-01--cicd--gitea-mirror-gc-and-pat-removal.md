@@ -25,3 +25,8 @@ gc moved pre-merge and made a `needs` of the revoke; verification now checks the
 ### p1-r2 · finding [fixed] (reviewer: in scope) · No check that other mirrors don't use the PAT before revoking (phase 1)
 
 drop-embedded-pat's apply and check now fail while any Gitea repo config embeds a credential (grep -l, file names only; live count today is 1, frank). ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r3 created=2026-12-01T06:37:39+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r3 · finding [fixed] (reviewer: in scope) · drop-pat check held the token-bearing URL in a shell variable (phase 1)
+
+Check pipes git config into grep -qxF inside the pod; the URL never enters a variable or argv. ed72d612.
