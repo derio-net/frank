@@ -15,3 +15,8 @@ Declarative config, a guard test, and docs: one new values key and one new test 
 ### p1-review · review · code-reviewer on ops.yaml: order, quoting, set-url semantics and multi-source sync verified; 3 medium + 8 low in-scope, 2 out (phase 1)
 
 Independent read-only review (worktree-isolated) of ops.yaml at 25947f7a: no token shape anywhere on the branch; pre-revoke URL drop order right; set-url effective in Gitea 1.25 (runSync uses git remote update); jsonpath/JSON-patch/BusyBox quoting correct; orphan check non-vacuous.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r1 created=2026-12-01T06:37:32+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r1 · finding [fixed] (reviewer: in scope) · Revoke verification asked for no mirror error while the commit-graph error persists (phase 1)
+
+gc moved pre-merge and made a `needs` of the revoke; verification now checks the fetch (main advances, no mirror_pull.go:319 error). ed72d612.
