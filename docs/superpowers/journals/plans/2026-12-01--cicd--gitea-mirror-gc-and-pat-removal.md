@@ -85,3 +85,8 @@ Zero reads since 2026-10-01, undeclared; deleting removes the credential and the
 ### p1-r12-resolved · finding [out-of-scope] · resolves p1-r12: Copies outside the repo can only be neutralised by revoking (phase 1)
 
 Reflected in the revoke op (do it promptly; it names the unscrubbable copies). The general mechanism is super-fr#1865; local-store purge is a host-side script.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r13-resolved created=2026-12-01T06:39:20+00:00 phase=1 state=open resolves=p1-r13 out_of_scope=true -->
+### p1-r13-resolved · finding [out-of-scope] · resolves p1-r13: Delete the unused mirror instead of repairing it (phase 1)
+
+Already decided by the operator in the debug session of 2026-11-29 (repair plus gc, keep the mirror); recorded in debug journal 2026-11-29-gitea-frank-mirror-commit-graph.
