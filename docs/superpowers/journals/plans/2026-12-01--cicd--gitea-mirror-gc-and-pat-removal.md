@@ -45,3 +45,8 @@ Read live from .spec.sources[0].targetRevision, after asserting sources[1].ref =
 ### p1-r6 · finding [fixed] (reviewer: in scope) · Cron op restarted Gitea on every re-run (phase 1)
 
 Apply exits 0 when app.ini already has the section enabled. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r7 created=2026-12-01T06:37:54+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r7 · finding [fixed] (reviewer: in scope) · gc can lose a lock race with a mirror sync (phase 1)
+
+Apply retries 3x with 30s backoff; summary says data is safe. ed72d612.
