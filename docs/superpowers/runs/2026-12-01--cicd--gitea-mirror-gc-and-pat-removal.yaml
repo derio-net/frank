@@ -1,0 +1,31 @@
+schema_version: 12
+run: 2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
+workflow: fr-goal@1
+branch: fix/gitea-frank-mirror-commit-graph
+started: '2026-12-01T06:29:23+00:00'
+cursor: implement
+steps:
+  brainstorm:
+    state: done
+  spec-review:
+    state: done
+  plan:
+    state: done
+    emitted:
+      plan: docs/superpowers/plans/2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
+  plan-review:
+    state: done
+  implement:
+    state: pending
+    members:
+    - implement-phase
+    - review-phase
+    units:
+      phase/1/implement-phase:
+        state: pending
+  journal-check:
+    state: pending
+  lens-review:
+    state: pending
+  deliver:
+    state: pending
