@@ -55,3 +55,8 @@ Apply retries 3x with 30s backoff; summary says data is safe. ed72d612.
 ### p1-r8 · finding [fixed] (reviewer: in scope) · Cron check window not section-scoped (phase 1)
 
 Section-scoped awk; live check rc 1, positive control rc 0, cross-section negative control rc 1. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r9 created=2026-12-01T06:38:02+00:00 phase=1 state=fixed review_scope=in -->
+### p1-r9 · finding [fixed] (reviewer: in scope) · Orphan check exit came from rev-list only (phase 1)
+
+set -o pipefail inside the sh -c; live check rc 128. ed72d612.
