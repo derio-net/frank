@@ -16,13 +16,21 @@ steps:
   plan-review:
     state: done
   implement:
-    state: pending
+    state: running
+    at: '2026-12-01T06:29:58+00:00'
     members:
     - implement-phase
     - review-phase
     units:
       phase/1/implement-phase:
-        state: pending
+        state: running
+        attempts:
+        - dispatched: '2026-12-01T06:29:58+00:00'
+          agent_type: super-fr:fr-phase-executor
+          harness: claude-code
+          tier: mechanical
+          bound: haiku
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
   journal-check:
     state: pending
   lens-review:
