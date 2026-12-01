@@ -75,3 +75,8 @@ Dropped; gc is pre-merge and independent. ed72d612.
 ### p1-r12 · finding [open] (reviewer: out of scope) · Copies outside the repo can only be neutralised by revoking (phase 1)
 
 PVC snapshots and backups, agent transcripts and session-memory stores keep the token; revocation is the fix and should be prompt.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r13 created=2026-12-01T06:38:47+00:00 phase=1 state=open review_scope=out -->
+### p1-r13 · finding [open] (reviewer: out of scope) · Delete the unused mirror instead of repairing it (phase 1)
+
+Zero reads since 2026-10-01, undeclared; deleting removes the credential and the gc repair.
