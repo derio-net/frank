@@ -1,0 +1,6 @@
+schema_version: 2
+plan: 2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
+spec: null
+target_repo: derio-net/frank
+fr_version: '>=6.0.0rc3,<10.0.0'
+created: '2026-12-01'

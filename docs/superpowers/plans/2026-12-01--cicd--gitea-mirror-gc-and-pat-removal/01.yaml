@@ -1,0 +1,60 @@
+schema_version: 2
+phase:
+  number: 1
+  title: Declare Gitea's periodic git gc; guard, gotcha, and the fr 9.1 path repoint
+  tag: agentic
+  depends_on: []
+  tracking_issue: null
+  tier: mechanical
+  files:
+  - apps/gitea/values.yaml
+  - scripts/tests/test_gitea_git_gc_cron.py
+  - agents/rules/frank-gotchas.md
+  - docs/runbooks/frank-gotchas/tekton.md
+  - scripts/validate-agent-config.sh
+  - scripts/tests/test_python_toolchain_single_source.py
+  - AGENTS.md
+  - agents/rules/*.md
+  - docs/superpowers/plans/2026-12-01--cicd--gitea-mirror-gc-and-pat-removal/*
+  estimate_lines: 120
+tasks:
+- number: 1
+  title: cron.git_gc_repos declared with a failing-first guard (TDD)
+  steps:
+  - id: P1.T1.S1
+    text: |-
+      Write scripts/tests/test_gitea_git_gc_cron.py and watch it fail
+  - id: P1.T1.S2
+    text: |-
+      Declare cron.git_gc_repos (plain gc, @every 72h, TIMEOUT 60m) in apps/gitea/values.yaml; test passes; helm template renders [cron.git_gc_repos]
+- number: 2
+  title: Gotcha and review follow-ups
+  steps:
+  - id: P1.T2.S1
+    text: |-
+      Gotcha one-liner + tekton.md prose
+  - id: P1.T2.S2
+    text: |-
+      Repoint validator, toolchain test and four docs at fr 9.1's .fr/ paths
+state:
+  steps:
+    P1.T1.S1:
+      state: x
+      ticked_at: '2026-12-01T06:29:39+00:00'
+      note: null
+    P1.T1.S2:
+      state: x
+      ticked_at: '2026-12-01T06:29:43+00:00'
+      note: null
+    P1.T2.S1:
+      state: x
+      ticked_at: '2026-12-01T06:29:47+00:00'
+      note: null
+    P1.T2.S2:
+      state: x
+      ticked_at: '2026-12-01T06:29:51+00:00'
+      note: null
+  completion:
+    at: '2026-12-01T06:30:19+00:00'
+    note: null
+    observed_prs: []
