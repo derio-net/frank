@@ -51,8 +51,8 @@ state:
       ticked_at: '2026-12-01T06:29:47+00:00'
       note: null
     P1.T2.S2:
-      state: ' '
-      ticked_at: null
+      state: x
+      ticked_at: '2026-12-01T06:29:51+00:00'
       note: null
   completion:
     at: null
