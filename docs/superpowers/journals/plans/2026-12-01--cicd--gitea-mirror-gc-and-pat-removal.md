@@ -70,3 +70,8 @@ Verified on 2026-12-01 through the Gitea API: original_url, clone_url and mirror
 ### p1-r11 · finding [fixed] (reviewer: in scope) · Orphan gc's need on the cron op not required (phase 1)
 
 Dropped; gc is pre-merge and independent. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r12 created=2026-12-01T06:38:43+00:00 phase=1 state=open review_scope=out -->
+### p1-r12 · finding [open] (reviewer: out of scope) · Copies outside the repo can only be neutralised by revoking (phase 1)
+
+PVC snapshots and backups, agent transcripts and session-memory stores keep the token; revocation is the fix and should be prompt.
