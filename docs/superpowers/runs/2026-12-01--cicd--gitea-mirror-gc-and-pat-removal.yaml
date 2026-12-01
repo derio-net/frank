@@ -3,7 +3,7 @@ run: 2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
 workflow: fr-goal@1
 branch: fix/gitea-frank-mirror-commit-graph
 started: '2026-12-01T06:29:23+00:00'
-cursor: lens-review
+cursor: deliver
 steps:
   brainstorm:
     state: done
@@ -56,8 +56,8 @@ steps:
     stdout: |
       2 out-of-scope finding(s): p1-r12, p1-r13
   lens-review:
-    state: running
-    at: '2026-12-01T06:40:02+00:00'
+    state: done
+    at: '2026-12-01T06:40:41+00:00'
     units:
       step/lens-review:
         attempts:
@@ -65,5 +65,10 @@ steps:
           harness: claude-code
           model: claude-sonnet-5-5
           session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-12-01T06:40:41+00:00'
+          outcome: done
+        evidence:
+          findings: none
+          lenses: none
   deliver:
     state: pending
