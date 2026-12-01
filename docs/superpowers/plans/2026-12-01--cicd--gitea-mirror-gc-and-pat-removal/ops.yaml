@@ -1,37 +1,67 @@
 schema_version: 2
 ops:
+- id: frank-mirror-orphan-gc
+  summary: >-
+    Run plain git gc on the tekton-bot/frank pull mirror so the orphaned commit whose parent
+    was pruned stops failing every sync's commit-graph write. Pre-merge: the one-off gc does
+    not need the cron, and a clean log makes the revoke's verification meaningful. A gc can
+    lose a lock race with a concurrent mirror sync (gc.pid or the commit-graph lock); the
+    data is safe (unreachable objects keep their 2-week expiry), and the apply retries.
+    The check walks every commit's ancestry read-only, so it fails while any commit has a
+    missing parent.
+  phase: pre-merge
+  apply: |-
+    set -eu
+    R=/data/git/gitea-repositories/tekton-bot/frank.git
+    for i in 1 2 3; do
+      if kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "git -C $R gc -q && git -C $R commit-graph write"; then exit 0; fi
+      echo "gc attempt $i lost a lock race with a mirror sync; retrying in 30s"; sleep 30
+    done
+    exit 1
+  mutating: true
+  undo: |-
+    echo "None needed: gc keeps every reachable object and unreachable ones younger than two weeks."
+  check: |-
+    kubectl -n gitea exec deploy/gitea -c gitea -- sh -c 'set -o pipefail; cd /data/git/gitea-repositories/tekton-bot/frank.git && git cat-file --batch-all-objects --batch-check="%(objecttype) %(objectname)" | awk "\$1==\"commit\"{print \$2}" | git rev-list --stdin --quiet'
+
 - id: frank-mirror-drop-embedded-pat
   summary: >-
     Point the tekton-bot/frank pull mirror at the anonymous GitHub URL, dropping the
     fine-grained PAT stored in plaintext in its remote.origin.url (printed into an agent
     session on 2026-11-29). derio-net/frank is public, so the mirror needs no credential.
-    Gitea's DB keeps only the sanitized address, so a git-level set-url leaves the two
-    consistent. Never print the remote URL while it may still hold the token.
+    Gitea syncs with `git remote update` from git config, so set-url takes effect; the DB's
+    original_url was verified credential-free on 2026-12-01. The check never reads the URL
+    into a variable or argv (xtrace-safe): it greps every Gitea repo's config for a
+    credential-bearing URL and prints nothing, so a second mirror sharing the token keeps it
+    failing until that mirror is handled too.
   phase: pre-merge
   apply: |-
     set -eu
     R=/data/git/gitea-repositories/tekton-bot/frank.git
     kubectl -n gitea exec deploy/gitea -c gitea -- git -C "$R" remote set-url origin https://github.com/derio-net/frank.git
     kubectl -n gitea exec deploy/gitea -c gitea -- git -C "$R" ls-remote origin refs/heads/main >/dev/null
+    n=$(kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "grep -lE '://[^/@[:space:]]+@' /data/git/gitea-repositories/*/*.git/config | wc -l")
+    [ "$n" -eq 0 ] || { echo "$n other Gitea repo config(s) still embed a credential: list them with grep -l (file names only) and move or replace each before frank-mirror-pat-revoke"; exit 1; }
   mutating: true
   undo: |-
     echo "No undo: the removed credential is being revoked and the public repo needs none. If a private source ever needs one, set it through Gitea's mirror settings, never in git config by hand."
   check: |-
-    u=$(kubectl -n gitea exec deploy/gitea -c gitea -- git -C /data/git/gitea-repositories/tekton-bot/frank.git config --get remote.origin.url) && [ "$u" = "https://github.com/derio-net/frank.git" ]
+    kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "git -C /data/git/gitea-repositories/tekton-bot/frank.git config --get remote.origin.url | grep -qxF https://github.com/derio-net/frank.git && ! grep -qE '://[^/@[:space:]]+@' /data/git/gitea-repositories/*/*.git/config"
 
 - id: frank-mirror-pat-revoke
   summary: >-
-    Revoke the leaked fine-grained PAT on GitHub. It is the token whose "Last used" was
-    within minutes of the previous op (the mirror synced with it every 10 min until then).
-    A GitHub UI step: nothing can prove a revocation without holding the token, so this
-    closes by attestation.
+    Revoke the leaked fine-grained PAT on GitHub. A GitHub UI step: nothing can prove a
+    revocation without holding the token, so this closes by attestation. Copies of the token
+    in PVC snapshots and backups, agent transcripts and local session-memory stores cannot
+    all be scrubbed, so revocation is the fix. Do it as soon as the two ops above pass;
+    don't wait for review.
   phase: pre-merge
-  needs: [frank-mirror-drop-embedded-pat]
+  needs: [frank-mirror-drop-embedded-pat, frank-mirror-orphan-gc]
   interactive: true
   commands:
-  - "GitHub, as the account that created the tekton-bot/frank mirror: Settings > Developer settings > Personal access tokens > Fine-grained tokens."
-  - "Open the token whose Last used is the most recent before frank-mirror-drop-embedded-pat ran (the mirror used it every 10 min), confirm it grants access to derio-net/frank, and Delete it."
-  - "15 min later, confirm Gitea still logs no mirror error for tekton-bot/frank, i.e. the anonymous URL syncs."
+  - "Find it: as the account that created the tekton-bot/frank mirror, open GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. The token has repository access to derio-net/frank, and Last used is recent (the mirror used it every 10 min until frank-mirror-drop-embedded-pat). Last used is coarse, so also go by its name and expiry. If the token can reach derio-net, an org owner also sees it under derio-net Settings > Personal access tokens > Active tokens."
+  - "Delete it. If more than one token fits and you cannot tell them apart, delete every candidate: frank-mirror-drop-embedded-pat's check already proved no Gitea mirror still embeds one."
+  - "Verify the anonymous mirror still syncs: within 20 min, `kubectl -n gitea exec deploy/gitea -c gitea -- git -C /data/git/gitea-repositories/tekton-bot/frank.git rev-parse refs/heads/main` equals GitHub derio-net/frank main (after any new push there), and VictoriaLogs shows no `mirror_pull.go:319` (fetch) error for tekton-bot/frank."
   mutating: true
 
 - id: gitea-gc-cron-loaded
@@ -39,15 +69,20 @@ ops:
     Load the merged cron.git_gc_repos. ArgoCD syncs the gitea-inline-config Secret but never
     rolls the pod, and Gitea reads app.ini only at start. If the Secret still lacks the key,
     ArgoCD is synced to a stale revision, so this runs the explicit multi-source sync at
-    origin/main first (sources order: chart 12.5.0, then the values ref).
+    origin/main first, with the chart revision read live from the Application. A no-op when
+    already loaded: each restart is a short outage (Recreate, RWO).
   phase: post-merge
   apply: |-
     set -eu
+    loaded() { kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "awk '/^\[/{s=(\$0==\"[cron.git_gc_repos]\")} s&&/^ENABLED *= *true/{f=1} END{exit !f}' /data/gitea/conf/app.ini"; }
+    if loaded; then echo "cron.git_gc_repos already loaded; not restarting"; exit 0; fi
     has_key() { kubectl -n gitea get secret gitea-inline-config -o jsonpath='{.data.cron\.git_gc_repos}' | base64 -d | grep -qx 'ENABLED=true'; }
     if ! has_key; then
+      [ "$(kubectl -n argocd get application gitea -o jsonpath='{.spec.sources[1].ref}')" = values ] || { echo "gitea Application sources changed shape; sync it by hand"; exit 1; }
+      chart=$(kubectl -n argocd get application gitea -o jsonpath='{.spec.sources[0].targetRevision}')
       git fetch -q origin main
       sha=$(git rev-parse origin/main)
-      kubectl -n argocd patch application gitea --type=merge -p "{\"operation\":{\"sync\":{\"revisions\":[\"12.5.0\",\"$sha\"],\"syncOptions\":[\"CreateNamespace=true\",\"ServerSideApply=true\",\"RespectIgnoreDifferences=true\"]}}}"
+      kubectl -n argocd patch application gitea --type=merge -p "{\"operation\":{\"sync\":{\"revisions\":[\"$chart\",\"$sha\"],\"syncOptions\":[\"CreateNamespace=true\",\"ServerSideApply=true\",\"RespectIgnoreDifferences=true\"]}}}"
       i=0; until has_key; do i=$((i+1)); [ "$i" -le 30 ] || { echo "gitea-inline-config still lacks cron.git_gc_repos after the explicit sync"; exit 1; }; sleep 10; done
     fi
     kubectl -n gitea rollout restart deploy/gitea
@@ -56,23 +91,4 @@ ops:
   undo: |-
     echo "Revert the values change in git; the next pod roll unloads the cron."
   check: |-
-    kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "grep -A4 '^\[cron.git_gc_repos\]' /data/gitea/conf/app.ini | grep -Eq '^ENABLED *= *true'"
-
-- id: frank-mirror-orphan-gc
-  summary: >-
-    Run plain git gc on tekton-bot/frank now, rather than waiting up to 72h for the cron, so
-    the orphaned commit whose parent was pruned stops failing every mirror sync's
-    commit-graph write. The check walks every commit's ancestry read-only, so it fails
-    while any commit has a missing parent.
-  phase: post-merge
-  needs: [gitea-gc-cron-loaded]
-  apply: |-
-    set -eu
-    R=/data/git/gitea-repositories/tekton-bot/frank.git
-    kubectl -n gitea exec deploy/gitea -c gitea -- git -C "$R" gc -q
-    kubectl -n gitea exec deploy/gitea -c gitea -- git -C "$R" commit-graph write
-  mutating: true
-  undo: |-
-    echo "None needed: gc keeps every reachable object and unreachable ones younger than two weeks."
-  check: |-
-    kubectl -n gitea exec deploy/gitea -c gitea -- sh -c 'cd /data/git/gitea-repositories/tekton-bot/frank.git && git cat-file --batch-all-objects --batch-check="%(objecttype) %(objectname)" | awk "\$1==\"commit\"{print \$2}" | git rev-list --stdin --quiet'
+    kubectl -n gitea exec deploy/gitea -c gitea -- sh -c "awk '/^\[/{s=(\$0==\"[cron.git_gc_repos]\")} s&&/^ENABLED *= *true/{f=1} END{exit !f}' /data/gitea/conf/app.ini"
