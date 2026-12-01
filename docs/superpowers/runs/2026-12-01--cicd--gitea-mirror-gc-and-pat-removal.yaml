@@ -56,6 +56,14 @@ steps:
     stdout: |
       2 out-of-scope finding(s): p1-r12, p1-r13
   lens-review:
-    state: pending
+    state: running
+    at: '2026-12-01T06:40:02+00:00'
+    units:
+      step/lens-review:
+        attempts:
+        - dispatched: '2026-12-01T06:40:02+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
   deliver:
     state: pending
