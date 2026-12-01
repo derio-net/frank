@@ -60,3 +60,8 @@ Section-scoped awk; live check rc 1, positive control rc 0, cross-section negati
 ### p1-r9 · finding [fixed] (reviewer: in scope) · Orphan check exit came from rev-list only (phase 1)
 
 set -o pipefail inside the sh -c; live check rc 128. ed72d612.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r10 created=2026-12-01T06:38:05+00:00 phase=1 state=refuted review_scope=in -->
+### p1-r10 · finding [refuted] (reviewer: in scope) · DB sanitized-address claim unverified (phase 1)
+
+Verified on 2026-12-01 through the Gitea API: original_url, clone_url and mirror fields hold no credential. original_url is write-once, so a recurring probe (and a Gitea token in the ops profile) would re-prove a constant.
