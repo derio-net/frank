@@ -80,3 +80,8 @@ PVC snapshots and backups, agent transcripts and session-memory stores keep the 
 ### p1-r13 · finding [open] (reviewer: out of scope) · Delete the unused mirror instead of repairing it (phase 1)
 
 Zero reads since 2026-10-01, undeclared; deleting removes the credential and the gc repair.
+
+<!-- fr:journal kind=finding scope=plan id=p1-r12-resolved created=2026-12-01T06:39:09+00:00 phase=1 state=open resolves=p1-r12 out_of_scope=true -->
+### p1-r12-resolved · finding [out-of-scope] · resolves p1-r12: Copies outside the repo can only be neutralised by revoking (phase 1)
+
+Reflected in the revoke op (do it promptly; it names the unscrubbable copies). The general mechanism is super-fr#1865; local-store purge is a host-side script.
