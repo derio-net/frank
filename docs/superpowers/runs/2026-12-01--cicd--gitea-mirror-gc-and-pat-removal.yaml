@@ -71,4 +71,12 @@ steps:
           findings: none
           lenses: none
   deliver:
-    state: pending
+    state: running
+    at: '2026-12-01T06:40:43+00:00'
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-01T06:40:43+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
