@@ -3,7 +3,7 @@ run: 2026-12-01--cicd--gitea-mirror-gc-and-pat-removal
 workflow: fr-goal@1
 branch: fix/gitea-frank-mirror-commit-graph
 started: '2026-12-01T06:29:23+00:00'
-cursor: journal-check
+cursor: lens-review
 steps:
   brainstorm:
     state: done
@@ -50,7 +50,11 @@ steps:
           visual: none
           findings: p1-r1,p1-r2,p1-r3,p1-r4,p1-r5,p1-r6,p1-r7,p1-r8,p1-r9,p1-r10,p1-r11,p1-r12,p1-r13
   journal-check:
-    state: pending
+    state: done
+    at: '2026-12-01T06:39:59+00:00'
+    exit: 0
+    stdout: |
+      2 out-of-scope finding(s): p1-r12, p1-r13
   lens-review:
     state: pending
   deliver:
