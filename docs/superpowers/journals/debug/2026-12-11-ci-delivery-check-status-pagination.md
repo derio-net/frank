@@ -25,3 +25,8 @@ apps/tekton/manifests/ci-delivery-check.yaml: new API.combined() pages /commits/
 ### d-r1 · finding [open] (reviewer: out of scope) · GitHub's 1000-statuses-per-(sha,context) cap will make kid-laptops' idle head a permanent status-delivery mismatch within days
 
 GitHub rejects new statuses (422) once one sha+context reaches 1000. laptop-silence adds a pending+success pair every 2h to kid-laptops' idle main head (ada3141); 845 already exist for that context on GitHub, so the cap is about a week away. After that the status bridge's POSTs fail, GitHub's latest stays at the last accepted run, ci-delivery-check reports 'status delivery mismatch' every run, and ci_status_backfill.py cannot repair it (same 422). Not caused by frank#1036 (which fixes the read side). Fix options: do not post commit statuses for schedule-triggered runs, or exclude that context from forwarding and from undelivered(). Note the 422 cap in tekton.md's 2026-12-11 section.
+
+<!-- fr:journal kind=finding scope=debug id=d-r1-resolved created=2026-12-11T20:25:31+00:00 state=open resolves=d-r1 out_of_scope=true answered_by=agent -->
+### d-r1-resolved · finding [out-of-scope] · resolves d-r1: GitHub's 1000-statuses-per-(sha,context) cap will make kid-laptops' idle head a permanent status-delivery mismatch within days
+
+Write-side limit on GitHub, independent of this read-side fix; tracked as a follow-up.
