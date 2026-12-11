@@ -1,5 +1,5 @@
 > **Note:** vk-plan auto-appends a Post-Deploy Checklist phase from
-> `docs/superpowers/plan-config.yaml` (`post_deploy` section). This rule
+> `.fr/plan-config.yaml` (`post_deploy` section). This rule
 > documents the checklist content for reference and for manual plan creation.
 
 ## Post-Deploy Checklist for Plans
