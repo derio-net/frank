@@ -32,3 +32,4 @@ steps:
   deliver:
     state: pending
 fr_version: 9.1.0rc12
+pr: https://github.com/derio-net/frank/pull/1036
