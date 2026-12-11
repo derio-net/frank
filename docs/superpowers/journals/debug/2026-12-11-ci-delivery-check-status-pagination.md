@@ -30,3 +30,8 @@ GitHub rejects new statuses (422) once one sha+context reaches 1000. laptop-sile
 ### d-r1-resolved · finding [out-of-scope] · resolves d-r1: GitHub's 1000-statuses-per-(sha,context) cap will make kid-laptops' idle head a permanent status-delivery mismatch within days
 
 Write-side limit on GitHub, independent of this read-side fix; tracked as a follow-up.
+
+<!-- fr:journal kind=finding scope=debug id=d-r1-resolved-2 created=2026-12-11T20:25:39+00:00 state=open resolves=d-r1 tracked_by=https://github.com/derio-net/frank/issues/1037 -->
+### d-r1-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1037] · resolves d-r1: GitHub's 1000-statuses-per-(sha,context) cap will make kid-laptops' idle head a permanent status-delivery mismatch within days
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1037.
