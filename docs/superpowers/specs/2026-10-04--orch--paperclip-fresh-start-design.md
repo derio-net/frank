@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Paperclip fresh start — wipe, pure upstream v2026.916.1, pause the companies mirror
 
 **Date:** 2026-10-04
@@ -50,15 +53,17 @@ Findings that shaped the design:
 
 ## Requirements
 
-R1. Paperclip runs the unmodified upstream image at v2026.916.1 (`sha-d554c47`), with no Frank-added containers, init containers, agent-CLI installs or adapter configuration in its pod.
-R2. The `paperclip-shell` sidecar and everything that exists only for it are retired from git and from the cluster: the shell LoadBalancer (freeing `192.168.55.221`), its home PVC, SSH-key Secret, alert ExternalSecret, inventory and MOTD ConfigMaps, laptop client-setup files, and its entry in the agent-images bump workflow.
-R3. The LiteLLM wiring that existed only for the Hermes/OpenCode shims is removed: `paperclip-hermes` and `paperclip-opencode` ConfigMaps, the `hermes-init` init container, the `agent-bin` `PATH`/`HERMES_HOME`/`XDG_CONFIG_HOME` env, the `OLLAMA_*` env and the `paperclip-llm-key` ExternalSecret.
-R4. Paperclip trusts forwarded headers from Traefik: `TRUST_PROXY` is set so a request through `https://paperclip.cluster.derio.net` is treated as same-origin.
-R5. The instance starts empty: the Paperclip database and the `/paperclip` data volume are wiped with no backup, so no prior company, agent, user, routine or run survives.
-R6. The operator can sign in at `https://paperclip.cluster.derio.net` as the instance's first admin, created through upstream's bootstrap invite.
-R7. One agent using a bundled adapter (Claude), authenticated through Paperclip's Connections with the operator's own subscription sign-in, completes one assigned task in a throwaway company.
-R8. While the reworked company does not exist, merges to `agentic-stoa/companies` do not fire into Paperclip: the companies repo's Gitea push hook to `el-live-mirror-sync` is inactive, and the Tekton chain, its secrets and its ArgoCD Application stay deployed so resuming is a re-point plus a re-activate.
-R9. Docs describe the new reality: the existing Layer 15 building/operating posts, README, `frank-infrastructure.md`, the Paperclip gotchas and the manual-operations runbook stop describing the shell, the shims and the hired LiteLLM agents as current.
+| ID | Requirement |
+|----|-------------|
+| R1 | Paperclip runs the unmodified upstream image at v2026.916.1 (`sha-d554c47`), with no Frank-added containers, init containers, agent-CLI installs or adapter configuration in its pod. |
+| R2 | The `paperclip-shell` sidecar and everything that exists only for it are retired from git and from the cluster: the shell LoadBalancer (freeing `192.168.55.221`), its home PVC, SSH-key Secret, alert ExternalSecret, inventory and MOTD ConfigMaps, laptop client-setup files, and its entry in the agent-images bump workflow. |
+| R3 | The LiteLLM wiring that existed only for the Hermes/OpenCode shims is removed: `paperclip-hermes` and `paperclip-opencode` ConfigMaps, the `hermes-init` init container, the `agent-bin` `PATH`/`HERMES_HOME`/`XDG_CONFIG_HOME` env, the `OLLAMA_*` env and the `paperclip-llm-key` ExternalSecret. |
+| R4 | Paperclip trusts forwarded headers from Traefik: `TRUST_PROXY` is set so a request through `https://paperclip.cluster.derio.net` is treated as same-origin. |
+| R5 | The instance starts empty: the Paperclip database and the `/paperclip` data volume are wiped with no backup, so no prior company, agent, user, routine or run survives. |
+| R6 | The operator can sign in at `https://paperclip.cluster.derio.net` as the instance's first admin, created through upstream's bootstrap invite. |
+| R7 | One agent using a bundled adapter (Claude), authenticated through Paperclip's Connections with the operator's own subscription sign-in, completes one assigned task in a throwaway company. |
+| R8 | While the reworked company does not exist, merges to `agentic-stoa/companies` do not fire into Paperclip: the companies repo's Gitea push hook to `el-live-mirror-sync` is inactive, and the Tekton chain, its secrets and its ArgoCD Application stay deployed so resuming is a re-point plus a re-activate. |
+| R9 | Docs describe the new reality: the existing Layer 15 building/operating posts, README, `frank-infrastructure.md`, the Paperclip gotchas and the manual-operations runbook stop describing the shell, the shims and the hired LiteLLM agents as current. |
 
 ## Design
 

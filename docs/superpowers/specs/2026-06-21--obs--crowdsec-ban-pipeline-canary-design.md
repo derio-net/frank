@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # CrowdSec Ban-Pipeline Canary (Hop)
 
 **Layer:** obs (hop — new workload under `clusters/hop/apps/`, plus one Frank Grafana rule)

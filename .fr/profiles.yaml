@@ -1,4 +1,4 @@
-schema_version: 2
+schema_version: 3
 profiles:
   dev:
     purpose: "day-to-day docs/skills/blog/plan work \u2014 checks: cd blog && hugo\

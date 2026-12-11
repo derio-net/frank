@@ -1,4 +1,4 @@
-schema_version: 2
+schema_version: 3
 ops:
 - id: app-webhooks-permission
   summary: Grant the homelab GitHub App (homelab-fr-automation, 4403773) the Webhooks read/write repository permission, then accept the changed permissions on its derio-homelab installation. A GitHub UI step; the check proves it by minting a hooks-scoped token.

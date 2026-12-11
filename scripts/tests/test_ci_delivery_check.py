@@ -77,6 +77,11 @@ def gitea_api_status(**kwargs):
     return item
 
 
+def one_page(items):
+    """A forge answering the combined /status endpoint: one page, then empty."""
+    return lambda forge, repo, path: {'statuses': items if path.endswith('page=1') else None}
+
+
 def check(c, f, repo=REPO):
     return c.check(f, [repo], [repo] if repo == REPO else [], NOW)
 
@@ -252,7 +257,8 @@ def test_coverage_and_security():
     assert not any('persistentVolumeClaim' in v for v in pod['volumes'])
 
 
-@pytest.mark.parametrize('forge,endpoint', [('github','pulls?state=open'), ('github','commits/head/statuses'), ('gitea','commits/head/statuses')])
+# pages() now serves only the PR list; statuses go through combined() below.
+@pytest.mark.parametrize('forge,endpoint', [('github','pulls?state=open')])
 def test_pagination_all_pages(checker, forge, endpoint):
     calls = []
     def request(f, repo, path):
@@ -298,11 +304,12 @@ def test_api_adapters_gitea_branch_id_and_status_path(checker):
         calls.append((forge,path))
         if path == f'/repos/{repo}': return {'full_name':repo,'default_branch':'main'}
         if '/branches/' in path: return {'commit':{'id':API_SHA}}
-        return [gitea_api_status()] if path.endswith('page=1') else []
+        return {'statuses': [gitea_api_status()] if path.endswith('page=1') else None}
     api = checker.API({},request=request)
     assert api.branch(REPO,'main') == API_SHA
     assert checker.latest(api.statuses('gitea',REPO,API_SHA))['build']['state'] == 'success'
-    assert any(f'/commits/{API_SHA}/statuses?' in path for forge,path in calls)
+    assert any(f'/commits/{API_SHA}/status?' in path for forge,path in calls)
+    assert not any('/statuses' in path for forge,path in calls)
     api.repo(REPO)
     assert calls.count(('gitea',f'/repos/{REPO}')) == 1
 
@@ -310,7 +317,7 @@ def test_api_adapters_gitea_branch_id_and_status_path(checker):
 @pytest.mark.parametrize('state', ['pending','success','error','failure','skipped','warning'])
 def test_gitea_status_adapter_normalizes_observed_api_schema(checker, state):
     raw = gitea_api_status(state=state)
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     normalized, = api.statuses('gitea',REPO,API_SHA)
     assert normalized['state'] == state
     assert checker.latest([normalized])['build']['state'] == state
@@ -322,13 +329,13 @@ def test_gitea_status_adapter_rejects_invalid_status(checker, invalid):
     raw = gitea_api_status(); raw['status'] = invalid
     # A stray state field must not silently override malformed Gitea data.
     raw['state'] = 'success'
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     with pytest.raises(ValueError): api.statuses('gitea',REPO,API_SHA)
 
 
 def test_gitea_status_adapter_requires_status_and_github_remains_unchanged(checker):
     raw = status()
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     with pytest.raises(ValueError): api.statuses('gitea',REPO,API_SHA)
     assert api.statuses('github',REPO,API_SHA) == [raw]
     assert checker.latest(api.statuses('github',REPO,API_SHA))['build']['state'] == 'success'
@@ -342,8 +349,8 @@ def test_live_shaped_nonempty_gitea_history_does_not_blind_checker(checker):
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
         if path.endswith('page=1'):
-            return [gitea_api_status()] if forge == 'gitea' else [status(context='gitea-actions/build')]
-        return []
+            return {'statuses': [gitea_api_status()] if forge == 'gitea' else [status(context='gitea-actions/build')]}
+        return {'statuses': None if forge == 'gitea' else []}
     result = checker.check(checker.API({},request=request),[REPO],[],NOW)
     assert result['errors'][REPO] == 0
     assert result['counts'][REPO] == {'mirror':0,'status':0}
@@ -365,8 +372,8 @@ def test_live_relative_gitea_target_matches_delivered_absolute_url(checker, monk
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
         if path.endswith('page=1'):
-            return [source] if forge == 'gitea' else [destination]
-        return []
+            return {'statuses': [source] if forge == 'gitea' else [destination]}
+        return {'statuses': None if forge == 'gitea' else []}
 
     api = checker.API({}, request=request)
     result = checker.check(api, [repo], [], NOW)
@@ -394,7 +401,7 @@ def test_gitea_target_resolution_preserves_delivery_identity(checker, monkeypatc
                                                              source_url, destination_url, count):
     monkeypatch.setenv('GITEA_WEB_URL', 'https://forge.example.invalid/gitea/')
     raw = gitea_api_status(); raw['target_url'] = source_url
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     f = Forge(); f.prs = []
     f.source = api.statuses('gitea', REPO, API_SHA)
     f.dest = [status(context='gitea-actions/build')]; f.dest[0]['target_url'] = destination_url
@@ -406,7 +413,7 @@ def test_gitea_target_resolution_preserves_delivery_identity(checker, monkeypatc
 def test_relative_gitea_target_requires_usable_web_root(checker, monkeypatch, root):
     monkeypatch.setenv('GITEA_WEB_URL', root)
     raw = gitea_api_status(); raw['target_url'] = '/actions/run/1'
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     with pytest.raises(ValueError): api.statuses('gitea', REPO, API_SHA)
 
 
@@ -417,7 +424,7 @@ def test_deployed_web_root_matches_gitea_generated_status_links(checker, monkeyp
     gitea = yaml.safe_load((ROOT/'apps/gitea/values.yaml').read_text())
     expected = gitea['gitea']['config']['server']['ROOT_URL'] + 'actions/run/1'
     raw = gitea_api_status(); raw['target_url'] = 'actions/run/1'
-    api = checker.API({}, request=lambda forge,repo,path: [raw] if path.endswith('page=1') else [])
+    api = checker.API({}, request=one_page([raw]))
     normalized, = api.statuses('gitea', REPO, API_SHA)
     assert normalized['target_url'] == expected
 
@@ -444,7 +451,7 @@ def test_valid_full_api_sha_and_invalid_pr_sha(checker):
             return {'commit':{'id':API_SHA, 'sha':API_SHA,
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
-        return []
+        return {'statuses': None}
     api = checker.API({}, request=request)
     result = checker.check(api,[REPO],[],NOW)
     assert result['errors'][REPO] == 0
@@ -607,3 +614,66 @@ def test_read_error_diagnostic_names_the_http_status_but_no_forge_text(checker):
     assert snap['diagnostics'] == [f'{REPO} read-error 404']
     f.repo = lambda repo: (_ for _ in ()).throw(TimeoutError('token abc'))
     assert check(checker, f)['diagnostics'] == [f'{REPO} read-error TimeoutError']
+
+
+def test_status_history_beyond_the_page_cap_does_not_blind_checker(checker):
+    """kid-laptops 2026-12-11: a scheduled workflow on an idle default branch
+    appends a pending+success pair to the SAME head every run, so the full
+    /statuses history outgrew pages() 20-page cap (Gitea serves 50 per page)
+    and every run read-errored. Only the latest status per context matters,
+    which is exactly what the combined /status endpoint returns."""
+    def request(forge, repo, path):
+        if path == f'/repos/{repo}': return {'full_name':repo,'default_branch':'main'}
+        if '/branches/' in path:
+            return {'commit':{'id':API_SHA, 'sha':API_SHA,
+                              'commit':{'committer':{'date':NOW.isoformat()}}}}
+        if '/git/commits/' in path: return {'sha':API_SHA}
+        if '/statuses' in path:  # unbounded history: never an empty page
+            return [gitea_api_status(id=i) if forge == 'gitea'
+                    else status(context='gitea-actions/build', id=i) for i in range(50)]
+        if '/status?' in path:
+            if not path.endswith('page=1'):
+                return {'statuses': None} if forge == 'gitea' else {'statuses': []}
+            latest = gitea_api_status(id=999) if forge == 'gitea' else status(
+                context='gitea-actions/build', id=999)
+            return {'statuses': [latest]}
+        raise AssertionError(path)
+    result = checker.check(checker.API({},request=request),[REPO],[],NOW)
+    assert result['errors'][REPO] == 0, result['diagnostics']
+    assert result['counts'][REPO] == {'mirror':0,'status':0}
+
+
+@pytest.mark.parametrize('forge,empty', [('gitea', None), ('gitea', []), ('github', [])])
+def test_combined_status_pages_until_an_empty_page(checker, forge, empty):
+    calls = []
+    def request(f, repo, path):
+        calls.append(path)
+        page = int(path.rsplit('page=', 1)[1])
+        if page > 2: return {'statuses': empty}
+        item = gitea_api_status(context=f'c{page}', id=page) if forge == 'gitea' else status(
+            context=f'c{page}', id=page)
+        return {'statuses': [item]}
+    api = checker.API({}, request=request)
+    got = api.statuses(forge, REPO, API_SHA)
+    assert sorted(s['context'] for s in got) == ['c1', 'c2']
+    assert all(f'/commits/{API_SHA}/status?' in p for p in calls) and len(calls) == 3
+
+
+@pytest.mark.parametrize('data', [[], None, 'x', {'statuses': 'x'}, {'statuses': [1]}, {}])
+def test_malformed_combined_status_is_an_error(checker, data):
+    api = checker.API({}, request=lambda *args: data)
+    with pytest.raises(ValueError):
+        api.statuses('github', REPO, API_SHA)
+
+
+def test_combined_status_exhaustion_and_cached_pages(checker):
+    api = checker.API({}, request=lambda *args: {'statuses': [{'status': 'success'}]})
+    with pytest.raises(ValueError, match='pagination exhausted'):
+        api.statuses('github', REPO, API_SHA)
+    calls = []
+    def request(forge, repo, path):
+        calls.append(path)
+        return {'statuses': [status()] if path.endswith('page=1') else []}
+    api = checker.API({}, request=request)
+    assert api.statuses('github', REPO, API_SHA) == api.statuses('github', REPO, API_SHA)
+    assert len(calls) == 2  # page 1 + the empty terminator, read once

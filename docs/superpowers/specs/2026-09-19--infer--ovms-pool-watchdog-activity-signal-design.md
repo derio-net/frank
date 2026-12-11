@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # OVMS pool watchdog — measure activity, not CPU; and never restart in a loop
 
 **Date:** 2026-09-19

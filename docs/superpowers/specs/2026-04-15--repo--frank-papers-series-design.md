@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # The Frank Papers — Third Blog Series
 
 **Layer:** repo

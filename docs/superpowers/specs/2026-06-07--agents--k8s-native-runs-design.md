@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # K8s-Native Agentic Runs — Design
 
 **Status:** Draft

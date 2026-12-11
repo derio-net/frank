@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # RustDesk Relay Server on Frank — Design Spec
 
 *Date: 2026-04-07*

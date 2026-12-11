@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Virtualization — KubeVirt, CDI, and a VM Manager
 
 **Date:** 2026-07-26

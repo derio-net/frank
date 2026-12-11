@@ -1,0 +1,57 @@
+schema_version: 12
+run: 2026-12-11-fix-ci-delivery-check-status-pagination
+workflow: fr-debugging@1
+branch: fix/ci-delivery-check-status-pagination
+started: '2026-12-11T20:10:31+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-12-11T20:22:41+00:00'
+    emitted:
+      debug: docs/superpowers/journals/debug/2026-12-11-ci-delivery-check-status-pagination.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-11T20:22:33+00:00'
+          harness: claude-code
+          model: claude-opus-5-5
+          session: 5b1d7f46-e798-401d-8e36-b9cb5c3b6249
+          returned: '2026-12-11T20:22:41+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-12-11T20:25:51+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-12-11T20:22:42+00:00'
+          harness: claude-code
+          model: claude-opus-5-5
+          session: 5b1d7f46-e798-401d-8e36-b9cb5c3b6249
+          returned: '2026-12-11T20:25:51+00:00'
+          outcome: done
+        evidence:
+          review: d-review-1
+          reviewer: a116b8adfadc72509
+          findings: d-fix,d-r1,d-r2,d-r3
+  deliver:
+    state: done
+    at: '2026-12-11T20:51:23+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1036
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-11T20:25:53+00:00'
+          harness: claude-code
+          model: claude-opus-5-5
+          session: 5b1d7f46-e798-401d-8e36-b9cb5c3b6249
+          returned: '2026-12-11T20:50:59+00:00'
+          outcome: done
+        evidence:
+          tests: ci:c1bf925d2fd4d618d47a8762812c2a152234cc59+3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf;tree=7cd256c6e2b78651058ee268058796e3167815f3262db333591d096d51de3a47
+          docs: none
+          settle: fix/fix:clean/green@c1bf925d2fd4d618d47a8762812c2a152234cc59
+fr_version: 9.1.0rc12
+pr: https://github.com/derio-net/frank/pull/1036

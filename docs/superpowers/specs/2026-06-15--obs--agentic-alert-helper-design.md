@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Agentic Alert-Helper + Extracted Persistent-Agent Interface
 
 **Layers:** obs (frank — replaces the retired `apps/ai-alert-helper`) + agent-images (the reusable interface)

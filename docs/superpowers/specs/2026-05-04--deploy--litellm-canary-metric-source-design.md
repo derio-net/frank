@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Spec: LiteLLM Canary Metric-Gated Promotion (Path B)
 
 **Status:** Skeleton — pending brainstorm

@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # kid-laptops mirror: PR heads, a repair alert, and the pull-sync that "never succeeded"
 
 **Layer:** cicd (fix/extension of the GitHub→Gitea mirror)
@@ -74,15 +77,17 @@ directly. `layer-25-pc1-var-low` already guards `/var`.
 
 ## Requirements
 
-R1. A same-repo derio-homelab/kid-laptops pull request that is opened, synchronized or reopened is force-pushed to Gitea as `refs/heads/sync-pr-<N>` by the `derio-homelab-pr-sync` trigger; a fork PR never writes a sync-pr ref.
-R2. `apps/tekton/webhooks.yaml` declares the kid-laptops GitHub repo hook with events `[push, pull_request]` and `serves: [derio-homelab-main-sync, derio-homelab-pr-sync]`, and a post-merge manual operation adds `pull_request` to the live hook.
-R3. `mirror-reconcile` (its `heads` and `plan` initContainers, in sorted position) and `ci-delivery-check` list kid-laptops in `PR_REPOS`, so its open PRs' `sync-pr-<N>` refs are reconciled and delivery-checked.
-R4. The Gitea-side `kid-laptops-push` Tekton trigger fires only on pushes to `refs/heads/main`; a `sync-pr-*` or `sync-rerun-*` push starts no Tekton `kid-laptops-ci` run.
-R5. A Grafana alert rule fires at severity `warning` when `mirror-reconcile` logs two or more repairs for the same repository within 6 hours; it is evaluated from VictoriaLogs (`queryType: stats`, `_msg`), carries the repository as a label, resolves through NoData (`noDataState: OK`), is routed through the `ci_outcome` 4-hour repeat, and has a runbook that uses `get pipelinerun -A` (the form `test_ci_outcome_alert_repeat.py` requires of `ci_outcome` rules).
-R6. The `layer-25-mirror-sync-failing` runbook annotation no longer claims kid-laptops is unreconciled, and names the repair alert as the per-repo signal.
-R7. The comments that describe kid-laptops as push-only or main-sync-only describe the new state: `eventlistener-github.yaml:226-228`, the kid-laptops GitHub entry note at `webhooks.yaml:173-175`, and `mirror-reconcile.yaml:11`.
-R8. The offline guards encode R1–R5. The three sites that pin kid-laptops out of the PR path are updated: `test_github_preferred_mirrors.py:89-92`, `test_ci_mirror_resilience.py:201-208` and `test_ci_delivery_check.py:143-144`. New assertions fail if the `kid-laptops-push` filter loses its `refs/heads/main` clause (as `test_site_promotion_pipeline.py` does for site), or if the repair rule loses its datasource, `stats by (repo)` grouping, threshold, `noDataState: OK` or `ci_outcome` label (the uid joins `CI_OUTCOME_RULES`).
-R9. The operating post `operating/22-cicd-platform` and the building post `building/35-gitea-actions-ci` describe kid-laptops PR mirroring and the repair alert; `frank-gotchas.md` and its Tekton topic file record the shared-pipeline masking of per-pipeline outcome alerts.
+| ID | Requirement |
+|----|-------------|
+| R1 | A same-repo derio-homelab/kid-laptops pull request that is opened, synchronized or reopened is force-pushed to Gitea as `refs/heads/sync-pr-<N>` by the `derio-homelab-pr-sync` trigger; a fork PR never writes a sync-pr ref. |
+| R2 | `apps/tekton/webhooks.yaml` declares the kid-laptops GitHub repo hook with events `[push, pull_request]` and `serves: [derio-homelab-main-sync, derio-homelab-pr-sync]`, and a post-merge manual operation adds `pull_request` to the live hook. |
+| R3 | `mirror-reconcile` (its `heads` and `plan` initContainers, in sorted position) and `ci-delivery-check` list kid-laptops in `PR_REPOS`, so its open PRs' `sync-pr-<N>` refs are reconciled and delivery-checked. |
+| R4 | The Gitea-side `kid-laptops-push` Tekton trigger fires only on pushes to `refs/heads/main`; a `sync-pr-*` or `sync-rerun-*` push starts no Tekton `kid-laptops-ci` run. |
+| R5 | A Grafana alert rule fires at severity `warning` when `mirror-reconcile` logs two or more repairs for the same repository within 6 hours; it is evaluated from VictoriaLogs (`queryType: stats`, `_msg`), carries the repository as a label, resolves through NoData (`noDataState: OK`), is routed through the `ci_outcome` 4-hour repeat, and has a runbook that uses `get pipelinerun -A` (the form `test_ci_outcome_alert_repeat.py` requires of `ci_outcome` rules). |
+| R6 | The `layer-25-mirror-sync-failing` runbook annotation no longer claims kid-laptops is unreconciled, and names the repair alert as the per-repo signal. |
+| R7 | The comments that describe kid-laptops as push-only or main-sync-only describe the new state: `eventlistener-github.yaml:226-228`, the kid-laptops GitHub entry note at `webhooks.yaml:173-175`, and `mirror-reconcile.yaml:11`. |
+| R8 | The offline guards encode R1–R5. The three sites that pin kid-laptops out of the PR path are updated: `test_github_preferred_mirrors.py:89-92`, `test_ci_mirror_resilience.py:201-208` and `test_ci_delivery_check.py:143-144`. New assertions fail if the `kid-laptops-push` filter loses its `refs/heads/main` clause (as `test_site_promotion_pipeline.py` does for site), or if the repair rule loses its datasource, `stats by (repo)` grouping, threshold, `noDataState: OK` or `ci_outcome` label (the uid joins `CI_OUTCOME_RULES`). |
+| R9 | The operating post `operating/22-cicd-platform` and the building post `building/35-gitea-actions-ci` describe kid-laptops PR mirroring and the repair alert; `frank-gotchas.md` and its Tekton topic file record the shared-pipeline masking of per-pipeline outcome alerts. |
 
 ## Design
 
