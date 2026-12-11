@@ -257,7 +257,8 @@ def test_coverage_and_security():
     assert not any('persistentVolumeClaim' in v for v in pod['volumes'])
 
 
-@pytest.mark.parametrize('forge,endpoint', [('github','pulls?state=open'), ('github','commits/head/statuses'), ('gitea','commits/head/statuses')])
+# pages() now serves only the PR list; statuses go through combined() below.
+@pytest.mark.parametrize('forge,endpoint', [('github','pulls?state=open')])
 def test_pagination_all_pages(checker, forge, endpoint):
     calls = []
     def request(f, repo, path):
@@ -663,3 +664,16 @@ def test_malformed_combined_status_is_an_error(checker, data):
     api = checker.API({}, request=lambda *args: data)
     with pytest.raises(ValueError):
         api.statuses('github', REPO, API_SHA)
+
+
+def test_combined_status_exhaustion_and_cached_pages(checker):
+    api = checker.API({}, request=lambda *args: {'statuses': [{'status': 'success'}]})
+    with pytest.raises(ValueError, match='pagination exhausted'):
+        api.statuses('github', REPO, API_SHA)
+    calls = []
+    def request(forge, repo, path):
+        calls.append(path)
+        return {'statuses': [status()] if path.endswith('page=1') else []}
+    api = checker.API({}, request=request)
+    assert api.statuses('github', REPO, API_SHA) == api.statuses('github', REPO, API_SHA)
+    assert len(calls) == 2  # page 1 + the empty terminator, read once
