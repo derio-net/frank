@@ -513,12 +513,13 @@ kubectl -n tekton-pipelines get jobs --sort-by=.metadata.creationTimestamp
 kubectl -n tekton-pipelines logs job/<latest-ci-delivery-check-job>
 gh api repos/<org>/<repo>/branches/main --jq .commit.sha
 gh api --paginate 'repos/<org>/<repo>/pulls?state=open&per_page=100' --jq '.[] | [.number,.head.sha]'
-gh api --paginate repos/<org>/<repo>/commits/<sha>/statuses
+gh api 'repos/<org>/<repo>/commits/<sha>/status?per_page=100' --jq '.statuses[] | [.context,.state]'
 ```
 
 Read authenticated Gitea `/api/v1/repos/<org>/<repo>` first, then
 `/branches/main` or `/branches/sync-pr-N` (`commit.id`) and
-`/commits/<sha>/statuses?limit=100&page=N` until an empty page. Never print
+`/commits/<sha>/status?limit=100&page=N` (combined: latest per context) until
+`statuses` is `null` or empty. Never print
 tokens or Authorization headers. A repository/auth 404 is a read error, not a
 missing branch. Dev isolation has no credentials for these private reads.
 
@@ -532,6 +533,26 @@ watchdog uses `absent()` or age >15m, covering never-started Jobs/data loss.
 No idle window can establish health; the old idle rules are retired. Verify
 the actual live script and Grafana provisioning after merge, not only ArgoCD
 Synced. Existing outcome/platform/PVC/timeout/reconciler alerts stay intact.
+
+### A scheduled workflow on an idle head outgrows any status page cap (2026-12-11)
+
+`layer-25-delivery-read-error` fired for `derio-homelab/kid-laptops` with the
+Job logging only `read-error ValueError`. Its default-branch head had not moved
+since 2026-11-03, but the scheduled `laptop-silence` workflow adds a
+pending+success pair to that same commit every 2h: 880 statuses on GitHub and
+roughly 1000 on Gitea after five weeks. The checker read the full
+`/commits/<sha>/statuses` history behind `pages()`' 20-page cap. Gitea ignores
+`limit=100` and serves its default 50 per page (`MAX_RESPONSE_ITEMS` is unset),
+so the real ceiling was 1000, and every run raised `pagination exhausted`. That
+is a hard failure, not a transient one: the history only grows.
+
+The checker only ever used the latest status per context, so it now reads the
+combined `/commits/<sha>/status` endpoint on both forges. That endpoint is
+bounded by the number of contexts, not the number of runs. Two Gitea 1.25 quirks
+the reader handles: an empty page answers `statuses: null`, and `total_count`
+counts the current page, not the total. A `read-error ValueError` with no HTTP
+code is therefore a shape or pagination problem, never auth: look for a
+long-lived head with a scheduled workflow before checking tokens.
 
 ### Stranded statuses never self-heal on a quiet repo (2026-10-19)
 
