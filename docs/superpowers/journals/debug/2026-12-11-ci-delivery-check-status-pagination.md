@@ -10,3 +10,8 @@ Alert layer-25-delivery-read-error fired for derio-homelab/kid-laptops. CronJob 
 ### 16d45c1adfbc · hypothesis · API.pages() 20-page cap exhausted on Gitea status history of a long-lived head
 
 pages() reads up to 20 pages and raises ValueError('pagination exhausted'). It requests limit=100, but apps/gitea sets no MAX_RESPONSE_ITEMS, so Gitea serves its default 50/page: ceiling 1000 statuses. Gitea records pending+success per run (~457 runs x2 + ~30 others), i.e. ~1000 by the 20:07Z run. Unconfirmed exact Gitea count (admin read refused); GitHub side (100/page, 2000 ceiling) still under.
+
+<!-- fr:journal kind=root-cause scope=debug id=a2dad756ae7f created=2026-12-11T20:11:39+00:00 -->
+### a2dad756ae7f · root-cause · Status history grows unbounded on a quiet default-branch head; checker reads full history behind a fixed page cap
+
+undelivered() only ever uses latest() per context, yet statuses() reads /commits/{sha}/statuses (full history). A scheduled workflow on an idle default branch appends two statuses every run to the same head SHA, so the history eventually exceeds 20 pages and every read of that repo raises ValueError. It is not transient: it only gets worse. Fix: read the combined endpoint /commits/{sha}/status on both forges, which returns only the latest status per context (Gitea 1.25.4 GetLatestCommitStatus: max(index) GROUP BY context_hash, paginated; GitHub: latest per context, per_page<=100, empty page past end). Gitea returns statuses: null on an empty page.
