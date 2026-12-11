@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Least-Privilege Run Credentials — Design (Seed)
 
 **Status:** Seed (pre-design — captures a brainstorm, not yet a resolved spec)

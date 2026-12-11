@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Safe Update Automation — Design
 
 **Date:** 2026-03-25

@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Feature-Health Alert Resilience — Design
 
 **Date:** 2026-05-31

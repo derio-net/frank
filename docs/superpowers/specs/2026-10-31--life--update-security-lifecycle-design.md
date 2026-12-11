@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Update & Security Lifecycle — Design
 
 **Date:** 2026-10-31
@@ -90,35 +93,37 @@ path.
 
 ## Requirements
 
-R1. The system keeps an inventory of every dependency of Frank, Hop and the off-cluster Omni instance — Talos, Kubernetes, Omni, every Helm chart and every container image, grouped by cluster and by service — showing for each its declared version (git), running version (live), latest available version and the gap.
-R2. Every container image and chart is pinned to an exact version; no workload runs `:latest` or an untagged image.
-R3. Frank's Talos and Kubernetes versions, Hop's Talos and Kubernetes versions, and the Omni version are declared in git, and the inventory flags any difference between declared and running.
-R4. Renovate, self-hosted on Frank, detects available updates for every dependency type in R1, including Talos, Kubernetes and Omni.
-R5. Every dependency is assigned exactly one update path — `auto-merge`, `batch-approve`, `session`, or `operator-runbook` — in a policy file in git, and CI fails if a dependency has no path.
-R6. Auto-merge items show in the console with the time they will merge; the operator can hold one or merge it now; every auto-merge is recorded in History.
-R7. Routine updates are collected into a suggested batch that the operator can edit and approve with one click, producing one PR.
-R8. Every image running on either cluster is scanned for known vulnerabilities, with severity and whether a fixed version exists.
-R9. Security items bypass batching: they are listed first and visually prominent, and each can be acted on alone immediately through its own path — "Approve now" for auto-merge and batch-approve items, a queue-jumping "Start session" for session items.
-R10. A dedicated Telegram chat (not the existing alert chat) receives an immediate alarm when a vulnerability at or above the alarm threshold is found in a running component, and repeats it only when that item's state changes (fix released, severity raised, still unresolved past its deadline).
-R11. The same chat receives one daily report summarising what needs action, with a link to the console; on days with nothing new it is a single short line.
-R12. A Grafana dashboard shows versions-behind and vulnerability counts over time per cluster, and the alarm and report state is visible there.
-R13. A web console at `updates.cluster.derio.net`, behind Authentik, opens on a "Needs action" page grouped as Security, Suggested batch, Auto-merge countdowns and Guided upgrades, with Inventory and History tabs.
-R14. The console never changes a cluster itself: its buttons act only on the forges (merge or approve PRs, tick Renovate approvals, open issues, re-forward CI statuses, re-run CI jobs) or start an upgrade session.
-R15. History records every update — manual, batched, automatic or session — with who or what approved it, the PR, the rollout result and the verification result.
-R16. An update counts as done only when it is verified: for workloads, ArgoCD has applied its merge commit (checked against `operationState`, not the Synced status) and the service's smoke test passes; for OS steps, every node runs the declared version, nodes are healthy and the cluster's smoke tests pass. Until then it is shown as "rolled out, unverified", and a failing check shows it as failed.
-R17. Every application on both clusters has a smoke test declared in git that exercises the real service, and CI fails if one is missing.
-R18. Applications using Argo Rollouts show their rollout phase in the console, a paused or aborted rollout appears under Needs action, and updates to them run as upgrade sessions in which the promote or abort decision is made, guided by the brief.
-R19. Every update path states how it is undone before it is approved: a one-click revert PR for chart and image bumps, a Longhorn snapshot taken inside the session before a stateful upgrade with restore steps, reverting the declared Talos version (through Omni on Frank, `talosctl rollback` on Hop), and an explicit one-way warning for Kubernetes minors.
-R20. "Start session" launches a disposable pod for that upgrade alone, built on a derio-net/agent-images base, with credentials scoped to that upgrade injected; the operator attaches from the console in the browser and logs the agent in interactively.
-R21. An upgrade session may act on the clusters (`omnictl`, `talosctl`, `kubectl`) only with credentials scoped to its upgrade type, runs non-root with all capabilities dropped in its own namespace, and can reach only the endpoints that upgrade needs.
-R22. A session starts with a brief — the target, its place in the upgrade sequence, release notes, migration count, the rollback path and the relevant gotchas — and ends only after the R16 verification passes; for OS steps the new version is declared in git before it is applied.
-R23. A session pod and its credentials are deleted when the operator ends it, after an idle timeout that never fires while an upgrade step is running, or unconditionally at a hard ceiling (also mid-step, with an alarm) so no session can hold credentials indefinitely; its outcome and transcript (scrubbed) are kept in History.
-R24. The OS tracks for Frank and Hop are shown as ordered sequences respecting the Talos–Kubernetes support window, each step approved separately; Omni is shown with its running and latest version and a link to its operator-run upgrade runbook.
-R25. No credential appears in logs, session transcripts, PR bodies, Telegram messages or the console, and CI fails on a token-shaped string in any of them.
-R26. A failed update, killed pod or abandoned session ends in a named state shown in the console ("failed at step X, rolled back", "needs you"), with its leftover pods, branches and volumes removed.
-R27. At handover every dependency is classified, and at least one real update has completed through each of auto-merge, batch, security approval and agent session, plus one OS step on each cluster. Upgrading Omni itself is not part of handover.
-R28. An update held for missing or failed CI shows why (status lost, never ran, or ran and failed) and offers the matching recovery from the console; a retry that fails again marks the update failed rather than retrying forever.
-R29. Starting a session is safe to repeat: a second "Start session" for the same upgrade attaches to the running session instead of creating another, and two sessions that would change the same cluster's OS, or the same application, cannot run at once.
+| ID | Requirement |
+|----|-------------|
+| R1 | The system keeps an inventory of every dependency of Frank, Hop and the off-cluster Omni instance — Talos, Kubernetes, Omni, every Helm chart and every container image, grouped by cluster and by service — showing for each its declared version (git), running version (live), latest available version and the gap. |
+| R2 | Every container image and chart is pinned to an exact version; no workload runs `:latest` or an untagged image. |
+| R3 | Frank's Talos and Kubernetes versions, Hop's Talos and Kubernetes versions, and the Omni version are declared in git, and the inventory flags any difference between declared and running. |
+| R4 | Renovate, self-hosted on Frank, detects available updates for every dependency type in R1, including Talos, Kubernetes and Omni. |
+| R5 | Every dependency is assigned exactly one update path — `auto-merge`, `batch-approve`, `session`, or `operator-runbook` — in a policy file in git, and CI fails if a dependency has no path. |
+| R6 | Auto-merge items show in the console with the time they will merge; the operator can hold one or merge it now; every auto-merge is recorded in History. |
+| R7 | Routine updates are collected into a suggested batch that the operator can edit and approve with one click, producing one PR. |
+| R8 | Every image running on either cluster is scanned for known vulnerabilities, with severity and whether a fixed version exists. |
+| R9 | Security items bypass batching: they are listed first and visually prominent, and each can be acted on alone immediately through its own path — "Approve now" for auto-merge and batch-approve items, a queue-jumping "Start session" for session items. |
+| R10 | A dedicated Telegram chat (not the existing alert chat) receives an immediate alarm when a vulnerability at or above the alarm threshold is found in a running component, and repeats it only when that item's state changes (fix released, severity raised, still unresolved past its deadline). |
+| R11 | The same chat receives one daily report summarising what needs action, with a link to the console; on days with nothing new it is a single short line. |
+| R12 | A Grafana dashboard shows versions-behind and vulnerability counts over time per cluster, and the alarm and report state is visible there. |
+| R13 | A web console at `updates.cluster.derio.net`, behind Authentik, opens on a "Needs action" page grouped as Security, Suggested batch, Auto-merge countdowns and Guided upgrades, with Inventory and History tabs. |
+| R14 | The console never changes a cluster itself: its buttons act only on the forges (merge or approve PRs, tick Renovate approvals, open issues, re-forward CI statuses, re-run CI jobs) or start an upgrade session. |
+| R15 | History records every update — manual, batched, automatic or session — with who or what approved it, the PR, the rollout result and the verification result. |
+| R16 | An update counts as done only when it is verified: for workloads, ArgoCD has applied its merge commit (checked against `operationState`, not the Synced status) and the service's smoke test passes; for OS steps, every node runs the declared version, nodes are healthy and the cluster's smoke tests pass. Until then it is shown as "rolled out, unverified", and a failing check shows it as failed. |
+| R17 | Every application on both clusters has a smoke test declared in git that exercises the real service, and CI fails if one is missing. |
+| R18 | Applications using Argo Rollouts show their rollout phase in the console, a paused or aborted rollout appears under Needs action, and updates to them run as upgrade sessions in which the promote or abort decision is made, guided by the brief. |
+| R19 | Every update path states how it is undone before it is approved: a one-click revert PR for chart and image bumps, a Longhorn snapshot taken inside the session before a stateful upgrade with restore steps, reverting the declared Talos version (through Omni on Frank, `talosctl rollback` on Hop), and an explicit one-way warning for Kubernetes minors. |
+| R20 | "Start session" launches a disposable pod for that upgrade alone, built on a derio-net/agent-images base, with credentials scoped to that upgrade injected; the operator attaches from the console in the browser and logs the agent in interactively. |
+| R21 | An upgrade session may act on the clusters (`omnictl`, `talosctl`, `kubectl`) only with credentials scoped to its upgrade type, runs non-root with all capabilities dropped in its own namespace, and can reach only the endpoints that upgrade needs. |
+| R22 | A session starts with a brief — the target, its place in the upgrade sequence, release notes, migration count, the rollback path and the relevant gotchas — and ends only after the R16 verification passes; for OS steps the new version is declared in git before it is applied. |
+| R23 | A session pod and its credentials are deleted when the operator ends it, after an idle timeout that never fires while an upgrade step is running, or unconditionally at a hard ceiling (also mid-step, with an alarm) so no session can hold credentials indefinitely; its outcome and transcript (scrubbed) are kept in History. |
+| R24 | The OS tracks for Frank and Hop are shown as ordered sequences respecting the Talos–Kubernetes support window, each step approved separately; Omni is shown with its running and latest version and a link to its operator-run upgrade runbook. |
+| R25 | No credential appears in logs, session transcripts, PR bodies, Telegram messages or the console, and CI fails on a token-shaped string in any of them. |
+| R26 | A failed update, killed pod or abandoned session ends in a named state shown in the console ("failed at step X, rolled back", "needs you"), with its leftover pods, branches and volumes removed. |
+| R27 | At handover every dependency is classified, and at least one real update has completed through each of auto-merge, batch, security approval and agent session, plus one OS step on each cluster. Upgrading Omni itself is not part of handover. |
+| R28 | An update held for missing or failed CI shows why (status lost, never ran, or ran and failed) and offers the matching recovery from the console; a retry that fails again marks the update failed rather than retrying forever. |
+| R29 | Starting a session is safe to repeat: a second "Start session" for the same upgrade attaches to the running session instead of creating another, and two sessions that would change the same cluster's OS, or the same application, cannot run at once. |
 
 ## Design
 

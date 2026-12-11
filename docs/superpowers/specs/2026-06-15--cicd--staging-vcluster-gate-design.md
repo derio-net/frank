@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Staging-vCluster e2e Release Gate — Design
 
 **Status:** Draft (revised 2026-09-14)

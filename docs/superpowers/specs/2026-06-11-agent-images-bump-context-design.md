@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Spec — Enrich the agent-images bump PR body with upstream context
 
 **Date:** 2026-06-11

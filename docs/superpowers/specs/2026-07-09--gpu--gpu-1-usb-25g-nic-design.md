@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # gpu-1 USB 2.5G NIC Replacement Design
 
 **Date:** 2026-07-09  

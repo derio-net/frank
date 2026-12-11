@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # Spec — Post-Deploy Orchestrator Skill + Cross-Agent Skill-Registration Guard
 
 **Date:** 2026-07-24

@@ -1,3 +1,6 @@
+---
+fr_schema: 3
+---
 # PII & Secret Guardrails Design
 
 **Date:** 2026-04-08
