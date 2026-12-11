@@ -1,0 +1,14 @@
+schema_version: 12
+run: 2026-12-11-fix-ci-delivery-check-status-pagination
+workflow: fr-debugging@1
+branch: fix/ci-delivery-check-status-pagination
+started: '2026-12-11T20:10:31+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 9.1.0rc12
