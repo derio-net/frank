@@ -15,3 +15,8 @@ pages() reads up to 20 pages and raises ValueError('pagination exhausted'). It r
 ### a2dad756ae7f · root-cause · Status history grows unbounded on a quiet default-branch head; checker reads full history behind a fixed page cap
 
 undelivered() only ever uses latest() per context, yet statuses() reads /commits/{sha}/statuses (full history). A scheduled workflow on an idle default branch appends two statuses every run to the same head SHA, so the history eventually exceeds 20 pages and every read of that repo raises ValueError. It is not transient: it only gets worse. Fix: read the combined endpoint /commits/{sha}/status on both forges, which returns only the latest status per context (Gitea 1.25.4 GetLatestCommitStatus: max(index) GROUP BY context_hash, paginated; GitHub: latest per context, per_page<=100, empty page past end). Gitea returns statuses: null on an empty page.
+
+<!-- fr:journal kind=finding scope=debug id=d-fix created=2026-12-11T20:22:29+00:00 state=fixed -->
+### d-fix · finding [fixed] · ci-delivery-check reads combined /status, bounded by contexts not runs
+
+apps/tekton/manifests/ci-delivery-check.yaml: new API.combined() pages /commits/{sha}/status (both forges) until statuses is null/[]; statuses() uses it. Failing-first test test_status_history_beyond_the_page_cap_does_not_blind_checker reproduced the exact production line ('read-error ValueError') before the fix; plus pagination (Gitea null terminator) and malformed-shape tests. Existing API-level mocks moved to the combined shape. 123 tests green across checker/backfill/alerting suites.
