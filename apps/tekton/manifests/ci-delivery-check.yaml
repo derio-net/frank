@@ -235,8 +235,30 @@ data:
                     return False
                 raise
 
+        def combined(self, forge, repo, sha):
+            # The COMBINED status (latest per context), never the full history:
+            # undelivered() only reads latest() anyway, and a scheduled workflow
+            # on an idle default branch appends to the SAME head every run, so
+            # its history outgrows any page cap (kid-laptops, 2026-12-11). Both
+            # forges paginate this by context; Gitea answers `statuses: null`
+            # once past the end, GitHub `[]`. Its total_count is per page on
+            # Gitea 1.25, so walk to the empty page rather than trust it.
+            results = []
+            for page in range(1, 21):
+                data = self.get(forge, repo, f'/repos/{repo}/commits/{sha}/status?'
+                                f'per_page=100&limit=100&page={page}')
+                if not isinstance(data, dict) or 'statuses' not in data:
+                    raise ValueError('malformed combined status')
+                items = data['statuses']
+                if items is None or items == []:
+                    return results
+                if not isinstance(items, list) or any(not isinstance(i, dict) for i in items):
+                    raise ValueError('malformed combined status')
+                results.extend(items)
+            raise ValueError('pagination exhausted')
+
         def statuses(self, forge, repo, sha):
-            data = self.pages(forge, repo, f'/repos/{repo}/commits/{sha}/statuses')
+            data = self.combined(forge, repo, sha)
             if forge != 'gitea':
                 return data
             # Authorized live read: Gitea commit-status lists expose `status`,
