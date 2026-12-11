@@ -35,3 +35,32 @@ Write-side limit on GitHub, independent of this read-side fix; tracked as a foll
 ### d-r1-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1037] · resolves d-r1: GitHub's 1000-statuses-per-(sha,context) cap will make kid-laptops' idle head a permanent status-delivery mismatch within days
 
 Filed at deliver as https://github.com/derio-net/frank/issues/1037.
+
+<!-- fr:journal kind=review scope=debug id=d-review-1 created=2026-12-11T20:25:51+00:00 -->
+### d-review-1 · review · Independent code review of the combined-status fix: correct and complete; 1 out-of-scope, 2 in-scope nits
+
+One code-reviewer subagent, briefed with the diff and the established forge facts, not the conclusion.
+Verdict: latest-per-context is equivalent to the old full-history read for undelivered() (Gitea max(index) per
+context_hash == latest() per exact context; GitHub destination collapse unchanged); combined() validation fails
+closed; cache/deadline fine; ci_status_backfill.py benefits. Ran 111 + 18 tests green on the branch content.
+Findings: d-r1 (out, GitHub 1000-statuses-per-context write cap → filed frank#1037), d-r2 and d-r3 (in, test nits).
+
+<!-- fr:journal kind=finding scope=debug id=d-r2 created=2026-12-11T20:25:51+00:00 state=open review_scope=in -->
+### d-r2 · finding [open] (reviewer: in scope) · test_pagination_all_pages still parametrized status endpoints no longer served by pages()
+
+Dropped the two commits/head/statuses cases; comment notes pages() now serves only the PR list.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3 created=2026-12-11T20:25:51+00:00 state=open review_scope=in -->
+### d-r3 · finding [open] (reviewer: in scope) · combined() had no exhaustion test and no cache-reuse test
+
+Added test_combined_status_exhaustion_and_cached_pages.
+
+<!-- fr:journal kind=finding scope=debug id=d-r2-resolved created=2026-12-11T20:25:51+00:00 state=fixed resolves=d-r2 -->
+### d-r2-resolved · finding [fixed] · resolves d-r2: test_pagination_all_pages still parametrized status endpoints no longer served by pages()
+
+16d3b607 removes the dead parametrize cases.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3-resolved created=2026-12-11T20:25:51+00:00 state=fixed resolves=d-r3 -->
+### d-r3-resolved · finding [fixed] · resolves d-r3: combined() had no exhaustion test and no cache-reuse test
+
+16d3b607 adds exhaustion + cached-page coverage; 122 tests pass.

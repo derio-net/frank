@@ -3,7 +3,7 @@ run: 2026-12-11-fix-ci-delivery-check-status-pagination
 workflow: fr-debugging@1
 branch: fix/ci-delivery-check-status-pagination
 started: '2026-12-11T20:10:31+00:00'
-cursor: review
+cursor: deliver
 steps:
   debug:
     state: done
@@ -20,8 +20,8 @@ steps:
           returned: '2026-12-11T20:22:41+00:00'
           outcome: done
   review:
-    state: running
-    at: '2026-12-11T20:22:42+00:00'
+    state: done
+    at: '2026-12-11T20:25:51+00:00'
     units:
       step/review:
         attempts:
@@ -29,6 +29,12 @@ steps:
           harness: claude-code
           model: claude-opus-5-5
           session: 5b1d7f46-e798-401d-8e36-b9cb5c3b6249
+          returned: '2026-12-11T20:25:51+00:00'
+          outcome: done
+        evidence:
+          review: d-review-1
+          reviewer: a116b8adfadc72509
+          findings: d-fix,d-r1,d-r2,d-r3
   deliver:
     state: pending
 fr_version: 9.1.0rc12
