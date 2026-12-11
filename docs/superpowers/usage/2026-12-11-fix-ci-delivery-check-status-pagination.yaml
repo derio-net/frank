@@ -1,0 +1,70 @@
+schema_version: 2
+run: 2026-12-11-fix-ci-delivery-check-status-pagination
+captures:
+- host: h-76080127
+  harness: claude-code
+  mode: host-worktree
+  captured_at: '2026-12-11T20:22:41+00:00'
+  at:
+  - resolve:debug
+  sessions:
+  - session: 5b1d7f46-e798-401d-8e36-b9cb5c3b6249
+    role: main
+    models:
+      claude-opus-5-5:
+        input: 118
+        cache_write: 196787
+        cache_read: 10002587
+        output: 27093
+        usd: null
+        usd_source: none
+    activity:
+      implementation:
+        usd: null
+        turns: 17
+      other:
+        usd: null
+        turns: 30
+      paperwork:
+        usd: null
+        turns: 8
+    steps:
+      (outside run):
+        usd: null
+        turns: 21
+        input: 48
+        cache_write: 156212
+        cache_read: 3250902
+        output: 7953
+      debug:
+        usd: null
+        turns: 34
+        input: 70
+        cache_write: 40575
+        cache_read: 6751685
+        output: 19140
+    steps_by_role:
+      main:
+        (outside run):
+          usd: null
+          turns: 21
+          input: 48
+          cache_write: 156212
+          cache_read: 3250902
+          output: 7953
+        debug:
+          usd: null
+          turns: 34
+          input: 70
+          cache_write: 40575
+          cache_read: 6751685
+          output: 19140
+    units:
+      step/debug:
+        orchestrator:
+          usd: null
+          turns: 1
+          input: 2
+          cache_write: 1337
+          cache_read: 215957
+          output: 479

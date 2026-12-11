@@ -1,9 +1,0 @@
-schema_version: 12
-run: 2026-12-11-fix-ci-delivery-check-status-pagination
-step: debug
-outcome: done
-journal: []
-resolves: []
-emitted:
-  debug: docs/superpowers/journals/debug/2026-12-11-ci-delivery-check-status-pagination.md
-evidence: {}
