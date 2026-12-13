@@ -1,0 +1,18 @@
+fr_schema: 1
+branch: fix/ci-delivery-check-status-pagination
+base: 71df465ff29754046832c95adadf80dfe650c248
+heads:
+- 6372c5fe55c6a89c50856724339e25d9979c0d13
+formerly:
+  features:
+  - fix__ci-delivery-check-status-pagination
+  - debug-2026-12-11-ci-delivery-check-status-pagination
+  runs:
+    ci-delivery-check-status-pagination: 2026-12-11-fix-ci-delivery-check-status-pagination
+  debug:
+    ci-delivery-check-status-pagination: 2026-12-11-ci-delivery-check-status-pagination
+  merge_records:
+  - base: bd0d037e3da61a97ad59b2daa1e3ac73215cc090
+    heads:
+    - 71df465ff29754046832c95adadf80dfe650c248
+    merged: 71df465ff29754046832c95adadf80dfe650c248
