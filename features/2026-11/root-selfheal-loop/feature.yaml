@@ -1,0 +1,9 @@
+fr_schema: 1
+base: 71df465ff29754046832c95adadf80dfe650c248
+heads:
+- 6372c5fe55c6a89c50856724339e25d9979c0d13
+formerly:
+  features:
+  - debug-2026-11-13-root-selfheal-loop
+  debug:
+    root-selfheal-loop: 2026-11-13-root-selfheal-loop
