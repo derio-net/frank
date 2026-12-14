@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=4 -->
+<!-- fr:journal-schema=5 -->
 # Journal: 2026-11-15--cicd--kid-laptops-mirror-pr-heads
 
 <!-- fr:journal kind=discovery scope=spec id=operator-brief created=2026-11-15T06:04:01+00:00 input=true -->
