@@ -15,3 +15,8 @@ A stoa-status-bridge PipelineRun exists and is Succeeded for every event, includ
 ### other-contexts · ruled-out · Not the other contexts on the head, and not the 2026-11-29 vanished-statuses shape
 
 molecule and acceptance-report agree between Gitea and GitHub. Nothing disappeared from GitHub: the history only stops growing.
+
+<!-- fr:journal kind=root-cause scope=debug id=quota created=2026-12-14T21:18:46+00:00 -->
+### quota · root-cause · GitHub's per-(sha, context) status cap is spent, and the checker does not know it can be
+
+Bridge logs (7fv5s, mb6ch): HTTP 422 `This SHA and context has reached the maximum number of statuses`. GitHub holds exactly 900 laptop-silence statuses on ada3141 (scheduled every 2h on an idle head). The bridge tolerates that 422 and exits 0 (#789, deliberate: no retry can succeed); ci-delivery-check, added later, still expects the delivery, so it reports a mismatch nothing can clear. It drops to 0 for ~10m after each new Gitea run, then fires again.
