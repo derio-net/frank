@@ -36,5 +36,13 @@ steps:
           reviewer: a6af40a98b1d3ff20
           findings: fix,d-r1,d-r2,d-r3,d-r4
   deliver:
-    state: pending
+    state: running
+    at: '2026-12-14T21:24:35+00:00'
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-14T21:24:35+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: edad9fbe-b480-4a2c-adc5-e950bbb77a81
 fr_version: 9.2.0rc7
