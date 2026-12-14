@@ -20,3 +20,8 @@ molecule and acceptance-report agree between Gitea and GitHub. Nothing disappear
 ### quota · root-cause · GitHub's per-(sha, context) status cap is spent, and the checker does not know it can be
 
 Bridge logs (7fv5s, mb6ch): HTTP 422 `This SHA and context has reached the maximum number of statuses`. GitHub holds exactly 900 laptop-silence statuses on ada3141 (scheduled every 2h on an idle head). The bridge tolerates that 422 and exits 0 (#789, deliberate: no retry can succeed); ci-delivery-check, added later, still expects the delivery, so it reports a mismatch nothing can clear. It drops to 0 for ~10m after each new Gitea run, then fires again.
+
+<!-- fr:journal kind=finding scope=debug id=fix created=2026-12-14T21:21:55+00:00 state=fixed -->
+### fix · finding [fixed] · ci-delivery-check skips a context whose GitHub status quota is spent
+
+Source change: `API.quota_spent` + `STATUS_QUOTA = 900` in apps/tekton/manifests/ci-delivery-check.yaml, read only after a mismatch. Pinned by test_a_context_github_refuses_forever_is_not_overdue (failed first). Live read-only run: before `status: 1`, after `status: 0`.
