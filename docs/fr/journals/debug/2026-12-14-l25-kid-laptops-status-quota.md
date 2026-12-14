@@ -10,3 +10,8 @@ ci-delivery-check logs `derio-homelab/kid-laptops status delivery mismatch` on e
 ### bridge-missed · ruled-out · Not a lost webhook, a filtered trigger, or the pending-order guard
 
 A stoa-status-bridge PipelineRun exists and is Succeeded for every event, including all four GitHub is missing.
+
+<!-- fr:journal kind=ruled-out scope=debug id=other-contexts created=2026-12-14T21:18:38+00:00 -->
+### other-contexts · ruled-out · Not the other contexts on the head, and not the 2026-11-29 vanished-statuses shape
+
+molecule and acceptance-report agree between Gitea and GitHub. Nothing disappeared from GitHub: the history only stops growing.
