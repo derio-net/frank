@@ -25,3 +25,48 @@ Bridge logs (7fv5s, mb6ch): HTTP 422 `This SHA and context has reached the maxim
 ### fix · finding [fixed] · ci-delivery-check skips a context whose GitHub status quota is spent
 
 Source change: `API.quota_spent` + `STATUS_QUOTA = 900` in apps/tekton/manifests/ci-delivery-check.yaml, read only after a mismatch. Pinned by test_a_context_github_refuses_forever_is_not_overdue (failed first). Live read-only run: before `status: 1`, after `status: 0`.
+
+<!-- fr:journal kind=review scope=debug id=review-1 created=2026-12-14T21:24:33+00:00 -->
+### review-1 · review · Independent review of the quota fix
+
+Verdict: correct and safe to merge, no Critical or Important findings. Raised d-r1, d-r2, d-r3 (in) and d-r4 (out).
+
+<!-- fr:journal kind=finding scope=debug id=d-r1 created=2026-12-14T21:24:33+00:00 state=open review_scope=in -->
+### d-r1 · finding [open] (reviewer: in scope) · Skip log line omits the sha
+
+The only trace of which commit is muted.
+
+<!-- fr:journal kind=finding scope=debug id=d-r2 created=2026-12-14T21:24:33+00:00 state=open review_scope=in -->
+### d-r2 · finding [open] (reviewer: in scope) · Runbook omits that a stale success can mask a Gitea failure, and 900 observed vs 1000 documented
+
+Docs understate what is hidden.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3 created=2026-12-14T21:24:33+00:00 state=open review_scope=in -->
+### d-r3 · finding [open] (reviewer: in scope) · No test that a failed history read yields read-error rather than suppression
+
+A later tolerant except could mute real faults.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4 created=2026-12-14T21:24:33+00:00 state=open review_scope=out -->
+### d-r4 · finding [open] (reviewer: out of scope) · A scheduled workflow on an idle head still spends the GitHub status quota
+
+kid-laptops laptop-silence posts every 2h onto an idle head. Each event runs a bridge PipelineRun that can only 422, GitHub stays stale on that commit, and the next idle head fills the same way. Same shape as the 2026-09-10 incident (#789).
+
+<!-- fr:journal kind=finding scope=debug id=d-r1-resolved created=2026-12-14T21:24:33+00:00 state=fixed resolves=d-r1 -->
+### d-r1-resolved · finding [fixed] · resolves d-r1: Skip log line omits the sha
+
+Log line now ends 'on <sha8>'; pinned by test_the_skip_names_the_commit (failed first).
+
+<!-- fr:journal kind=finding scope=debug id=d-r2-resolved created=2026-12-14T21:24:33+00:00 state=fixed resolves=d-r2 -->
+### d-r2-resolved · finding [fixed] · resolves d-r2: Runbook omits that a stale success can mask a Gitea failure, and 900 observed vs 1000 documented
+
+Runbook states the stale success / Gitea failure case and 900 observed vs 1000 documented.
+
+<!-- fr:journal kind=finding scope=debug id=d-r3-resolved created=2026-12-14T21:24:33+00:00 state=fixed resolves=d-r3 -->
+### d-r3-resolved · finding [fixed] · resolves d-r3: No test that a failed history read yields read-error rather than suppression
+
+test_a_history_that_cannot_be_read_is_an_error_never_a_skip covers timeout, malformed page and page exhaustion.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4-resolved created=2026-12-14T21:24:33+00:00 state=open resolves=d-r4 out_of_scope=true -->
+### d-r4-resolved · finding [out-of-scope] · resolves d-r4: A scheduled workflow on an idle head still spends the GitHub status quota
+
+True, but not caused by this change; filed as a follow-up.
