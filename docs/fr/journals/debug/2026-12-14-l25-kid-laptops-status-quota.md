@@ -70,3 +70,8 @@ test_a_history_that_cannot_be_read_is_an_error_never_a_skip covers timeout, malf
 ### d-r4-resolved · finding [out-of-scope] · resolves d-r4: A scheduled workflow on an idle head still spends the GitHub status quota
 
 True, but not caused by this change; filed as a follow-up.
+
+<!-- fr:journal kind=finding scope=debug id=d-r4-resolved-2 created=2026-12-14T21:24:45+00:00 state=open resolves=d-r4 tracked_by=https://github.com/derio-net/frank/issues/1040 -->
+### d-r4-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1040] · resolves d-r4: A scheduled workflow on an idle head still spends the GitHub status quota
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1040.
