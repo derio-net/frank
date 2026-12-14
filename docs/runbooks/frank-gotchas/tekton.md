@@ -554,6 +554,23 @@ counts the current page, not the total. A `read-error ValueError` with no HTTP
 code is therefore a shape or pagination problem, never auth: look for a
 long-lived head with a scheduled workflow before checking tokens.
 
+### A spent status quota can never be delivered (2026-12-14)
+
+`layer-25-delivery-overdue` (kind=status) fired for
+`derio-homelab/kid-laptops`. The same head as above (unmoved since 2026-11-03)
+had collected 900 `laptop-silence` statuses on GitHub, and every further POST
+answered `422 This SHA and context has reached the maximum number of
+statuses`. `github-status-report` already tolerates that 422 (#789), so every
+bridge run stayed green while the checker kept reporting the delivery as
+missing. Nothing can clear that finding: backfilling 422s too.
+
+`ci-delivery-check` now reads a mismatched context's GitHub history and, at
+900 entries (`STATUS_QUOTA`), logs `<repo> status quota spent` instead of
+counting it. GitHub keeps showing the last accepted state on that commit
+(possibly a `pending`) until the default branch moves; a new head starts with a
+fresh budget. Diagnose with the bridge's POST log, not its PipelineRun status,
+which is `Succeeded` either way.
+
 ### Stranded statuses never self-heal on a quiet repo (2026-10-19)
 
 `mirror-reconcile` repairs refs, but nothing repairs commit statuses. Gitea

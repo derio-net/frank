@@ -31,6 +31,11 @@ class Forge:
         self.calls = []
         self.commits = {'head', 'pr'}
         self.default = 'main'
+        self.spent = set()
+
+    def quota_spent(self, repo, sha, context):
+        self.calls.append(('quota', repo, sha, context))
+        return context in self.spent
 
     def default_branch(self, repo):
         return self.default
@@ -371,6 +376,7 @@ def test_live_relative_gitea_target_matches_delivered_absolute_url(checker, monk
             return {'commit':{'id':API_SHA, 'sha':API_SHA,
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
+        if '/statuses?' in path: return []  # history, read after a mismatch
         if path.endswith('page=1'):
             return {'statuses': [source] if forge == 'gitea' else [destination]}
         return {'statuses': None if forge == 'gitea' else []}
@@ -677,3 +683,42 @@ def test_combined_status_exhaustion_and_cached_pages(checker):
     api = checker.API({}, request=request)
     assert api.statuses('github', REPO, API_SHA) == api.statuses('github', REPO, API_SHA)
     assert len(calls) == 2  # page 1 + the empty terminator, read once
+
+
+def test_a_context_github_refuses_forever_is_not_overdue(checker):
+    # kid-laptops 2026-12-14: a scheduled workflow on an idle head spent
+    # GitHub's per-(sha, context) budget. The bridge tolerates that 422 (#789),
+    # so a mismatch there can never clear and must not page.
+    f = Forge(); f.prs = []
+    f.source = [status(context='silence'), status(context='build', id=2)]
+    f.spent = {'gitea-actions/silence'}
+    assert check(checker, f)['counts'][REPO]['status'] == 1  # build still counts
+    f.spent.add('gitea-actions/build')
+    assert check(checker, f)['counts'][REPO]['status'] == 0
+
+
+def test_delivered_statuses_never_cost_a_history_read(checker):
+    f = Forge(); f.prs = []; f.source = [status()]; f.dest = [status(context='gitea-actions/build')]
+    assert check(checker, f)['counts'][REPO]['status'] == 0
+    assert not [call for call in f.calls if call[0] == 'quota']
+
+
+def paged_history(contexts):
+    """GitHub's /statuses list: 100 per page, then an empty page."""
+    def request(forge, repo, path):
+        assert forge == 'github' and path.startswith(f'/repos/{repo}/commits/{API_SHA}/statuses?')
+        page = int(path.rsplit('page=', 1)[1])
+        return [{'context': c} for c in contexts[(page - 1) * 100:page * 100]]
+    return request
+
+
+@pytest.mark.parametrize('contexts,spent', [
+    (['gitea-actions/Silence'] * 900, True),
+    (['gitea-actions/silence'] * 899, False),
+    (['gitea-actions/silence'] * 899 + ['gitea-actions/build'] * 300, False),
+    (['gitea-actions/build'] * 300 + ['gitea-actions/silence'] * 900, True),
+    ([], False),
+])
+def test_quota_is_counted_per_context_over_the_whole_history(checker, contexts, spent):
+    api = checker.API({}, request=paged_history(contexts))
+    assert api.quota_spent(REPO, API_SHA, 'gitea-actions/silence') is spent

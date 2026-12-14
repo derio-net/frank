@@ -24,6 +24,12 @@ data:
     TOKEN_FILES = {'agentic-stoa': '/tokens/stoa/token', 'derio-homelab': '/tokens/homelab/token',
                    'derio-net': '/tokens/net/token'}
 
+    # GitHub stops accepting statuses for one (sha, context) pair and 422s
+    # forever after; github-status-report tolerates that (frank#789), so this
+    # checker must not wait for the delivery. 900 is the observed ceiling
+    # (kid-laptops, 2026-12-14); GitHub's docs say 1000.
+    STATUS_QUOTA = 900
+
     def timestamp(value):
         at = datetime.fromisoformat(value.replace('Z', '+00:00'))
         if at.tzinfo is None:
@@ -92,8 +98,13 @@ data:
                 got = destination.get(('gitea-actions/' + s['context']).lower())
                 actual = None if got is None else (
                     got['state'], got.get('description') or '', got.get('target_url') or '')
-                if not matches(actual, forwarded(s)):
-                    missing.append((sha, s, forwarded(s)))
+                if matches(actual, forwarded(s)):
+                    continue
+                if client.quota_spent(repo, sha, 'gitea-actions/' + s['context']):
+                    # Visible in the Job log, but nothing can deliver it.
+                    print(f'{repo} status quota spent', file=sys.stderr)
+                    continue
+                missing.append((sha, s, forwarded(s)))
         return missing
 
     def check(client, main_repos, pr_repos, now):
@@ -255,6 +266,23 @@ data:
                 if not isinstance(items, list) or any(not isinstance(i, dict) for i in items):
                     raise ValueError('malformed combined status')
                 results.extend(items)
+            raise ValueError('pagination exhausted')
+
+        def quota_spent(self, repo, sha, context):
+            # The full history, read only after a mismatch. It can outgrow
+            # pages()' cap (every context shares it), so count as we go and
+            # stop at the ceiling.
+            count = 0
+            for page in range(1, 51):
+                data = self.get('github', repo, f'/repos/{repo}/commits/{sha}/statuses?'
+                                f'per_page=100&page={page}')
+                if not isinstance(data, list) or any(not isinstance(i, dict) for i in data):
+                    raise ValueError('malformed page')
+                if not data:
+                    return False
+                count += sum(str(i.get('context')).lower() == context.lower() for i in data)
+                if count >= STATUS_QUOTA:
+                    return True
             raise ValueError('pagination exhausted')
 
         def statuses(self, forge, repo, sha):
