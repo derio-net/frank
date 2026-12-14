@@ -565,10 +565,12 @@ bridge run stayed green while the checker kept reporting the delivery as
 missing. Nothing can clear that finding: backfilling 422s too.
 
 `ci-delivery-check` now reads a mismatched context's GitHub history and, at
-900 entries (`STATUS_QUOTA`), logs `<repo> status quota spent` instead of
-counting it. GitHub keeps showing the last accepted state on that commit
-(possibly a `pending`) until the default branch moves; a new head starts with a
-fresh budget. Diagnose with the bridge's POST log, not its PipelineRun status,
+900 entries (`STATUS_QUOTA`), logs `<repo> status quota spent on <sha8>` instead
+of counting it. 900 is what GitHub was observed to accept; its docs say 1000.
+GitHub keeps showing the last accepted state on that commit until the default
+branch moves, and that state can be a stale `pending` or a stale `success` while
+Gitea's latest is `failure`. No alert reports the difference, so read the
+workflow's result in Gitea. A new head starts with a fresh budget. Diagnose with the bridge's POST log, not its PipelineRun status,
 which is `Succeeded` either way.
 
 ### Stranded statuses never self-heal on a quiet repo (2026-10-19)

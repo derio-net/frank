@@ -722,3 +722,25 @@ def paged_history(contexts):
 def test_quota_is_counted_per_context_over_the_whole_history(checker, contexts, spent):
     api = checker.API({}, request=paged_history(contexts))
     assert api.quota_spent(REPO, API_SHA, 'gitea-actions/silence') is spent
+
+
+def timeout(forge, repo, path):
+    raise TimeoutError('read deadline')
+
+
+@pytest.mark.parametrize('request_', [
+    timeout,
+    lambda forge, repo, path: {'message': 'nope'},
+    lambda forge, repo, path: [{'context': 'gitea-actions/other'}],  # never ends
+])
+def test_a_history_that_cannot_be_read_is_an_error_never_a_skip(checker, request_):
+    f = Forge(); f.prs = []; f.source = [status()]
+    f.quota_spent = checker.API({}, request=request_).quota_spent
+    result = check(checker, f)
+    assert result['errors'][REPO] == 1
+
+
+def test_the_skip_names_the_commit(checker, capsys):
+    f = Forge(); f.prs = []; f.source = [status()]; f.spent = {'gitea-actions/build'}
+    check(checker, f)
+    assert f'{REPO} status quota spent on head' in capsys.readouterr().err
