@@ -73,3 +73,8 @@ Points at implemented/.
 ### d-r14-resolved · finding [out-of-scope] · resolves d-r14: patches/phase08-obs sync-runbook sentence reads as contradictory
 
 A record of an apply as executed.
+
+<!-- fr:journal kind=finding scope=debug id=d-r14-resolved-2 created=2026-12-15T05:11:59+00:00 state=open resolves=d-r14 tracked_by=https://github.com/derio-net/frank/issues/1043 -->
+### d-r14-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1043] · resolves d-r14: patches/phase08-obs sync-runbook sentence reads as contradictory
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1043.
