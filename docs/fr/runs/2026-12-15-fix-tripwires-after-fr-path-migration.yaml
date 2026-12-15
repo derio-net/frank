@@ -42,8 +42,10 @@ steps:
           reviewer: aa495ee93168b851c
           findings: fix,d-r9,d-r10,d-r11,d-r12,d-r13,d-r14
   deliver:
-    state: running
-    at: '2026-12-15T05:11:49+00:00'
+    state: done
+    at: '2026-12-15T05:32:29+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1042
     units:
       step/deliver:
         attempts:
@@ -51,5 +53,11 @@ steps:
           harness: claude-code
           model: claude-sonnet-5-5
           session: edad9fbe-b480-4a2c-adc5-e950bbb77a81
+          returned: '2026-12-15T05:30:49+00:00'
+          outcome: done
+        evidence:
+          tests: ci:c0472a481950b0d1139d56d5fe1f959dad8f4482+a358099bf549454f04f7423d179868da279a2802;tree=88ae56ce77604e434eff0326ae1487401a423727ddb44da926cc9f87292304be
+          docs: none
+          settle: fix/fix:clean/green@c0472a481950b0d1139d56d5fe1f959dad8f4482
 fr_version: 9.2.0rc7
 pr: https://github.com/derio-net/frank/pull/1042
