@@ -38,6 +38,9 @@ class Forge:
         self.source, self.dest = list(source), list(dest)
         self.spent = set(spent)
 
+    def scheduled(self, repo, target_url):
+        return False
+
     def quota_spent(self, repo, sha, context):
         return context in self.spent
 

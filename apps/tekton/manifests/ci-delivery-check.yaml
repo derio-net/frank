@@ -100,6 +100,8 @@ data:
                     got['state'], got.get('description') or '', got.get('target_url') or '')
                 if matches(actual, forwarded(s)):
                     continue
+                if client.scheduled(repo, s.get('target_url')):
+                    continue  # the bridge does not forward scheduled runs
                 if client.quota_spent(repo, sha, 'gitea-actions/' + s['context']):
                     # Visible in the Job log, but nothing can deliver it.
                     print(f'{repo} status quota spent on {sha[:8]}', file=sys.stderr)
@@ -267,6 +269,25 @@ data:
                     raise ValueError('malformed combined status')
                 results.extend(items)
             raise ValueError('pagination exhausted')
+
+        def scheduled(self, repo, target_url):
+            # Same rule as stoa-status-bridge's check step. A failed lookup
+            # answers False: the status stays counted, never silently hidden.
+            link = re.search(r'/actions/runs/(\d+)(?:/|$)', target_url or '')
+            if not link:
+                return False
+            try:
+                for page in range(1, 21):
+                    data = self.get('gitea', repo, f'/repos/{repo}/actions/tasks?limit=50&page={page}')
+                    runs = data.get('workflow_runs') or []
+                    if not runs:
+                        return False
+                    for run in runs:
+                        if run.get('run_number') == int(link.group(1)):
+                            return run.get('event') == 'schedule'
+            except Exception as exc:
+                print(f'{repo} run lookup failed {type(exc).__name__}', file=sys.stderr)
+            return False
 
         def quota_spent(self, repo, sha, context):
             # The full history, read only after a mismatch. It can outgrow

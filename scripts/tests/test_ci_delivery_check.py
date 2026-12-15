@@ -32,6 +32,10 @@ class Forge:
         self.commits = {'head', 'pr'}
         self.default = 'main'
         self.spent = set()
+        self.scheduled_urls = set()
+
+    def scheduled(self, repo, target_url):
+        return target_url in self.scheduled_urls
 
     def quota_spent(self, repo, sha, context):
         self.calls.append(('quota', repo, sha, context))
@@ -377,6 +381,7 @@ def test_live_relative_gitea_target_matches_delivered_absolute_url(checker, monk
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
         if '/statuses?' in path: return []  # history, read after a mismatch
+        if '/actions/tasks?' in path: return {'workflow_runs': []}
         if path.endswith('page=1'):
             return {'statuses': [source] if forge == 'gitea' else [destination]}
         return {'statuses': None if forge == 'gitea' else []}
@@ -744,3 +749,25 @@ def test_the_skip_names_the_commit(checker, capsys):
     f = Forge(); f.prs = []; f.source = [status()]; f.spent = {'gitea-actions/build'}
     check(checker, f)
     assert f'{REPO} status quota spent on head' in capsys.readouterr().err
+
+
+def test_scheduled_runs_are_not_expected_on_github(checker):
+    # The bridge does not forward them (frank#1040).
+    f = Forge(); f.prs = []
+    f.source = [status(context='silence'), status(context='build', id=2)]
+    f.scheduled_urls = {'https://ci/scheduled'}
+    f.source[0]['target_url'] = 'https://ci/scheduled'
+    assert check(checker, f)['counts'][REPO]['status'] == 1  # build still counts
+
+
+def test_the_checker_finds_a_scheduled_run_and_never_hides_on_a_failed_lookup(checker):
+    url = 'http://192.168.55.209:3000/o/r/actions/runs/7/jobs/0'
+
+    def tasks(forge, repo, path):
+        assert forge == 'gitea' and path.startswith(f'/repos/{repo}/actions/tasks?')
+        runs = [{'run_number': 7, 'event': 'schedule'}] if path.endswith('page=1') else []
+        return {'workflow_runs': runs}
+
+    assert checker.API({}, request=tasks).scheduled(REPO, url) is True
+    assert checker.API({}, request=timeout).scheduled(REPO, url) is False
+    assert checker.API({}, request=timeout).scheduled(REPO, 'https://elsewhere') is False

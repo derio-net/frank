@@ -554,6 +554,22 @@ counts the current page, not the total. A `read-error ValueError` with no HTTP
 code is therefore a shape or pagination problem, never auth: look for a
 long-lived head with a scheduled workflow before checking tokens.
 
+### Scheduled runs are not forwarded to GitHub (2026-12-15)
+
+The quota below is filled by scheduled workflows: their status says nothing
+about the commit, and on a quiet repo every run lands on the same head
+(`laptop-silence`, 2 per run, 24 a day). `stoa-status-bridge` now drops a
+status whose run Gitea started on a timer (`event: schedule` in
+`/actions/tasks`), and `ci-delivery-check` does not expect it. **Read a
+scheduled workflow's result in Gitea; GitHub no longer shows it.** Entries
+already on GitHub stay as they are.
+
+The run is matched by the per-repo run number in the status link, not by the
+id `/actions/runs/{run}` takes. Both sides fail open: a failed lookup forwards
+(bridge log `gitea run lookup failed`) and keeps counting (checker log `<repo>
+run lookup failed`). A run still queued is not listed yet, so a "Waiting to
+run" `pending` from a scheduled job can still reach GitHub and stay there.
+
 ### A spent status quota can never be delivered (2026-12-14)
 
 `layer-25-delivery-overdue` (kind=status) fired for

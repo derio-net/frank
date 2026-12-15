@@ -258,3 +258,37 @@ def test_guard_fails_open():
 
     assert _guard().superseded("pending", CTX, unreachable) is False
     assert _guard().superseded("pending", CTX, lambda: {"message": "not found"}) is False
+
+
+# ── Scheduled runs are not forwarded (frank#1040) ─────────────────────────
+# A scheduled workflow says nothing about the commit it lands on, and on a
+# quiet repo every run piles onto the same head until GitHub refuses more.
+
+URL = "http://192.168.55.209:3000/o/r/actions/runs/2679/jobs/0"
+
+
+def _tasks(*pages):
+    return lambda page: {"workflow_runs": [
+        {"run_number": n, "event": e} for n, e in (pages[page - 1] if page <= len(pages) else [])]}
+
+
+def test_scheduled_run_is_recognised_by_run_number():
+    assert _guard().scheduled(URL, _tasks([(2680, "push"), (2679, "schedule")])) is True
+    assert _guard().scheduled(URL, _tasks([(2679, "push")])) is False
+    # Older runs sit on later pages (a weekly job among 2-hourly ones).
+    assert _guard().scheduled(URL, _tasks([(2680, "push")], [(2679, "schedule")])) is True
+
+
+def test_scheduled_lookup_fails_open():
+    def unreachable(page):
+        raise OSError("gitea down")
+
+    assert _guard().scheduled(URL, unreachable) is False
+    assert _guard().scheduled(URL, _tasks([(1, "schedule")])) is False  # not listed
+    for url in ("", None, "https://dashboard/#/pipelineruns/x"):
+        assert _guard().scheduled(url, unreachable) is False
+
+
+def test_check_step_receives_the_run_link():
+    env = {e["name"]: e.get("value") for e in _step("check")["env"]}
+    assert env["TARGET_URL"] == "$(params.target-url)"
