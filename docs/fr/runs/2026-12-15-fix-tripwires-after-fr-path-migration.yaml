@@ -42,6 +42,14 @@ steps:
           reviewer: aa495ee93168b851c
           findings: fix,d-r9,d-r10,d-r11,d-r12,d-r13,d-r14
   deliver:
-    state: pending
+    state: running
+    at: '2026-12-15T05:11:49+00:00'
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-15T05:11:49+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: edad9fbe-b480-4a2c-adc5-e950bbb77a81
 fr_version: 9.2.0rc7
 pr: https://github.com/derio-net/frank/pull/1042
