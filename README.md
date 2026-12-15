@@ -161,10 +161,10 @@ frank/
 │   └── layouts/shortcodes/          # Custom shortcodes (roadmap, papers-roadmap, papers/*)
 ├── docs/
 │   ├── papers-dossiers/        # Frank Papers research dossiers (one per paper, gate-validated)
-│   └── superpowers/
-│       ├── plans/             # Active implementation plans
-│       ├── archived-plans/    # Completed/deployed plans
-│       ├── specs/             # Design specifications
+│   ├── fr/
+│   │   ├── plans/              # Active implementation plans
+│   │   ├── specs/              # Design specifications
+│   │   └── implemented/        # Completed plans, specs and journals
 │   └── runbooks/              # Manual operations registry
 ├── omni/                      # Omni-specific configs
 ├── scripts/                   # Utility scripts (plan-status.sh, validate-plans.sh, hooks/); blog/papers tooling lives in blog/scripts/ (from blog-craft)

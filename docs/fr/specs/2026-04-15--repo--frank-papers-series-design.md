@@ -385,7 +385,7 @@ Phase 0 done → Paper 00 dossier → Paper 00 draft → publish → Phase 1 ope
 - Layer registry: `docs/layers.yaml`
 - Existing blog architecture rules: `.claude/rules/repo-blog.md`
 - Existing post skill: `.claude/skills/blog-post/`
-- Hextra migration spec: `docs/superpowers/specs/2026-04-13--repo--blog-hextra-migration-design.md`
+- Hextra migration spec: `docs/fr/implemented/specs/2026-04-13--repo--blog-hextra-migration-design.md`
 
 ## Implementation Plans
 

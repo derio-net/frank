@@ -192,7 +192,7 @@ release touches the file.)
 ## Deferred framework adds — none outstanding
 
 The 2026-07-04 series-index re-sync (spec
-`docs/superpowers/specs/2026-07-04--repo--frank-series-index-resync-design.md`)
+`docs/fr/implemented/specs/2026-07-04--repo--frank-series-index-resync-design.md`)
 deliberately **deferred** three blog-craft scaffold adds to keep that PR's diff
 surgical: `blog/.gitignore`, `blog/.hookify.warn-hextra-weight-zero.md`,
 `blog/static/images/.gitkeep`. All three are present as of 2026-07-27 and no

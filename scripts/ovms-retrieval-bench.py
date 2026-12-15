@@ -3,7 +3,7 @@
 the whole iGPU embed+rerank spike is a *number*, and this is what produces it.
 
 Contract source of truth:
-docs/fr/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
+docs/fr/implemented/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
 ("Measurement — the actual deliverable")
 
 Run from INSIDE the cluster (laptop-side timing measures the LAN, not the
@@ -24,7 +24,7 @@ Two modes.
 rerank call per batch size, ascending, recording per size: documents, words
 per document, HTTP status, latency, and the response body on failure. It is
 the instrument for
-docs/fr/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md,
+docs/fr/implemented/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md,
 where an oversized batch OOM-kills the whole server and the cap that stops it
 is derived from the resulting curve. Three properties make that curve worth
 quoting:

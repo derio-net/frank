@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Operator script for the GitHub-preferred CI / Gitea fallback manual operations
-# (frank#875, spec docs/fr/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md §8,
+# (frank#875, spec docs/fr/implemented/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md §8,
 # runbook docs/runbooks/ci-forge-tiers.md).
 #
 #   bash scripts/ci-budget-ops.sh                  # = status: read-only, every op DONE/OPEN/N/A + evidence

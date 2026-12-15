@@ -11,7 +11,7 @@ These are pure-Python (no hugo) invariants:
 
 Fixtures under scripts/tests/fixtures/ pin the blog-craft@a7f2f7f snapshot; a future
 re-sync bumps them to the new SHA. See
-docs/fr/specs/2026-07-04--repo--frank-series-index-resync-design.md
+docs/fr/implemented/specs/2026-07-04--repo--frank-series-index-resync-design.md
 """
 import os
 import re

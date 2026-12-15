@@ -3,7 +3,7 @@
 #
 # Operator-run, on the Mac. Read-only against the cluster: it never deletes,
 # patches, restarts or applies anything. Spec:
-# docs/fr/specs/2026-11-08--agents--retire-vk-design.md (R9).
+# docs/fr/implemented/specs/2026-11-08--agents--retire-vk-design.md (R9).
 #
 #   archive          stream the files worth keeping off the pod into $DEST: a home-tree
 #                    tarball; ONE self-contained git bundle per repository (every ref,

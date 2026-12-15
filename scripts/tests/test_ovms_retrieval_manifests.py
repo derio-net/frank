@@ -1,7 +1,7 @@
 """Tripwires for the ovms-retrieval manifests — Frank's first DRA consumer.
 
 Contract source of truth:
-docs/fr/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
+docs/fr/implemented/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
 ("Verified state of the cluster", "The ResourceClaim", "Model acquisition",
 "Health probes", "Resource ceiling", "Placement", "Security context",
 "Routing: in-cluster only")

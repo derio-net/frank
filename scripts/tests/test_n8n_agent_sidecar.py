@@ -5,7 +5,7 @@ pod hosts a persistent, operator-attachable `claude` tmux session (never
 `claude -p`), with PV-resident OAuth creds and no API keys in the manifest.
 
 Contract source of truth:
-docs/fr/specs/2026-06-14-stoa-frank-infra-design.md
+docs/fr/implemented/specs/2026-06-14-stoa-frank-infra-design.md
 """
 from pathlib import Path
 

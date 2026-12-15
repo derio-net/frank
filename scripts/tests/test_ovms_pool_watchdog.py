@@ -1,7 +1,7 @@
 """Tests for the iGPU buffer-pool watchdog.
 
 Contract source of truth:
-docs/fr/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
+docs/fr/implemented/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
 
 The Intel iGPU has no VRAM, so OpenVINO's GPU buffers are shmem-backed host
 pages, PINNED UNEVICTABLE in the ovms container's cgroup (measured live:

@@ -6,7 +6,7 @@ in the image tag, the Deployment pins the SAME tag (tag-drift guard), and a
 declarative Job hydrates the models PVC.
 
 Contract source of truth:
-docs/fr/specs/2026-06-14-stoa-frank-infra-design.md
+docs/fr/implemented/specs/2026-06-14-stoa-frank-infra-design.md
 
 These assert SHAPE only (no network, no cluster). Generative quality is
 measured at the live [manual] gates, not here.

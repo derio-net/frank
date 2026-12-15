@@ -8,7 +8,7 @@ Component 1c/1d of the stoa Frank infra:
   assignment is the manual MO-3, not declarative).
 
 Contract source of truth:
-docs/fr/specs/2026-06-14-stoa-frank-infra-design.md
+docs/fr/implemented/specs/2026-06-14-stoa-frank-infra-design.md
 """
 from pathlib import Path
 

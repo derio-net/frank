@@ -11,7 +11,7 @@ fr_schema: 3
 
 Deploy a self-hosted RustDesk relay (hbbs + hbbr) on Frank to support remote desktop access for the kid-laptops project. The relay handles connection brokering and traffic relay for RustDesk clients on the three laptops.
 
-**Parent project:** [`derio-net/kid-laptops`](https://github.com/derio-net/kid-laptops) — see `docs/superpowers/specs/2026-04-07-kid-laptops-design.md`
+**Parent project:** [`derio-net/kid-laptops`](https://github.com/derio-net/kid-laptops) — see `docs/fr/specs/2026-04-07-kid-laptops-design.md`
 
 ## Why Self-Hosted
 

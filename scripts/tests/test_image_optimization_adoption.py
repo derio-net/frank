@@ -3,7 +3,7 @@
 Pure-python invariants (config + drop-divergence) always run; the build check
 needs Hugo Extended (WebP encode) and is skipped otherwise.
 
-See docs/fr/specs/2026-07-04--repo--frank-image-optimization-adoption-design.md
+See docs/fr/implemented/specs/2026-07-04--repo--frank-image-optimization-adoption-design.md
 """
 import glob
 import os

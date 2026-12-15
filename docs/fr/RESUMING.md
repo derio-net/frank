@@ -1,6 +1,6 @@
 # RESUMING — vk-local frontend-embed cutover (post-Phase-3)
 
-Plan: `docs/superpowers/plans/2026-04-15--agents--agent-images-and-vk-local-sidecar.md`
+Plan: `docs/fr/plans/2026-04-15--agents--agent-images-and-vk-local-sidecar.md`
 
 ## Bounce trigger
 

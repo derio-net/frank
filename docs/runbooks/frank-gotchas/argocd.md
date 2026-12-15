@@ -168,7 +168,7 @@ controller-owned; delete the offending virtual resource instead.
 
 **When ArgoCD reaches ≥ 3.5, remove the Pod exclusion** (the client-go 1.36.1 bump
 fixes the panic upstream). Full investigation:
-`docs/superpowers/debugging/2026-07-19-argocd-vcluster-cache-panic.md`.
+`docs/fr/debugging/2026-07-19-argocd-vcluster-cache-panic.md`.
 
 
 ## RespectIgnoreDifferences + array-item jqPathExpressions silently freezes the array

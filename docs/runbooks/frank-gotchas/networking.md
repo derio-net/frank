@@ -199,7 +199,7 @@ echo | openssl s_client -connect 192.168.55.220:443 -servername <name>.frank.der
 curl -sS -m10 -D- https://<name>.frank.derio.net/ -o /dev/null | grep -iE '^HTTP|x-powered-by|^location'
 ```
 
-**TEMPORARY** — these routes are commented as such in the manifest. Revert when the replacement edge (the Proxmox/Omni rebuild, `omni.md`) restores the original front door, or fold the names into the `frank.derio.net` retirement (`docs/superpowers/specs/2026-06-01--net--frank-derio-net-retire-design.md`). Incident: #590 (auth) / #591 (8 services) / #592 (forward-auth split), 2026-06-20.
+**TEMPORARY** — these routes are commented as such in the manifest. Revert when the replacement edge (the Proxmox/Omni rebuild, `omni.md`) restores the original front door, or fold the names into the `frank.derio.net` retirement (`docs/fr/implemented/specs/2026-06-01--net--frank-derio-net-retire-design.md`). Incident: #590 (auth) / #591 (8 services) / #592 (forward-auth split), 2026-06-20.
 
 ## Static Talos interface with no `nameservers` → public-DNS fallback → time-sync boot hang
 
@@ -285,7 +285,7 @@ serving *content* rather than the fallback is the deploy verification step
 ## MagicDNS verification is vacuous under the homelab wildcard
 
 **Date:** 2026-08-02 · **Layer:** edge · Spec:
-`docs/superpowers/specs/2026-08-02--edge--litellm-mesh-dns-design.md`
+`docs/fr/implemented/specs/2026-08-02--edge--litellm-mesh-dns-design.md`
 
 Homelab DNS (192.168.10.11/12) serves a **wildcard** `*.cluster.derio.net →
 192.168.55.220` (Traefik's LB). Measured:

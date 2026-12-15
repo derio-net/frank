@@ -17,7 +17,7 @@ phase:
   - clusters/hop/apps/headscale/manifests/configmap.yaml
   - apps/grafana-alerting/manifests/**
   - scripts/tests/test_life_*.py
-  - docs/superpowers/plans/**
+  - docs/fr/plans/**
   - docs/acceptance/**
   estimate_lines: 1100
 tasks:

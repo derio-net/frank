@@ -6,7 +6,7 @@ two workflow-bearing repos added by the 2026-07-19 Gitea Actions plan
 Actions can fire on sync-pr-N branches. flexible-health has no workflows and
 deliberately gets main-sync only.
 
-Plan: docs/fr/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
+Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
 from pathlib import Path

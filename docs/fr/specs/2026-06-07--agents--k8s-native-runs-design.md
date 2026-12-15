@@ -12,7 +12,7 @@ fr_schema: 3
 
 | Plan | Repo | Status |
 |------|------|--------|
-| [2026-06-08-runs-fr-gateway-skeleton](https://github.com/derio-net/runs-fr/tree/main/docs/superpowers/plans/2026-06-08-runs-fr-gateway-skeleton) (Component C) | `derio-net/runs-fr` | Planned |
+| [2026-06-08-runs-fr-gateway-skeleton](https://github.com/derio-net/runs-fr/tree/main/docs/fr/plans/2026-06-08-runs-fr-gateway-skeleton) (Component C) | `derio-net/runs-fr` | Planned |
 
 ## Context
 

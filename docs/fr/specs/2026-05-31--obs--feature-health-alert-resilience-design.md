@@ -8,7 +8,7 @@ fr_schema: 3
 **Repo:** frank
 **Layer:** obs
 **Related:**
-- `docs/superpowers/specs/2026-04-08--obs--grafana-alerting-as-code-design.md` (established the declarative, file-provisioned feature-health alerting + Health Bridge work-lifecycle coupling this spec extends)
+- `docs/fr/implemented/specs/2026-04-08--obs--grafana-alerting-as-code-design.md` (established the declarative, file-provisioned feature-health alerting + Health Bridge work-lifecycle coupling this spec extends)
 - `apps/grafana-alerting/manifests/alert-rules-cm.yaml`, `notification-policy-cm.yaml`
 - `apps/victoria-metrics/values.yaml`
 - Incident: 2026-05-31 ~15:31 UTC — Longhorn instance-manager on mini-2 died, detaching the single `vmsingle` PVC; ~30 feature-health rules error-stormed Telegram as `DatasourceError` with `[no value]` templating.

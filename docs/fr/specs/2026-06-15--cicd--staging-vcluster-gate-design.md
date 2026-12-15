@@ -21,11 +21,11 @@ The design below dates from June. The branch was parked for the Omni rebuild and
 `main` 283 commits later. Re-checking it against current `main` and the live cluster found
 three defects that would have failed at runtime, plus one missing target. The operator settled
 the open decisions in one batched Q&A (journal:
-`docs/superpowers/journals/specs/2026-06-15--cicd--staging-vcluster-gate.md`).
+`docs/fr/journals/specs/2026-06-15--cicd--staging-vcluster-gate.md`).
 
 | Finding | Evidence | Resolution |
 |---------|----------|------------|
-| Registering the vCluster would crash the ArgoCD application-controller cluster-wide | Live ArgoCD is `v3.3.2`. argo-cd#26529 panics on any registered vCluster Pod with LimitRange-defaulted resources. The existing scoped `resource.exclusions` Pod entry lists only the cnc-staging URL (`docs/superpowers/debugging/2026-07-19-argocd-vcluster-cache-panic.md`) | Add `https://staging.vcluster-staging.svc:443` to that entry, still cluster-scoped, never global. Extend `scripts/tests/test_argocd_vcluster_pod_exclusion.py` to cover both URLs. The exclusion must be live (controller restarted) **before** registration |
+| Registering the vCluster would crash the ArgoCD application-controller cluster-wide | Live ArgoCD is `v3.3.2`. argo-cd#26529 panics on any registered vCluster Pod with LimitRange-defaulted resources. The existing scoped `resource.exclusions` Pod entry lists only the cnc-staging URL (`docs/fr/debugging/2026-07-19-argocd-vcluster-cache-panic.md`) | Add `https://staging.vcluster-staging.svc:443` to that entry, still cluster-scoped, never global. Extend `scripts/tests/test_argocd_vcluster_pod_exclusion.py` to cover both URLs. The exclusion must be live (controller restarted) **before** registration |
 | The runs-fr trigger never reaches Frank | Both `build.yml` runs on runs-fr `main` failed at `trigger-gate` with `Resource not accessible by integration (HTTP 403)`, because `GITHUB_TOKEN` carries only `contents: read`. Separately, a `repository_dispatch` reaches Frank only through a runs-fr webhook that subscribes to that event | runs-fr grants `contents: write` to the `trigger-gate` job (cross-repo PR). A runs-fr GitHub webhook for `repository_dispatch` with its own derio-net HMAC is declared in `apps/tekton/webhooks.yaml` and created by manual op |
 | The listener trigger was deferred to a manual step | It predates the `webhooks.yaml` delivery-path tripwire (#707) and the array-freeze removal | Wire the trigger in git now, with CEL input validation, guarded by the tripwire suite |
 | ArgoCD cannot fetch the runs-fr chart | runs-fr is a PRIVATE repo, and ArgoCD holds no repository credential for any `github.com/derio-net` repo (the only repository Secret is an in-cluster Gitea one). The chart is not published as OCI | An ESO-minted ArgoCD `repository` Secret for `https://github.com/derio-net/runs-fr.git`, built from the existing `github-app-derio` ClusterGenerator (the derio-fr-automation App covers every derio-net repo). Its PEM must exist in `argocd` (manual op) |
@@ -71,7 +71,7 @@ vCluster via GitOps, and exercised by an in-cluster end-to-end smoke-test. Only 
 **promoted**.
 
 It realizes the two-tier verification the k8s-native-runs umbrella spec anticipated
-(`docs/superpowers/specs/2026-06-07--agents--k8s-native-runs-design.md`): Tier-1 deterministic
+(`docs/fr/specs/2026-06-07--agents--k8s-native-runs-design.md`): Tier-1 deterministic
 CI, and Tier-2 real-cluster behavioral proof, here automated and made the gate for shipping.
 
 The building blocks exist on Frank: **Tekton** with the `github-listener` EventListener (.223)

@@ -1,6 +1,6 @@
 """Manifest invariants for the cert-expiry canary (issue #251, option 1).
 
-Spec: docs/fr/specs/2026-06-07--obs--cert-expiry-canary-design.md
+Spec: docs/fr/implemented/specs/2026-06-07--obs--cert-expiry-canary-design.md
 
 Guards the load-bearing config shape: the insecure-TLS blackbox module and the
 expired-cert canary VMProbe (phase 1); the notification-policy mute routing and
