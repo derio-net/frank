@@ -40,6 +40,12 @@ spec:
       default: ""
       description: "Gitea Actions run URL — lands as the status link on GitHub"
   tasks:
+    # Scheduled runs are not forwarded (frank#1040). Their status says
+    # nothing about the commit, and on a quiet repo every run lands on the
+    # same head until GitHub refuses more (~900 per sha and context).
+    # ci-delivery-check ignores them for the same reason. A run with no task
+    # at all (never picked up) is not listed, so its pending can slip through.
+    #
     # Ordering guard. Each Gitea status event is its own PipelineRun and
     # nothing orders them, so the POSTs land in pod-startup order, not event
     # order. For a skipped job Gitea emits `pending` then the terminal state
@@ -56,8 +62,7 @@ spec:
     # POST pod then took 74s to start, and the terminal status landed first
     # in that gap. Steps start back-to-back in one pod, so nothing as slow as
     # a pod start sits between reading Gitea and writing GitHub. Do not split
-    # them again. The check runs for EVERY event and decides by itself;
-    # terminal states never read Gitea at all.
+    # them again. The check runs for EVERY event and decides by itself.
     - name: forward
       params:
         - {name: repo-full-name, value: $(params.repo-full-name)}
@@ -79,7 +84,7 @@ spec:
         results:
           - name: superseded
             type: string
-            description: '"true" when this is a pending event Gitea has already moved past'
+            description: '"true" when nothing should be posted: a stale pending, or a scheduled run'
         steps:
           - name: check
             image: python:3.13.18-slim
@@ -94,6 +99,7 @@ spec:
               - {name: REVISION, value: $(params.revision)}
               - {name: STATE, value: $(params.state)}
               - {name: CONTEXT, value: $(params.context)}
+              - {name: TARGET_URL, value: $(params.target-url)}
               - {name: RESULT_PATH, value: $(results.superseded.path)}
               - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
             securityContext:
@@ -114,6 +120,7 @@ spec:
               #!/usr/bin/env python3
               import json
               import os
+              import re
               import urllib.parse
               import urllib.request
 
@@ -132,22 +139,55 @@ spec:
                       return False
                   return current not in (None, 'pending')
 
-              def fetch():
+              def scheduled(target_url, fetch_tasks):
+                  """True when the status links a run Gitea started on a timer.
+                  Matched on the per-repo run number in the link: the id that
+                  /actions/runs/{run} takes is a different number. Fails open."""
+                  link = re.search(r'/actions/runs/(\d+)(?:/|$)', target_url or '')
+                  if not link:
+                      return False
+                  try:
+                      for page in range(1, 21):
+                          runs = fetch_tasks(page).get('workflow_runs') or []
+                          if not runs:
+                              return False
+                          # Newer than every task: queued, not listed yet.
+                          if page == 1 and int(link.group(1)) > max(r.get('run_number', 0) for r in runs):
+                              return False
+                          for run in runs:
+                              if run.get('run_number') == int(link.group(1)):
+                                  return run.get('event') == 'schedule'
+                  except Exception as exc:
+                      print(f'gitea run lookup failed ({type(exc).__name__}); forwarding')
+                  return False
+
+              def get(path):
                   repo = os.environ['REPO_FULL_NAME']
-                  sha = urllib.parse.quote(os.environ['REVISION'], safe='')
                   req = urllib.request.Request(
-                      f'http://gitea-http.gitea.svc:3000/api/v1/repos/{repo}/commits/{sha}/status',
+                      f'http://gitea-http.gitea.svc:3000/api/v1/repos/{repo}{path}',
                       headers={'Authorization': 'token ' + os.environ.get('GITEA_TOKEN', '').strip(),
                                'Accept': 'application/json'})
                   with urllib.request.urlopen(req, timeout=10) as response:
                       return json.load(response)
 
+              def fetch():
+                  sha = urllib.parse.quote(os.environ['REVISION'], safe='')
+                  return get(f'/commits/{sha}/status')
+
+              def fetch_tasks(page):
+                  return get(f'/actions/tasks?limit=50&page={page}')
+
               if __name__ == '__main__':
-                  stale = superseded(os.environ['STATE'], os.environ['CONTEXT'], fetch)
+                  # Scheduled first: superseded() must be the LAST read before
+                  # the POST (frank#1029).
+                  timed = scheduled(os.environ['TARGET_URL'], fetch_tasks)
+                  if timed:
+                      print('scheduled run: not about this commit; not forwarding')
+                  stale = not timed and superseded(os.environ['STATE'], os.environ['CONTEXT'], fetch)
                   if stale:
                       print('pending is stale: Gitea has moved past it; not forwarding')
                   with open(os.environ['RESULT_PATH'], 'w') as out:
-                      out.write('true' if stale else 'false')
+                      out.write('true' if stale or timed else 'false')
           # Reads the file `check` just wrote (`$(results.superseded.path)`):
           # `true` skips the POST, anything else posts (fail-open).
           - name: report

@@ -63,7 +63,7 @@ spec:
       default: ""
       description: >-
         Path of a file a PRECEDING STEP of the same TaskRun wrote. Content
-        `true` = this pending is stale, skip the POST. Empty (the default) =
+        `true` = skip the POST (stale pending, or a scheduled run). Empty (the default) =
         no guard. Missing/unreadable/anything else posts: fail-open.
   image: curlimages/curl:8.7.1
   env:
@@ -116,7 +116,7 @@ spec:
     - |
       # Ordering guard (frank#1029) — see the header. Fail-open on purpose.
       if [ -n "${GUARD_FILE:-}" ] && [ "$(cat "$GUARD_FILE" 2>/dev/null)" = "true" ]; then
-        echo "pending is stale: Gitea has moved past it; not posting ${CONTEXT}"
+        echo "stale pending or scheduled run (see the check step); not posting ${CONTEXT}"
         exit 0
       fi
       OWNER="${REPO_FULL_NAME%%/*}"

@@ -554,6 +554,49 @@ counts the current page, not the total. A `read-error ValueError` with no HTTP
 code is therefore a shape or pagination problem, never auth: look for a
 long-lived head with a scheduled workflow before checking tokens.
 
+### Scheduled runs are not forwarded to GitHub (2026-12-15)
+
+The quota below is filled by scheduled workflows: their status says nothing
+about the commit, and on a quiet repo every run lands on the same head
+(`laptop-silence`, 2 per run, 24 a day). `stoa-status-bridge` now drops a
+status whose run Gitea started on a timer (`event: schedule` in
+`/actions/tasks`), and `ci-delivery-check` does not expect it. **Read a
+scheduled workflow's result in Gitea; GitHub no longer shows it.** Entries
+already on GitHub stay as they are.
+
+The run is matched by the per-repo run number in the status link, not by the
+id `/actions/runs/{run}` takes. Both sides fail open: a failed lookup forwards
+(bridge log `gitea run lookup failed`) and keeps counting (checker log `<repo>
+run lookup failed`). A run with no task at all (cancelled before a runner took
+it) is not listed, so its `pending` can reach GitHub and stay there. The lookup
+reaches the newest 1000 tasks (about seven weeks on `kid-laptops`); an older
+scheduled status counts as overdue again.
+
+**Blind spot.** A workflow that runs on both `push` and `schedule` uses one
+context name, `... (push)`, for both. Once a scheduled run lands on a head, it
+is that context's latest status, so the checker and the backfill no longer see
+a lost or stuck push delivery for it, and GitHub keeps whatever it last got.
+Check such a push result in Gitea.
+
+### A spent status quota can never be delivered (2026-12-14)
+
+`layer-25-delivery-overdue` (kind=status) fired for
+`derio-homelab/kid-laptops`. The same head as above (unmoved since 2026-11-03)
+had collected 900 `laptop-silence` statuses on GitHub, and every further POST
+answered `422 This SHA and context has reached the maximum number of
+statuses`. `github-status-report` already tolerates that 422 (#789), so every
+bridge run stayed green while the checker kept reporting the delivery as
+missing. Nothing can clear that finding: backfilling 422s too.
+
+`ci-delivery-check` now reads a mismatched context's GitHub history and, at
+900 entries (`STATUS_QUOTA`), logs `<repo> status quota spent on <sha8>` instead
+of counting it. 900 is what GitHub was observed to accept; its docs say 1000.
+GitHub keeps showing the last accepted state on that commit until the default
+branch moves, and that state can be a stale `pending` or a stale `success` while
+Gitea's latest is `failure`. No alert reports the difference, so read the
+workflow's result in Gitea. A new head starts with a fresh budget. Diagnose with the bridge's POST log, not its PipelineRun status,
+which is `Succeeded` either way.
+
 ### Stranded statuses never self-heal on a quiet repo (2026-10-19)
 
 `mirror-reconcile` repairs refs, but nothing repairs commit statuses. Gitea

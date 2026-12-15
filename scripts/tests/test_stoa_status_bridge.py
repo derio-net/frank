@@ -14,8 +14,10 @@ The filters are the load-bearing part:
 Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
+import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -258,3 +260,84 @@ def test_guard_fails_open():
 
     assert _guard().superseded("pending", CTX, unreachable) is False
     assert _guard().superseded("pending", CTX, lambda: {"message": "not found"}) is False
+
+
+# ── Scheduled runs are not forwarded (frank#1040) ─────────────────────────
+# A scheduled workflow says nothing about the commit it lands on, and on a
+# quiet repo every run piles onto the same head until GitHub refuses more.
+
+URL = "http://192.168.55.209:3000/o/r/actions/runs/2679/jobs/0"
+
+
+def _tasks(*pages):
+    return lambda page: {"workflow_runs": [
+        {"run_number": n, "event": e} for n, e in (pages[page - 1] if page <= len(pages) else [])]}
+
+
+def test_scheduled_run_is_recognised_by_run_number():
+    assert _guard().scheduled(URL, _tasks([(2680, "push"), (2679, "schedule")])) is True
+    assert _guard().scheduled(URL, _tasks([(2679, "push")])) is False
+    # Older runs sit on later pages (a weekly job among 2-hourly ones).
+    assert _guard().scheduled(URL, _tasks([(2680, "push")], [(2679, "schedule")])) is True
+
+
+def test_scheduled_lookup_fails_open():
+    def unreachable(page):
+        raise OSError("gitea down")
+
+    assert _guard().scheduled(URL, unreachable) is False
+    assert _guard().scheduled(URL, _tasks([(1, "schedule")])) is False  # not listed
+    for url in ("", None, "https://dashboard/#/pipelineruns/x"):
+        assert _guard().scheduled(url, unreachable) is False
+
+
+def test_check_step_receives_the_run_link():
+    env = {e["name"]: e.get("value") for e in _step("check")["env"]}
+    assert env["TARGET_URL"] == "$(params.target-url)"
+
+
+def _run_check(tmp_path, monkeypatch, state, event):
+    """Run the check step as the pod does; return (guard file, API paths)."""
+    import io
+    import urllib.request
+
+    paths = []
+
+    def urlopen(req, timeout):
+        paths.append(req.full_url.split("/repos/o/r", 1)[1])
+        body = ({"workflow_runs": [{"run_number": 2679, "event": event}]}
+                if "/actions/tasks" in req.full_url else
+                {"statuses": [{"context": CTX, "status": "pending"}]})
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    result = tmp_path / "superseded"
+    for key, value in {"REPO_FULL_NAME": "o/r", "REVISION": "abc", "STATE": state,
+                       "CONTEXT": CTX, "TARGET_URL": URL, "RESULT_PATH": str(result)}.items():
+        monkeypatch.setenv(key, value)
+    exec(compile(_step("check")["script"], "check", "exec"), {"__name__": "__main__"})
+    return result.read_text(), paths
+
+
+@pytest.mark.parametrize("state,event,skip", [
+    ("success", "schedule", "true"), ("success", "push", "false"),
+    ("pending", "schedule", "true"), ("pending", "push", "false")])
+def test_check_step_writes_the_verdict(tmp_path, monkeypatch, state, event, skip):
+    assert _run_check(tmp_path, monkeypatch, state, event)[0] == skip
+
+
+def test_current_state_is_the_last_read_before_the_post(tmp_path, monkeypatch):
+    # frank#1029: the pending check is only as good as its distance from the POST.
+    paths = _run_check(tmp_path, monkeypatch, "pending", "push")[1]
+    assert paths[-1] == "/commits/abc/status"
+
+
+def test_a_run_with_no_task_yet_is_not_searched_for_page_after_page():
+    seen = []
+
+    def pages(page):
+        seen.append(page)
+        return {"workflow_runs": [{"run_number": 100, "event": "push"}]}
+
+    assert _guard().scheduled(URL, pages) is False
+    assert seen == [1]

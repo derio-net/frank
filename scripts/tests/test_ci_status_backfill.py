@@ -34,8 +34,15 @@ def status(context, state, age=60, id=1, description='done'):
 
 
 class Forge:
-    def __init__(self, source, dest=()):
+    def __init__(self, source, dest=(), spent=()):
         self.source, self.dest = list(source), list(dest)
+        self.spent = set(spent)
+
+    def scheduled(self, repo, target_url):
+        return False
+
+    def quota_spent(self, repo, sha, context):
+        return context in self.spent
 
     def repo(self, repo):
         pass
@@ -113,3 +120,9 @@ def test_fresh_statuses_are_left_to_the_live_bridge(backfill):
 def test_default_repos_are_the_checkers(backfill):
     assert 'derio-net/runs-fr' in backfill.default_repos()
     assert 'derio-homelab/kid-laptops' in backfill.default_repos()
+
+
+def test_a_spent_status_quota_is_not_re_forwarded(backfill):
+    # A run for it could only 422 again (frank#789).
+    forge = Forge([status('silence (push)', 'success')], spent={'gitea-actions/silence (push)'})
+    assert backfill.plan(forge, [REPO], NOW) == ([], [])

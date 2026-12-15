@@ -31,6 +31,15 @@ class Forge:
         self.calls = []
         self.commits = {'head', 'pr'}
         self.default = 'main'
+        self.spent = set()
+        self.scheduled_urls = set()
+
+    def scheduled(self, repo, target_url):
+        return target_url in self.scheduled_urls
+
+    def quota_spent(self, repo, sha, context):
+        self.calls.append(('quota', repo, sha, context))
+        return context in self.spent
 
     def default_branch(self, repo):
         return self.default
@@ -371,6 +380,8 @@ def test_live_relative_gitea_target_matches_delivered_absolute_url(checker, monk
             return {'commit':{'id':API_SHA, 'sha':API_SHA,
                               'commit':{'committer':{'date':NOW.isoformat()}}}}
         if '/git/commits/' in path: return {'sha':API_SHA}
+        if '/statuses?' in path: return []  # history, read after a mismatch
+        if '/actions/tasks?' in path: return {'workflow_runs': []}
         if path.endswith('page=1'):
             return {'statuses': [source] if forge == 'gitea' else [destination]}
         return {'statuses': None if forge == 'gitea' else []}
@@ -677,3 +688,103 @@ def test_combined_status_exhaustion_and_cached_pages(checker):
     api = checker.API({}, request=request)
     assert api.statuses('github', REPO, API_SHA) == api.statuses('github', REPO, API_SHA)
     assert len(calls) == 2  # page 1 + the empty terminator, read once
+
+
+def test_a_context_github_refuses_forever_is_not_overdue(checker):
+    # kid-laptops 2026-12-14: a scheduled workflow on an idle head spent
+    # GitHub's per-(sha, context) budget. The bridge tolerates that 422 (#789),
+    # so a mismatch there can never clear and must not page.
+    f = Forge(); f.prs = []
+    f.source = [status(context='silence'), status(context='build', id=2)]
+    f.spent = {'gitea-actions/silence'}
+    assert check(checker, f)['counts'][REPO]['status'] == 1  # build still counts
+    f.spent.add('gitea-actions/build')
+    assert check(checker, f)['counts'][REPO]['status'] == 0
+
+
+def test_delivered_statuses_never_cost_a_history_read(checker):
+    f = Forge(); f.prs = []; f.source = [status()]; f.dest = [status(context='gitea-actions/build')]
+    assert check(checker, f)['counts'][REPO]['status'] == 0
+    assert not [call for call in f.calls if call[0] == 'quota']
+
+
+def paged_history(contexts):
+    """GitHub's /statuses list: 100 per page, then an empty page."""
+    def request(forge, repo, path):
+        assert forge == 'github' and path.startswith(f'/repos/{repo}/commits/{API_SHA}/statuses?')
+        page = int(path.rsplit('page=', 1)[1])
+        return [{'context': c} for c in contexts[(page - 1) * 100:page * 100]]
+    return request
+
+
+@pytest.mark.parametrize('contexts,spent', [
+    (['gitea-actions/Silence'] * 900, True),
+    (['gitea-actions/silence'] * 899, False),
+    (['gitea-actions/silence'] * 899 + ['gitea-actions/build'] * 300, False),
+    (['gitea-actions/build'] * 300 + ['gitea-actions/silence'] * 900, True),
+    ([], False),
+])
+def test_quota_is_counted_per_context_over_the_whole_history(checker, contexts, spent):
+    api = checker.API({}, request=paged_history(contexts))
+    assert api.quota_spent(REPO, API_SHA, 'gitea-actions/silence') is spent
+
+
+def timeout(forge, repo, path):
+    raise TimeoutError('read deadline')
+
+
+@pytest.mark.parametrize('request_', [
+    timeout,
+    lambda forge, repo, path: {'message': 'nope'},
+    lambda forge, repo, path: [{'context': 'gitea-actions/other'}],  # never ends
+])
+def test_a_history_that_cannot_be_read_is_an_error_never_a_skip(checker, request_):
+    f = Forge(); f.prs = []; f.source = [status()]
+    f.quota_spent = checker.API({}, request=request_).quota_spent
+    result = check(checker, f)
+    assert result['errors'][REPO] == 1
+
+
+def test_the_skip_names_the_commit(checker, capsys):
+    f = Forge(); f.prs = []; f.source = [status()]; f.spent = {'gitea-actions/build'}
+    check(checker, f)
+    assert f'{REPO} status quota spent on head' in capsys.readouterr().err
+
+
+def test_scheduled_runs_are_not_expected_on_github(checker):
+    # The bridge does not forward them (frank#1040).
+    f = Forge(); f.prs = []
+    f.source = [status(context='silence'), status(context='build', id=2)]
+    f.scheduled_urls = {'https://ci/scheduled'}
+    f.source[0]['target_url'] = 'https://ci/scheduled'
+    assert check(checker, f)['counts'][REPO]['status'] == 1  # build still counts
+
+
+def test_the_checker_finds_a_scheduled_run_and_never_hides_on_a_failed_lookup(checker):
+    url = 'http://192.168.55.209:3000/o/r/actions/runs/7/jobs/0'
+
+    def tasks(forge, repo, path):
+        assert forge == 'gitea' and path.startswith(f'/repos/{repo}/actions/tasks?')
+        runs = [{'run_number': 7, 'event': 'schedule'}] if path.endswith('page=1') else []
+        return {'workflow_runs': runs}
+
+    assert checker.API({}, request=tasks).scheduled(REPO, url) is True
+    assert checker.API({}, request=timeout).scheduled(REPO, url) is False
+    assert checker.API({}, request=timeout).scheduled(REPO, 'https://elsewhere') is False
+
+
+def test_the_checker_looks_past_the_first_page_and_stops_for_an_unlisted_run(checker):
+    url = 'http://192.168.55.209:3000/o/r/actions/runs/7/jobs/0'
+    seen = []
+
+    def tasks(forge, repo, path):
+        seen.append(int(path.rsplit('page=', 1)[1]))
+        number = {1: 9, 2: 7}.get(seen[-1])
+        return {'workflow_runs': [{'run_number': number, 'event': 'schedule'}] if number else []}
+
+    assert checker.API({}, request=tasks).scheduled(REPO, url) is True
+    assert seen == [1, 2]
+    seen.clear()
+    unlisted = url.replace('/7/', '/50/')
+    assert checker.API({}, request=tasks).scheduled(REPO, unlisted) is False
+    assert seen == [1]
