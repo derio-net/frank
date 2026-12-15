@@ -14,7 +14,7 @@ Layers:
                             fallback to the legacy two-line body so a gh failure
                             never blocks a bump (added in phase 2).
 
-Design: docs/superpowers/specs/2026-06-11-agent-images-bump-context-design.md
+Design: docs/fr/specs/2026-06-11-agent-images-bump-context-design.md
 """
 from __future__ import annotations
 

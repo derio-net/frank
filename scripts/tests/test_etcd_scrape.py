@@ -1313,7 +1313,7 @@ def test_etcd_dashboard_is_provisioned_and_mounted():
 # ---------------------------------------------------------------------------
 # The manual operation exists in two places, and has to, so it must agree.
 #
-# `/sync-runbook` scans ONLY `docs/superpowers/plans/`. A `# manual-operation`
+# `/sync-runbook` scans ONLY `docs/fr/plans/`. A `# manual-operation`
 # block written only in `patches/phase08-obs/README.md` — where an operator
 # about to apply the patch would actually look for it — would therefore never
 # reach `docs/runbooks/manual-operations.yaml`, silently: the sync reports
@@ -1332,14 +1332,14 @@ PATCH_README = REPO / "patches" / "phase08-obs" / "README.md"
 PLAN_SLUG = "2026-08-03--obs--etcd-scrape-control-plane"
 PLAN_PHASE_FILE = "05.yaml"
 
-# The plan moves once its work lands: `docs/superpowers/plans/` while active,
-# `docs/superpowers/implemented/plans/` afterwards. Hardcoding the active path
+# The plan moves once its work lands: `docs/fr/plans/` while active,
+# `docs/fr/implemented/plans/` afterwards. Hardcoding the active path
 # would turn this guard RED on the archival commit — a failure with nothing
 # wrong behind it, which is the fastest way to get a guard deleted.
 _PLAN_ROOTS = (
-    REPO / "docs" / "superpowers" / "plans",
-    REPO / "docs" / "superpowers" / "implemented" / "plans",
-    REPO / "docs" / "superpowers" / "archived-plans",
+    REPO / "docs" / "fr" / "plans",
+    REPO / "docs" / "fr" / "implemented" / "plans",
+    REPO / "docs" / "fr" / "archived-plans",
 )
 
 
@@ -1486,7 +1486,7 @@ def test_the_two_copies_of_the_manual_operation_agree():
         f"  {PATCH_README.relative_to(REPO)}  (what an operator reads)\n"
         f"  {_plan_phase_5().relative_to(REPO)}  (what /sync-runbook reads)\n"
         "Both must carry the block verbatim. /sync-runbook scans only "
-        "docs/superpowers/plans/, so the plan copy is the one that reaches "
+        "docs/fr/plans/, so the plan copy is the one that reaches "
         "docs/runbooks/manual-operations.yaml — meaning a fix applied only to "
         "the README is silently discarded on the next sync, and a fix applied "
         "only to the plan leaves the operator reading the old procedure at the "
@@ -1587,14 +1587,14 @@ def test_the_manual_operation_reached_the_central_runbook():
 DESIGN_SPEC = (
     REPO
     / "docs"
-    / "superpowers"
+    / "fr"
     / "specs"
     / "2026-08-03--obs--etcd-scrape-control-plane-design.md"
 )
 
 _SPEC_ROOTS = (
-    REPO / "docs" / "superpowers" / "specs",
-    REPO / "docs" / "superpowers" / "implemented" / "specs",
+    REPO / "docs" / "fr" / "specs",
+    REPO / "docs" / "fr" / "implemented" / "specs",
 )
 
 PLAN_PROSE_FILE = "_prose.md"

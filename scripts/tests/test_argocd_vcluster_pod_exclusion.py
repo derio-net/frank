@@ -1,7 +1,7 @@
 """Guard the surgical ArgoCD Pod-exclusion that lets the cnc-staging vCluster be
 registered as an ArgoCD cluster target WITHOUT crashing the application-controller.
 
-Root cause (fr-debugging 2026-07-19, docs/superpowers/debugging/): ArgoCD v3.3.2
+Root cause (fr-debugging 2026-07-19, docs/fr/debugging/): ArgoCD v3.3.2
 vendors kubectl v0.34.0, whose pod-resource helper panics
 `assignment to entry in nil map` in
 controller/cache.populatePodInfo -> kubectl resource.PodRequestsAndLimits ->

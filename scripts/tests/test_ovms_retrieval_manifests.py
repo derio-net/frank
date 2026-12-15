@@ -1,7 +1,7 @@
 """Tripwires for the ovms-retrieval manifests — Frank's first DRA consumer.
 
 Contract source of truth:
-docs/superpowers/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
+docs/fr/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
 ("Verified state of the cluster", "The ResourceClaim", "Model acquisition",
 "Health probes", "Resource ceiling", "Placement", "Security context",
 "Routing: in-cluster only")
@@ -55,7 +55,7 @@ WORKFLOW = REPO_ROOT / ".github/workflows/build-ovms-retrieval-models.yml"
 # `action=restart` lines) — it is not one of the three exposure mechanisms
 # (IngressRoute, homepage tile, LiteLLM alias) this tripwire exists to catch,
 # so it carries no auth story to withhold. See
-# docs/superpowers/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md
+# docs/fr/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md
 # §4 "The loop becomes visible".
 ALERT_RULES = REPO_ROOT / "apps/grafana-alerting/manifests/alert-rules-cm.yaml"
 

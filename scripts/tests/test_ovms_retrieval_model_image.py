@@ -3,7 +3,7 @@ for an embeddings model and a rerank model, served by a STOCK
 `openvino/model_server` image.
 
 Contract source of truth:
-docs/superpowers/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
+docs/fr/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
 ("The runtime gate", "Model acquisition — a CI-built model image", "Images")
 
 Why this file exists: the spec's live gate proved `ovms --pull` cannot convert
@@ -518,7 +518,7 @@ def test_actions_are_pinned_to_commit_shas():
 # ── the rerank batch guard ships INSIDE the model image ──────────────────
 #
 # Contract source of truth for this section:
-# docs/superpowers/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
+# docs/fr/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
 #
 # `export_model.py`'s `rerank_graph_ov_template` emits exactly three fields
 # into the rerank node's options — `models_path`, `plugin_config`,

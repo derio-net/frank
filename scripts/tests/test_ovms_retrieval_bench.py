@@ -5,7 +5,7 @@ phase 2, run with an explicit `--arm gpu|cpu` that is CROSS-CHECKED against
 the server's own reported state rather than trusted as a label.
 
 Contract source of truth:
-docs/superpowers/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
+docs/fr/specs/2026-08-02--infer--igpu-embedding-rerank-design.md
 ("Measurement — the actual deliverable")
 
 Everything here is OFFLINE and PURE: percentile maths, request-body
@@ -727,7 +727,7 @@ def test_rerank_warmup_calls_are_excluded_from_the_timed_sample(monkeypatch):
 
 
 # --- batch sweep mode: the instrument the rerank guard is measured with ---
-# `docs/superpowers/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md`
+# `docs/fr/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md`
 # ("A batch sweep in the benchmark harness"). The sweep walks a list of batch
 # sizes and records, per size, latency + HTTP status + body on failure. The
 # cap the guard ships with is derived from that curve, so the curve has to be

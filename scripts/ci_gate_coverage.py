@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gate-coverage checker for GitHub/Gitea dual-forge workflows.
 
-Spec: docs/superpowers/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md
+Spec: docs/fr/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md
 section 6. Reports, per job, whether it carries one of the two job-level gates
 (authority gate or GitHub pin) and whether an authority-gated job can actually
 run on Frank's Gitea runner.

@@ -10,7 +10,7 @@ plus an IngressRoute for that host that deliberately does NOT carry
 `authentik-forwardauth`.
 
 Contract source of truth:
-docs/superpowers/specs/2026-08-02--edge--litellm-mesh-dns-design.md
+docs/fr/specs/2026-08-02--edge--litellm-mesh-dns-design.md
 
 Note the file shape: `data["config.yaml"]` is a YAML *document embedded as a
 string*, so every assertion here loads the ConfigMap and then loads that string

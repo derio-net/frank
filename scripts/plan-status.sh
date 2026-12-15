@@ -9,9 +9,9 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLANS_DIR="$REPO_ROOT/docs/superpowers/plans"
-SPECS_DIR="$REPO_ROOT/docs/superpowers/specs"
-ARCHIVE_DIR="$REPO_ROOT/docs/superpowers/archived-plans"
+PLANS_DIR="$REPO_ROOT/docs/fr/plans"
+SPECS_DIR="$REPO_ROOT/docs/fr/specs"
+ARCHIVE_DIR="$REPO_ROOT/docs/fr/archived-plans"
 
 DO_ARCHIVE=false
 SHOW_OPEN=false

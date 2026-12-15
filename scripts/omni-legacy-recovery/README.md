@@ -69,7 +69,7 @@ query Omni instead.
 
 Reconstructed from the scratch scripts used during the 2026-08-01 dual-issuer
 authentication incident, which took out etcd quorum on all three control planes.
-Incident write-up: `docs/superpowers/journals/debug/2026-08-01-structured-auth-machine-files.md`.
+Incident write-up: `docs/fr/journals/debug/2026-08-01-structured-auth-machine-files.md`.
 Runbook prose: `docs/runbooks/frank-gotchas/omni.md`.
 
 Never exercised end-to-end since that incident; the generation path is covered by

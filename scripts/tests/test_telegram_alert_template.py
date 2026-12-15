@@ -1,6 +1,6 @@
 """Guard: the Telegram contact point renders through the compact ``frank-telegram`` template.
 
-Spec: docs/superpowers/specs/2026-10-22--obs--telegram-alert-brevity-design.md (R1-R9).
+Spec: docs/fr/specs/2026-10-22--obs--telegram-alert-brevity-design.md (R1-R9).
 Grafana's default Telegram message dumps the Value line, every label and a ~900-char
 silence URL; the compact template leads with summary + runbook instead. These checks
 are structural - the rendered output is proven pre-merge against Grafana's own
