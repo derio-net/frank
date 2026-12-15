@@ -75,3 +75,8 @@ True, but not caused by this change; filed as a follow-up.
 ### d-r4-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1040] · resolves d-r4: A scheduled workflow on an idle head still spends the GitHub status quota
 
 Filed at deliver as https://github.com/derio-net/frank/issues/1040.
+
+<!-- fr:journal kind=discovery scope=debug id=second-review created=2026-12-15T05:08:38+00:00 -->
+### second-review · discovery · Second review (scheduled-run skip): four findings, all addressed
+
+(1) The run lookup sat between the pending check and the POST, reopening the frank#1029 race: scheduled() now runs first (test_current_state_is_the_last_read_before_the_post). (2) No test that __main__ honours the verdict or that the checker paginates: added. (3) A push+schedule workflow shares one context, so a later scheduled run hides a lost push delivery: documented as a blind spot. (4) Queued-run caveat overstated and the 1000-task horizon unstated: corrected.
