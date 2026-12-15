@@ -1,7 +1,7 @@
 """Contract schema v2 tripwire (plan 2026-06-15-staging-vcluster-gate, phase 8).
 
 The June contract shape (`prodApp`/`prodValuesPath`/`prodValuesKey`) is retired by
-the 2026-09-14 spec revision: `docs/superpowers/specs/2026-06-15--cicd--staging-
+the 2026-09-14 spec revision: `docs/fr/specs/2026-06-15--cicd--staging-
 vcluster-gate-design.md`. Promote now records the last-green sha at
 `promotedRecordPath` instead of bumping a not-yet-existing prod app. This guards:
 

@@ -16,7 +16,7 @@ persisted sample (state PV), and fails on any of:
 It pages Telegram **directly** on the **2nd consecutive** failed run, and emits a
 `crowdsec-ban-canary verdict=…` heartbeat every run. A Frank Grafana rule
 (`crowdsec-canary-heartbeat-stale`) is the dead-man's switch: it pages if the heartbeat itself
-stops. Full design: `docs/superpowers/specs/2026-06-21--obs--crowdsec-ban-pipeline-canary-design.md`.
+stops. Full design: `docs/fr/specs/2026-06-21--obs--crowdsec-ban-pipeline-canary-design.md`.
 
 ## Operate
 

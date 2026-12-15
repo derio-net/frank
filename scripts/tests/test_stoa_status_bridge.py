@@ -11,7 +11,7 @@ The filters are the load-bearing part:
   already receives those directly from github-status; forwarding them again
   would double-post every Tekton CI result.
 
-Plan: docs/superpowers/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
+Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
 from pathlib import Path

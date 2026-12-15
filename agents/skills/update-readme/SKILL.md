@@ -15,7 +15,7 @@ Keep `README.md` in sync with the cluster after each new layer is deployed.
 
 Add a row for each new technology introduced in the layer. Columns: `Layer | Technology | Notes`.
 
-- Check `docs/superpowers/plans/` for the layer design file to confirm the stack choices.
+- Check `docs/fr/plans/` for the layer design file to confirm the stack choices.
 - Layer names should be concise (e.g. Metrics, Logs, Dashboards, Backup, Secrets, Multi-tenancy, VMs).
 - Layer codes are defined in `docs/layers.yaml`.
 

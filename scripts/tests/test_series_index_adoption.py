@@ -7,7 +7,7 @@ ENTRYPOINT (docs/<series>/index.html, from _index.md) — colour-coded by the po
 00-overview is gone. Papers shares the same layer-name tag treatment.
 
 Builds the real production (--minify) site and asserts against the rendered HTML.
-See docs/superpowers/specs/2026-07-04--repo--frank-series-index-adoption-design.md
+See docs/fr/implemented/specs/2026-07-04--repo--frank-series-index-adoption-design.md
 """
 import glob
 import os

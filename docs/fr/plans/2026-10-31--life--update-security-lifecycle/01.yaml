@@ -19,7 +19,7 @@ phase:
   - scripts/render_all_images.py
   - scripts/tests/test_life_*.py
   - scripts/tests/fixtures/life/**
-  - docs/superpowers/plans/**
+  - docs/fr/plans/**
   - docs/acceptance/**
   estimate_lines: 700
 tasks:
@@ -28,7 +28,7 @@ tasks:
   steps:
   - id: P1.T1.S1
     text: |-
-      Create scripts/tests/test_life_smoke.py with one test asserting docs/superpowers/specs/2026-10-31--life--update-security-lifecycle-design.md exists and contains "## Requirements", and that docs/layers.yaml has a layer with code `life`. Run `/Users/derio/Docs/projects/DERIO_NET/frank/.venv/bin/pytest scripts/tests/test_life_smoke.py -q` from the worktree: FAILS (no `life` layer). Add to docs/layers.yaml `- code: life / number: 22 / name: Update Lifecycle` with a one-line description in the file's existing style. Re-run: 1 passed. (All later pytest runs in this plan use that same interpreter path from the worktree cwd; the worktree has no .venv and .venv is NOT gitignored, so never create one there.)
+      Create scripts/tests/test_life_smoke.py with one test asserting docs/fr/specs/2026-10-31--life--update-security-lifecycle-design.md exists and contains "## Requirements", and that docs/layers.yaml has a layer with code `life`. Run `/Users/derio/Docs/projects/DERIO_NET/frank/.venv/bin/pytest scripts/tests/test_life_smoke.py -q` from the worktree: FAILS (no `life` layer). Add to docs/layers.yaml `- code: life / number: 22 / name: Update Lifecycle` with a one-line description in the file's existing style. Re-run: 1 passed. (All later pytest runs in this plan use that same interpreter path from the worktree cwd; the worktree has no .venv and .venv is NOT gitignored, so never create one there.)
 - number: 2
   title: Version declarations (red → green)
   steps:

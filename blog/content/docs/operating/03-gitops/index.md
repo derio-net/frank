@@ -291,7 +291,7 @@ The webhook notifier type is named after the service (`telegram`), not the type 
 | HTTP is fine for the ArgoCD UI | The UI is served over plain HTTP, not HTTPS. Browser auto-upgrades to HTTPS, which gives a TLS reset | New operators waste time debugging the TLS error (`docs/runbooks/frank-gotchas/argocd.md:64-68`). |
 | Telegram notification webhooks follow the standard format | The ArgoCD notification config uses the service name (`telegram`), not the type name (`webhook`), in the subscription block | Notifications silently dropped until the config was corrected. |
 | An out-of-bounds symlink only breaks one app | ArgoCD's comparison phase follows symlinks — a single bad symlink breaks every app on the cluster | All apps show `ComparisonError`, nothing syncs, cluster runs on last-known-good cache (`docs/runbooks/frank-gotchas/argocd.md:14-26`). |
-| Controller-normalized fields can be ignored | Fields like `syncRequestedAt`, `restartedAt`, `enabled`, `authRefs` are rewritten by controllers on every reconciliation | Permanent `OutOfSync` on Longhorn, Sympozium, vCluster, and Tekton until `ignoreDifferences` entries were added (`docs/superpowers/debugging/2026-07-06-cluster-status-drift.md`). |
+| Controller-normalized fields can be ignored | Fields like `syncRequestedAt`, `restartedAt`, `enabled`, `authRefs` are rewritten by controllers on every reconciliation | Permanent `OutOfSync` on Longhorn, Sympozium, vCluster, and Tekton until `ignoreDifferences` entries were added (`docs/fr/debugging/2026-07-06-cluster-status-drift.md`). |
 
 ## Quick Reference
 
@@ -328,4 +328,4 @@ The companion posts cover the building (how the App-of-Apps is structured) and t
 - [ArgoCD Drift Detective]({{< relref "/docs/operating/23-argocd-drift-detective" >}}) — Deep-dive drift classification taxonomy
 - [Frank Gotchas — ArgoCD](https://github.com/derio-net/frank/blob/main/docs/runbooks/frank-gotchas/argocd.md) — Frank-specific ArgoCD failure playbooks
 - [Frank ArgoCD Workflow](https://github.com/derio-net/frank/blob/main/agents/rules/frank-argocd.md) — Add-a-new-app workflow and self-heal suspend pattern
-- [Cluster Status Drift Incident](https://github.com/derio-net/frank/blob/main/docs/superpowers/debugging/2026-07-06-cluster-status-drift.md) — Controller-normalized fields and the `ignoreDifferences` fixes
+- [Cluster Status Drift Incident](https://github.com/derio-net/frank/blob/main/docs/fr/debugging/2026-07-06-cluster-status-drift.md) — Controller-normalized fields and the `ignoreDifferences` fixes

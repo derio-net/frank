@@ -233,7 +233,7 @@ This proves the extraction against its original client and removes the duplicate
 
 0. **fr-enablement (agent-images) — already done (verified twice, direct).** agent-images is
    fr-enabled: `.devcontainer/fr-profiles.yaml` defines profile `dev` (default), `.devcontainer/dev/
-   devcontainer.json` exists, and `docs/superpowers/plans/2026-06-01-agent-shells-batch/` is a real
+   devcontainer.json` exists, and `docs/fr/plans/2026-06-01-agent-shells-batch/` is a real
    v2 plan (`01/02/03.yaml` + `_meta.yaml` `schema_version:2`, `vk_version`). So the agent-session
    plan is authored + dispatched exactly like a frank plan — **no `fr-init` needed**. (TWO reviews
    claimed a missing profile / "empty placeholder dirs"; both refuted by direct `ls`/`cat` of the

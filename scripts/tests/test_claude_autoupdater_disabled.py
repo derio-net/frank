@@ -13,7 +13,7 @@ the 14:00Z surge-gate wake allocated on top. Five self-downloaded binaries in
 ~/.local/share/claude/versions/ (Aug 13→27) proved the updater active; the
 update also swapped the binary under the running sessions, wedging all three
 panes on the new version's interactive "Set up auto mode" onboarding dialog.
-Debug journal: docs/superpowers/journals/debug/2026-08-27-alert-agent-oom-overload.md.
+Debug journal: docs/fr/implemented/journals/debug/2026-08-27-alert-agent-oom-overload.md.
 
 Updates must arrive via the agent-images pipeline (memory-safe curl install),
 never via the in-pod updater. Every claude-running container must declare

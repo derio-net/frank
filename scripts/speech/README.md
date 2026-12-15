@@ -1,6 +1,6 @@
 # Speech service operator checks
 
-Helpers for walking the speech service (`apps/speech`, #1006) live on gpu-1. They were written for the DevOps-gate Test Plan of the 2026-11-16 speech service run (spec: `docs/superpowers/implemented/specs/2026-11-16--infer--speech-service-design.md`), and they are reusable for any later change to speech, gpu-switcher or the GPU sharing.
+Helpers for walking the speech service (`apps/speech`, #1006) live on gpu-1. They were written for the DevOps-gate Test Plan of the 2026-11-16 speech service run (spec: `docs/fr/implemented/specs/2026-11-16--infer--speech-service-design.md`), and they are reusable for any later change to speech, gpu-switcher or the GPU sharing.
 
 Every script except the benchmark prints a **one-line, colon-free gate answer** at the end, ready for `fr ops gate`'s `ran … / owed …` prompt.
 

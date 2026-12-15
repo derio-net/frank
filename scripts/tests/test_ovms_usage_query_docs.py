@@ -2,7 +2,7 @@
 retrieval tier's usage signal.
 
 Contract source of truth:
-docs/superpowers/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md
+docs/fr/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md
 (section 5, "The repo's usage query measures readiness probes")
 
 `ovms_requests_success` is what `readinessProbe` moves — it hits
@@ -28,8 +28,8 @@ two layers:
 
 1. **Whole-file exemptions** for material whose job is to narrate the
    incident and cannot restructure itself around a contextual check: the
-   journal (`docs/superpowers/journals/`), this plan's own phase files
-   (`docs/superpowers/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal/`),
+   journal (`docs/fr/journals/`), this plan's own phase files
+   (`docs/fr/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal/`),
    the spec itself (which quotes the broken advice verbatim, in a blockquote,
    specifically in order to correct it a few lines later), and this test
    suite (`scripts/tests/`, which needs to be able to name the series in
@@ -70,9 +70,9 @@ METRIC = "ovms_requests_success"
 # contextual check without destroying the narrative. See the module
 # docstring's "Why this is not a bare string ban".
 _EXEMPT_PREFIXES = (
-    "docs/superpowers/journals/",
-    "docs/superpowers/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal/",
-    "docs/superpowers/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md",
+    "docs/fr/journals/",
+    "docs/fr/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal/",
+    "docs/fr/specs/2026-09-19--infer--ovms-pool-watchdog-activity-signal-design.md",
     "scripts/tests/",
 )
 

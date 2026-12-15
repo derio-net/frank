@@ -6,7 +6,7 @@ fr_schema: 3
 **Date:** 2026-07-26
 **Layer:** `virt` (21) — Virtualization
 **Status:** Designed — not deployed. Implementation is a follow-up plan.
-**Supersedes:** `docs/superpowers/specs/2026-03-07--hw--vms-design.md`
+**Supersedes:** `docs/fr/specs/2026-03-07--hw--vms-design.md`
 **Prompted by:** `derio-homelab/kid-laptops` issue #43 (cluster-side CI), which needs
 a strict subset of this.
 

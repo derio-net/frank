@@ -1,7 +1,7 @@
 """Tests for the rerank batch guard injector.
 
 Contract source of truth:
-docs/superpowers/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
+docs/fr/implemented/specs/2026-09-11--infer--ovms-rerank-batch-guard-design.md
 
 `POST /v3/rerank` takes the whole `ovms-retrieval` process down on a batch the
 downstream client sends routinely, because `RerankCalculatorOV` builds ONE

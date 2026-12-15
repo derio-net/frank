@@ -2,7 +2,7 @@
 
 Long-form companion to the **Argo Rollouts** section in `agents/rules/frank-gotchas.md`. The hot file has the one-liner index; this file has the full prose, recovery commands, and dated incident notes.
 
-Most of the meatier discoveries here came out of the litellm canary rehearsal on 2026-05-04 — see `building/19-progressive-delivery` (Update section) and `docs/superpowers/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`.
+Most of the meatier discoveries here came out of the litellm canary rehearsal on 2026-05-04 — see `building/19-progressive-delivery` (Update section) and `docs/fr/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`.
 
 ## Only `canary` and `blueGreen` strategies — no `recreate`
 
@@ -69,7 +69,7 @@ Workarounds:
 - (b) Cilium Hubble L7 stats (`hubble_http_responses_total{destination_workload="litellm"}` carries `destination_pod` natively for per-RS labels)
 - (c) AR `web` provider against `/health/readiness` (coarsest, doesn't catch model-routing regressions)
 
-Three-option tradeoff captured in `docs/superpowers/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`.
+Three-option tradeoff captured in `docs/fr/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`.
 
 
 ## A canary pause never expires (2026-09-23)

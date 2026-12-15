@@ -62,7 +62,7 @@ Enterprise-grade Kubernetes cluster on Talos Linux across heterogeneous hardware
 | Public Edge | Hop (Hetzner CX23) | Single-node Talos cluster — public-facing edge for mesh networking and blog hosting |
 | Mesh Networking | Headscale + Tailscale | WireGuard mesh — remote homelab access, MagicDNS split-DNS |
 | Edge Ingress | Caddy | Automatic TLS (Cloudflare DNS challenge), public/mesh routing on Hop |
-| Progressive Delivery | Argo Rollouts | Canary (LiteLLM, replica-count weighting, manual pause gating; metric-source replacement spec'd at `docs/superpowers/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`), blue-green (Sympozium + HTTP healthcheck) |
+| Progressive Delivery | Argo Rollouts | Canary (LiteLLM, replica-count weighting, manual pause gating; metric-source replacement spec'd at `docs/fr/specs/2026-05-04--deploy--litellm-canary-metric-source-design.md`), blue-green (Sympozium + HTTP healthcheck) |
 | Workflow Automation | n8n | Per-user instances on gpu-1, Authentik forward-auth, dedicated PostgreSQL, Prometheus metrics |
 | Agent Images | `derio-net/agent-images` (shared base) | Multi-image repo: `agent-base` (debian:bookworm + common toolchain) → `agent-shell-base` (s6-overlay v3 + sshd + supercronic + tmux/mosh + tmux-resurrect/continuum) → the per-workload shell images (`secure-agent-kali` and `vk-local` retired 2026-11 with the secure-agent-pod); matrix CI + cross-repo `repository_dispatch` → frank lockstep bumper |
 | Hermes Agent Shell | Hermes Agent (Nous Research) | Standalone SSH/Mosh shell pod on gpu-1 (`hermes-agent-shell` image), BYOK → in-cluster LiteLLM virtual key; sshd env-scrub bridged via profile.d shim; provider pinned in `~/.hermes/config.yaml` (PVC state, manual-op) |
@@ -161,10 +161,10 @@ frank/
 │   └── layouts/shortcodes/          # Custom shortcodes (roadmap, papers-roadmap, papers/*)
 ├── docs/
 │   ├── papers-dossiers/        # Frank Papers research dossiers (one per paper, gate-validated)
-│   └── superpowers/
-│       ├── plans/             # Active implementation plans
-│       ├── archived-plans/    # Completed/deployed plans
-│       ├── specs/             # Design specifications
+│   ├── fr/
+│   │   ├── plans/              # Active implementation plans
+│   │   ├── specs/              # Design specifications
+│   │   └── implemented/        # Completed plans, specs and journals
 │   └── runbooks/              # Manual operations registry
 ├── omni/                      # Omni-specific configs
 ├── scripts/                   # Utility scripts (plan-status.sh, validate-plans.sh, hooks/); blog/papers tooling lives in blog/scripts/ (from blog-craft)

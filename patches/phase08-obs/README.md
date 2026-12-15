@@ -4,7 +4,7 @@ Opens etcd's dedicated metrics listener on the control-plane machine set, so
 Frank can scrape its own etcd. Applied to the three minis via Omni.
 
 Design spec:
-`docs/superpowers/specs/2026-08-03--obs--etcd-scrape-control-plane-design.md`
+`docs/fr/implemented/specs/2026-08-03--obs--etcd-scrape-control-plane-design.md`
 
 ## Files
 
@@ -178,8 +178,8 @@ reboot of each machine that holds the quorum.
 
 The block below is the **runbook source of truth for the apply as executed**, and
 an identical copy lives in the plan phase file
-`docs/superpowers/plans/2026-08-03--obs--etcd-scrape-control-plane/05.yaml` —
-`/sync-runbook` scans only `docs/superpowers/plans/`, so a block written *only*
+`docs/fr/implemented/plans/2026-08-03--obs--etcd-scrape-control-plane/05.yaml` —
+`/sync-runbook` scans only `docs/fr/plans/`, so a block written *only*
 here would never reach `docs/runbooks/manual-operations.yaml`. The two copies are
 asserted identical by `scripts/tests/test_etcd_scrape.py`; edit both or neither.
 

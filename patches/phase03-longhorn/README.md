@@ -229,7 +229,7 @@ kubectl delete pvc gpu-local-test-pvc
 Declared in git; the commands live in the manual operations (`docs/runbooks/manual-operations.yaml`),
 not here: `stor-pc1-hdd-smart-gate`, `stor-pc1-sdd-inspect`, `stor-pc1-hdd-volumes-apply`,
 `stor-pc1-hdd-longhorn-disks` and `stor-pc1-hdd-merge-sequence`. Spec:
-`docs/superpowers/specs/2026-10-11--stor--pc1-hdd-longhorn-design.md`.
+`docs/fr/implemented/specs/2026-10-11--stor--pc1-hdd-longhorn-design.md`.
 
 ## Verify
 

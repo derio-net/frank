@@ -1,6 +1,6 @@
 # gpu-1 USB 2.5G NIC Replacement — Implementation Plan
 
-**Spec:** `docs/superpowers/specs/2026-07-09--gpu--gpu-1-usb-25g-nic-design.md`  
+**Spec:** `docs/fr/specs/2026-07-09--gpu--gpu-1-usb-25g-nic-design.md`  
 **Layer:** gpu · **Repo:** derio-net/frank · **Branch:** `feat/gpu-1-i22x-lan-apply`
 
 ## Why

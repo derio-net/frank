@@ -77,7 +77,7 @@ Cluster-scoped resources outside namespace management (ClusterRoles, ClusterRole
 id: arc-github-app-secret
 layer: repo
 app: arc-runners
-plan: docs/superpowers/plans/2026-03-25--repo--safe-update-automation/
+plan: docs/fr/plans/2026-03-25--repo--safe-update-automation/
 when: "After ARC app is synced by ArgoCD, before runner pod starts"
 why_manual: "GitHub App credentials are a bootstrap secret — ARC must exist to manage itself, and the secret must exist before the runner can register. SOPS-encrypted per repo convention."
 commands:

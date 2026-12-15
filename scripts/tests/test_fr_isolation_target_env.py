@@ -4,7 +4,7 @@ super-fr v3.15.0 shipped docker-less isolation host modes: with
 `FR_ISOLATION_TARGET=worktree` in the process env, `fr isolation up/exec/down`
 runs as a plain git worktree in the host env (no docker/devcontainer), making
 fr-goal / fr-brainstorming / fr-debugging runnable inside Frank's unprivileged
-agent pods. See docs/superpowers/specs/2026-07-24--agents--fr-isolation-target-env-design.md.
+agent pods. See docs/fr/implemented/specs/2026-07-24--agents--fr-isolation-target-env-design.md.
 
 Two things must both hold, or an SSH agent silently falls back to devcontainer
 mode and fails:

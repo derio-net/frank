@@ -1,6 +1,6 @@
 # CrowdSec Ban-Pipeline Canary (Hop) — Implementation Plan
 
-**Spec:** `docs/superpowers/specs/2026-06-21--obs--crowdsec-ban-pipeline-canary-design.md`
+**Spec:** `docs/fr/specs/2026-06-21--obs--crowdsec-ban-pipeline-canary-design.md`
 **Layer:** obs · **Repo:** derio-net/frank · **Branch:** `feat/crowdsec-ban-pipeline-canary`
 
 ## Why

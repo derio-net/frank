@@ -1,7 +1,7 @@
 # CI forge tiers — onboarding and offboarding repos
 
 How a repo gets onto GitHub-preferred CI with Gitea fallback, how it comes off, and
-the script that checks every step. Design: `docs/superpowers/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md`
+the script that checks every step. Design: `docs/fr/implemented/specs/2026-10-18--cicd--github-preferred-gitea-fallback-design.md`
 (frank#875).
 
 **Script:** `bash scripts/ci-budget-ops.sh`. Run it with no arguments for a read-only

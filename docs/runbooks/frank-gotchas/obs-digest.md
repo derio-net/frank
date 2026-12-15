@@ -13,7 +13,7 @@ the prose, the field maps, and the live evidence.
 > as the stdlib **`frank-facts`** CLI. The field-map / time-window / surge traps below are
 > unchanged (the queries are the same); only the runtime moved. Watch via the alert-agent
 > Deployment logs (`kubectl -n alert-agent logs deploy/alert-agent -c <agent|telegram-bridge|grafana-webhook>`).
-> Design: `docs/superpowers/specs/2026-06-15--obs--agentic-alert-helper-design.md`.
+> Design: `docs/fr/specs/2026-06-15--obs--agentic-alert-helper-design.md`.
 
 ## Falco events use Loki-push field names, not the fluent-bit ones
 
@@ -456,7 +456,7 @@ end-to-end: heartbeat in VictoriaLogs + a forced-near-expiry warning delivered
 (`CRED_PATH` → a temp `{"claudeAiOauth":{"refreshTokenExpiresAt":…}}` 2 days out) +
 the rule loaded and evaluating (state inactive/health ok against a live heartbeat).
 A rule that Synced is not a rule that fires. Live-proven 2026-07-22. Spec:
-`docs/superpowers/specs/2026-07-22--obs--cred-expiry-alert-design.md`.
+`docs/fr/implemented/specs/2026-07-22--obs--cred-expiry-alert-design.md`.
 
 ### The clock is necessary, never sufficient — blanked tokens (2026-07-23)
 
@@ -620,4 +620,4 @@ kali fr-env profile.d shim re-export (sshd scrubs container env from the SSH
 login shells kali launches claude from). Binary updates ship exclusively via
 the agent-images pipeline (memory-safe curl install). Guard:
 `scripts/tests/test_claude_autoupdater_disabled.py`. Debug journal:
-`docs/superpowers/journals/debug/2026-08-27-alert-agent-oom-overload.md`.
+`docs/fr/implemented/journals/debug/2026-08-27-alert-agent-oom-overload.md`.

@@ -8,7 +8,7 @@ FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // .tool_response.fileP
 
 # Only care about active plan files (not already archived)
 case "$FILE_PATH" in
-  *docs/superpowers/plans/*.md) ;;
+  *docs/fr/plans/*.md) ;;
   *) exit 0 ;;
 esac
 
