@@ -159,7 +159,7 @@ def test_ops_identities_use_the_minting_script_and_ops_need_them() -> None:
     assert "--perm repository_hooks=write" in hooks and "statuses" not in hooks
     assert "--perm statuses=read" in status and "repository_hooks" not in status
     ops = {o["id"]: o for o in yaml.safe_load(
-        (repo / "docs/superpowers/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
+        (repo / "docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
     assert ops["webhook-pull-request"]["identities"] == ["homelab-kid-laptops-hooks"]
     assert ops["molecule-on-pr-head"]["identities"] == ["homelab-kid-laptops-statuses"]
     assert "app-webhooks-permission" in ops["webhook-pull-request"]["needs"]
@@ -175,7 +175,7 @@ def test_the_webhooks_grant_is_temporary_and_its_revocation_is_proven() -> None:
 
     repo = SCRIPT.parents[1]
     ops = {o["id"]: o for o in yaml.safe_load(
-        (repo / "docs/superpowers/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
+        (repo / "docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
     grant, revoke = ops["app-webhooks-permission"], ops["app-webhooks-permission-revoke"]
     assert "app-webhooks-permission-revoke" in str(grant["undo"])
     assert revoke["phase"] == "post-merge"

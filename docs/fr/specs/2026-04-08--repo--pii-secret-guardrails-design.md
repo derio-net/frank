@@ -8,7 +8,7 @@ fr_schema: 3
 
 ## Problem
 
-Frank is a public repository. Documentation (including `docs/superpowers/` plans and specs) lives alongside code and is visible to anyone. AI-assisted workflows generate docs that reference real values — emails, IDs, paths, credentials — because they work with real context. The combination of high-throughput AI content generation and a public repo creates a steady leak risk.
+Frank is a public repository. Documentation (including `docs/fr/` plans and specs) lives alongside code and is visible to anyone. AI-assisted workflows generate docs that reference real values — emails, IDs, paths, credentials — because they work with real context. The combination of high-throughput AI content generation and a public repo creates a steady leak risk.
 
 ### Incident (2026-04-08)
 
@@ -18,7 +18,7 @@ Root cause: no enforcement layer between content generation and `git push`. `.gi
 
 ## Design Constraints
 
-1. `docs/superpowers/` stays in the public repo — these documents are part of the project's story
+1. `docs/fr/` stays in the public repo — these documents are part of the project's story
 2. A blacklist of sensitive strings cannot be committed (it would contain the secrets it protects)
 3. Must work for both human commits and Claude Code agent operations
 4. Hard block — no warnings, no overrides without explicit `--no-verify`

@@ -18,7 +18,7 @@ phase:
   - scripts/life_tracks.py
   - scripts/tests/test_life_*.py
   - scripts/tests/fixtures/life/**
-  - docs/superpowers/plans/**
+  - docs/fr/plans/**
   - docs/acceptance/**
   estimate_lines: 700
 tasks:

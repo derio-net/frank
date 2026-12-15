@@ -530,7 +530,7 @@ def test_the_console_repo_is_mirrored_bridged_and_declared_trigger_first():
 # ------------------------------------------------------------------ p4-sec-1: what protects main
 
 
-PLAN = ROOT / "docs/superpowers/plans/2026-10-31--life--update-security-lifecycle"
+PLAN = ROOT / "docs/fr/plans/2026-10-31--life--update-security-lifecycle"
 
 
 def test_session_app_comment_does_not_claim_a_control_that_is_not_in_git():

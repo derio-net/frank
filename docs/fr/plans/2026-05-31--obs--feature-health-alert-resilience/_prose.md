@@ -4,7 +4,7 @@
 new layer; per the post-deploy skip rules this updates existing posts/gotchas
 rather than authoring new blog posts.
 
-**Spec:** `docs/superpowers/specs/2026-05-31--obs--feature-health-alert-resilience-design.md`
+**Spec:** `docs/fr/specs/2026-05-31--obs--feature-health-alert-resilience-design.md`
 
 ## Why
 

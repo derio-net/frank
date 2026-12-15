@@ -109,7 +109,7 @@ kubectl logs -n monitoring deploy/victoria-metrics-grafana -c grafana \
 
 ## Telegram message template
 
-The `Telegram - Willikins` receiver renders through the `frank-telegram` notification template (`message: '{{ template "frank.telegram.message" . }}'`), not Grafana's default. The template lives in `apps/grafana-alerting/manifests/contact-points-cm.yaml` under the top-level `templates:` list, in the same provisioning document as the contact points. Spec: `docs/superpowers/specs/2026-10-22--obs--telegram-alert-brevity-design.md`.
+The `Telegram - Willikins` receiver renders through the `frank-telegram` notification template (`message: '{{ template "frank.telegram.message" . }}'`), not Grafana's default. The template lives in `apps/grafana-alerting/manifests/contact-points-cm.yaml` under the top-level `templates:` list, in the same provisioning document as the contact points. Spec: `docs/fr/implemented/specs/2026-10-22--obs--telegram-alert-brevity-design.md`.
 
 - **It is read at boot.** A merged edit changes nothing until `kubectl -n monitoring rollout restart deploy/victoria-metrics-grafana`. Before restarting, confirm the live ConfigMap carries the new text (`kubectl -n monitoring get cm grafana-alerting-contact-points -o jsonpath='{.data.contact-points\.yaml}' | grep frank.telegram.message`). If you restart before ArgoCD applies the change, Grafana re-reads the old text, and the result is indistinguishable from a failed restart.
 - **Preview before merging.** `POST /api/alertmanager/grafana/config/api/v1/templates/test` with `{name, template, alerts: [...]}` renders every `define` against sample alerts and sends nothing. Read the `frank.telegram.message` entry of `results`. Do NOT use `receivers/test` for this, because it delivers to Telegram. The 2026-10-22 preview ran via `kubectl -n monitoring exec deploy/victoria-metrics-grafana -c grafana -- curl … http://localhost:3000/…` (the image ships curl and wget), using the admin password already present in the container env.
@@ -997,7 +997,7 @@ manifest was ever declared — the strongest claim the evidence actually support
 (A hand-applied scrape would not appear in either check, but this repo is
 declarative-only bar documented bootstrap secrets.) Closing #790 was therefore two pieces of work, not one:
 make the signal visible, then alert on it (spec:
-`docs/superpowers/specs/2026-09-13--obs--pipelinerun-failure-alerting-design.md`).
+`docs/fr/implemented/specs/2026-09-13--obs--pipelinerun-failure-alerting-design.md`).
 
 **The scrape needs a mandatory drop, or it re-runs the kube-state-metrics
 incident against a different target.** Of the controller's 6,572 series,

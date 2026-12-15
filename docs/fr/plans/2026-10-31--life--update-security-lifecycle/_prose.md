@@ -1,6 +1,6 @@
 # Update & Security Lifecycle — frank plan
 
-**Spec:** `docs/superpowers/specs/2026-10-31--life--update-security-lifecycle-design.md`
+**Spec:** `docs/fr/specs/2026-10-31--life--update-security-lifecycle-design.md`
 **Status:** Not Started
 **Layer:** `life` (22)
 

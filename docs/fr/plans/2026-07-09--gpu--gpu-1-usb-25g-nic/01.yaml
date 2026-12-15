@@ -31,7 +31,7 @@ tasks:
   steps:
   - id: P1.T3.S1
     text: |
-      Run `scripts/validate-agent-config.sh` and `scripts/validate-plans.sh docs/superpowers/plans/2026-07-09--gpu--gpu-1-usb-25g-nic`. Fix any schema/path issues before completing the phase.
+      Run `scripts/validate-agent-config.sh` and `scripts/validate-plans.sh docs/fr/plans/2026-07-09--gpu--gpu-1-usb-25g-nic`. Fix any schema/path issues before completing the phase.
 state:
   steps:
     P1.T1.S1:

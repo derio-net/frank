@@ -1,7 +1,7 @@
 # Staging-vCluster e2e release gate — frank plan
 
 Implements the frank half of the staging-vCluster release gate (spec:
-`docs/superpowers/specs/2026-06-15--cicd--staging-vcluster-gate-design.md`). The runs-fr half
+`docs/fr/specs/2026-06-15--cicd--staging-vcluster-gate-design.md`). The runs-fr half
 is runs-fr#21 (merged 2026-08-27), plus a one-job permission fix PR in `derio-net/runs-fr`.
 
 ## Shape after the 2026-09-14 revision

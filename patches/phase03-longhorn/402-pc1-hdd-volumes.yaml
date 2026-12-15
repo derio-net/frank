@@ -1,5 +1,5 @@
 ## pc-1's three data HDDs as Talos user volumes, mounted at /var/mnt/hdd-<wwid8>
-## Spec: docs/superpowers/specs/2026-10-11--stor--pc1-hdd-longhorn-design.md
+## Spec: docs/fr/implemented/specs/2026-10-11--stor--pc1-hdd-longhorn-design.md
 ##
 ## Names follow the WWID (last 8 hex digits), NEVER the sdX letter: letters drift
 ## across reboots, and the HDDs report an empty SERIAL so the WWID is the only

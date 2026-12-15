@@ -19,7 +19,7 @@ phase:
   - scripts/life_policy.py
   - scripts/tests/test_life_*.py
   - scripts/tests/fixtures/life/**
-  - docs/superpowers/plans/**
+  - docs/fr/plans/**
   - docs/acceptance/**
   estimate_lines: 1400
 tasks:

@@ -579,7 +579,7 @@ would have had Rule 1 kill the same batch-index run that Rule 2 killed, for a
 third, unrelated reason. Caught by measuring the live gap rather than
 reasoning that "the numerator change is safety-neutral in spirit"; the
 percentage was recalibrated (50 → 53) to land back where the trigger already
-sat in `shmem` terms. See docs/superpowers/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal for the full recalibration.
+sat in `shmem` terms. See docs/fr/plans/2026-09-19--infer--ovms-pool-watchdog-activity-signal for the full recalibration.
 
 ## `memory.current` carries reclaimable page cache, so a threshold calibrated on a fresh pod drifts tighter with uptime
 

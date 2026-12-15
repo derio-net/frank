@@ -94,10 +94,10 @@ SCANNED_PATHS = [
     # where a leak lives — while still reporting a comfortable "6 passed".
     # `test_every_scanned_path_exists` below now fails on a rotted entry
     # instead of quietly shrinking the control surface.
-    REPO / "docs/superpowers/implemented/specs" / f"{PLAN_SLUG}-design.md",
-    REPO / "docs/superpowers/implemented/plans" / PLAN_SLUG,
-    REPO / "docs/superpowers/implemented/journals/plans" / f"{PLAN_SLUG}.md",
-    REPO / "docs/superpowers/implemented/journals/specs" / f"{PLAN_SLUG}.md",
+    REPO / "docs/fr/implemented/specs" / f"{PLAN_SLUG}-design.md",
+    REPO / "docs/fr/implemented/plans" / PLAN_SLUG,
+    REPO / "docs/fr/implemented/journals/plans" / f"{PLAN_SLUG}.md",
+    REPO / "docs/fr/implemented/journals/specs" / f"{PLAN_SLUG}.md",
     REPO / "apps/ovms-retrieval",
     REPO / "scripts/ovms-retrieval-bench.py",
     REPO / "scripts/tests/test_ovms_retrieval_bench.py",
@@ -112,10 +112,10 @@ SCANNED_PATHS = [
     # positives whose only cure is widening the allowlist.
     # FULLY ARCHIVED, 2026-11-16: the spec and its journal followed the plan under `implemented/` (the
     # root-agents DevOps stage's `fr archive` swept them), so all four entries now share that root.
-    REPO / "docs/superpowers/implemented/specs" / f"{GBRAIN_SPEC_SLUG}-design.md",
-    REPO / "docs/superpowers/implemented/plans" / GBRAIN_PLAN_SLUG,
-    REPO / "docs/superpowers/implemented/journals/plans" / f"{GBRAIN_PLAN_SLUG}.md",
-    REPO / "docs/superpowers/implemented/journals/specs" / f"{GBRAIN_SPEC_SLUG}.md",
+    REPO / "docs/fr/implemented/specs" / f"{GBRAIN_SPEC_SLUG}-design.md",
+    REPO / "docs/fr/implemented/plans" / GBRAIN_PLAN_SLUG,
+    REPO / "docs/fr/implemented/journals/plans" / f"{GBRAIN_PLAN_SLUG}.md",
+    REPO / "docs/fr/implemented/journals/specs" / f"{GBRAIN_SPEC_SLUG}.md",
     REPO / "apps/hermes-agent-shell/README.md",
     REPO / "apps/hermes-agent-shell/manifests/deployment.yaml",
     REPO / "apps/hermes-agent-shell/manifests/pvc-gbrain.yaml",
@@ -137,11 +137,11 @@ SCANNED_PATHS = [
     # `_files()` walks with `rglob`. Listing it again would double-report every
     # hit in it and, worse, imply the directory entry does not cover its
     # contents. Verified by walking `_files()`, not assumed.
-    REPO / "docs/superpowers/implemented/specs" / f"{RERANK_GUARD_SLUG}-design.md",
-    REPO / "docs/superpowers/implemented/journals/specs" / f"{RERANK_GUARD_SLUG}.md",
-    REPO / "docs/superpowers/implemented/plans" / RERANK_GUARD_SLUG,
-    REPO / "docs/superpowers/implemented/journals/plans" / f"{RERANK_GUARD_SLUG}.md",
-    REPO / "docs/superpowers/implemented/runs/2026-09-11-fix-ovms-rerank-oom-guard.yaml",
+    REPO / "docs/fr/implemented/specs" / f"{RERANK_GUARD_SLUG}-design.md",
+    REPO / "docs/fr/implemented/journals/specs" / f"{RERANK_GUARD_SLUG}.md",
+    REPO / "docs/fr/implemented/plans" / RERANK_GUARD_SLUG,
+    REPO / "docs/fr/implemented/journals/plans" / f"{RERANK_GUARD_SLUG}.md",
+    REPO / "docs/fr/implemented/runs/2026-09-11-fix-ovms-rerank-oom-guard.yaml",
     REPO / "scripts/tests/fixtures/ovms-retrieval",
     REPO / "scripts/tests/test_ovms_retrieval_rerank_guard.py",
     REPO / "scripts/tests/test_ovms_pool_watchdog.py",
@@ -299,7 +299,7 @@ def test_every_scanned_path_exists():
 
     `_files()` walks the list and quietly ignores anything missing, which makes
     the scan shrink itself whenever an artefact is renamed or archived — and
-    plans ARE archived here as a matter of routine (`docs/superpowers/plans/` ->
+    plans ARE archived here as a matter of routine (`docs/fr/plans/` ->
     `implemented/`). That is how #748's spec, plan and both journals dropped out
     of the scan while the file kept reporting green.
 

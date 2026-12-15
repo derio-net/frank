@@ -7,7 +7,7 @@ fr_schema: 3
 **Layer:** deploy
 **Filed:** 2026-05-04
 **Filed by:** Terminal #1 (canary-rehearsal coordinator), with input from Terminal #2 (data-plane observer) and Terminal #3 (synthetic traffic driver)
-**Related:** `docs/superpowers/implemented/plans/2026-03-25--deploy--argo-rollouts/` (original layer plan), `docs/runbooks/litellm-canary-observation.md` (operating runbook), `apps/litellm/manifests/rollout.yaml` (currently pause-only canary), `apps/litellm/manifests/analysis-template.yaml` (orphaned scaffold)
+**Related:** `docs/fr/implemented/plans/2026-03-25--deploy--argo-rollouts/` (original layer plan), `docs/runbooks/litellm-canary-observation.md` (operating runbook), `apps/litellm/manifests/rollout.yaml` (currently pause-only canary), `apps/litellm/manifests/analysis-template.yaml` (orphaned scaffold)
 
 ---
 

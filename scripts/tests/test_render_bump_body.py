@@ -6,7 +6,7 @@ agent-images bump PR. `render()` is pure (no network), so these tests
 feed crafted dicts and assert on the markdown.
 
 Contract source of truth:
-docs/superpowers/specs/2026-06-11-agent-images-bump-context-design.md
+docs/fr/specs/2026-06-11-agent-images-bump-context-design.md
 """
 import pytest
 

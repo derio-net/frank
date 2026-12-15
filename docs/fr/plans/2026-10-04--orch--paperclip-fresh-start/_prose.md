@@ -1,6 +1,6 @@
 # Paperclip fresh start — pure upstream v2026.916.1
 
-Spec: `docs/superpowers/specs/2026-10-04--orch--paperclip-fresh-start-design.md`.
+Spec: `docs/fr/specs/2026-10-04--orch--paperclip-fresh-start-design.md`.
 Supersedes PR #820, which closes unmerged once this PR is open.
 
 ## Shape

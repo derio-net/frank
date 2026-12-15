@@ -10,7 +10,7 @@ pulls in (number, title, author, link), a one-line summary of each, and a
 compare link — while keeping the existing `vk-remote: <sha>` line.
 
 Full design, operator decisions (Q1–Q4), and edge-case table:
-`docs/superpowers/specs/2026-06-11-agent-images-bump-context-design.md`.
+`docs/fr/specs/2026-06-11-agent-images-bump-context-design.md`.
 
 ## Approach
 

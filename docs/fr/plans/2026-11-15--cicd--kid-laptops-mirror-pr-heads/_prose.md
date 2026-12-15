@@ -2,7 +2,7 @@
 
 **Status:** In Progress
 **Layer:** cicd (fix/extension)
-**Spec:** `docs/superpowers/specs/2026-11-15--cicd--kid-laptops-mirror-pr-heads-design.md`
+**Spec:** `docs/fr/specs/2026-11-15--cicd--kid-laptops-mirror-pr-heads-design.md`
 **Issues:** frank#952, frank#850, frank#798 (closed by the PR; none is a phase tracking issue)
 
 ## Shape
@@ -36,7 +36,7 @@ control (ops `first-reconcile-backfill`). Apply the webhook op before merging.
 id: cicd-kid-laptops-github-webhook-pull-request
 layer: cicd
 app: tekton
-plan: docs/superpowers/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads
+plan: docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads
 when: Before (or right after) the frank PR merges. Before is safe, because the live derio-homelab-pr-sync CEL drops kid-laptops pull_request events until the merge syncs.
 why_manual: The GitHub repo webhook is configured on GitHub with org-owner credentials the cluster does not hold; it is not reconciled from git (webhooks.yaml is a declaration, checked offline only).
 commands:

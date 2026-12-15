@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PostToolUse hook: after writing a plan file, check if it includes the
 # post-deploy checklist (blog, README, runbook, status steps).
-# Only fires for new/modified plans in docs/superpowers/plans/.
+# Only fires for new/modified plans in docs/fr/plans/.
 set -euo pipefail
 
 INPUT=$(cat)
@@ -9,7 +9,7 @@ FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // .tool_response.fileP
 
 # Only care about active plan files
 case "$FILE_PATH" in
-  *docs/superpowers/plans/*.md) ;;
+  *docs/fr/plans/*.md) ;;
   *) exit 0 ;;
 esac
 

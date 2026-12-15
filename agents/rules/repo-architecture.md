@@ -18,8 +18,8 @@ patches/               # Talos machine config patches (legacy phaseNN- naming)
   phase05-mini-config/ # Intel iGPU DRA
 blog/                  # Hugo static site (PaperMod theme, building/ + operating/ series)
 omni/                  # Sidero Omni self-hosted config
-docs/superpowers/plans/ # Implementation plans
-docs/superpowers/specs/ # Design specs
+docs/fr/plans/ # Implementation plans
+docs/fr/specs/ # Design specs
 docs/runbooks/         # Manual operations registry (manual-operations.yaml)
 secrets/               # SOPS-encrypted bootstrap secrets (applied out-of-band)
   hop/                 # Hop cluster secrets

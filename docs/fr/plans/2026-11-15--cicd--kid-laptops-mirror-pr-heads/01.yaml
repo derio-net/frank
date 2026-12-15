@@ -29,7 +29,7 @@ phase:
   - agents/rules/frank-gotchas.md
   - docs/runbooks/frank-gotchas/tekton.md
   - docs/runbooks/manual-operations.yaml
-  - docs/superpowers/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/*
+  - docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/*
   - docs/acceptance/*
   estimate_lines: 420
 tasks:
@@ -105,7 +105,7 @@ tasks:
   steps:
   - id: P1.T4.S1
     text: |-
-      Run the full local suite: `.venv/bin/pytest scripts/tests -q`, excluding the hugo-building test files, writing to a log OUTSIDE the repo after the last code commit; exit code 0. Run `scripts/validate-plans.sh` and `fr plan self-review docs/superpowers/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads`.
+      Run the full local suite: `.venv/bin/pytest scripts/tests -q`, excluding the hugo-building test files, writing to a log OUTSIDE the repo after the last code commit; exit code 0. Run `scripts/validate-plans.sh` and `fr plan self-review docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads`.
   - id: P1.T4.S2
     text: |-
       Validate the touched manifests parse: `python3 -c 'import yaml,sys;[list(yaml.safe_load_all(open(f))) for f in sys.argv[1:]]'` over every touched apps/ yaml, and `kubectl create --dry-run=client -f` on the two EventListener files. Record the results in the phase record.

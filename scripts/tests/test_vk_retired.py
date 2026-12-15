@@ -1,6 +1,6 @@
 """Guard: VibeKanban and the secure-agent-pod are retired from Frank's git state.
 
-Spec: docs/superpowers/specs/2026-11-08--agents--retire-vk-design.md (R1-R8 in
+Spec: docs/fr/implemented/specs/2026-11-08--agents--retire-vk-design.md (R1-R8 in
 Phase 1, R9-R15 in Phase 2). Phase 2 deleted the pod's directory, root templates
 and secrets, so the scans below no longer exempt anything.
 """

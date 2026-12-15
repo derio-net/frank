@@ -75,4 +75,4 @@ Post-merge, operator-driven maintenance-window swap after the USB adapter arrive
 
 | Plan | Status | Notes |
 | ---- | ------ | ----- |
-| `docs/superpowers/plans/2026-07-09--gpu--gpu-1-usb-25g-nic/` | Draft | Repo prep plus final manual hardware/Omni phase for the incoming USB adapter. |
+| `docs/fr/plans/2026-07-09--gpu--gpu-1-usb-25g-nic/` | Draft | Repo prep plus final manual hardware/Omni phase for the incoming USB adapter. |

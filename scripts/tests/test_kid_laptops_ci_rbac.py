@@ -19,7 +19,7 @@ Two things here are easy to get wrong and silent when wrong:
 Note this RBAC is valid before KubeVirt is installed: RBAC rules are opaque
 strings and the API server does not resolve them against installed CRDs. That
 is deliberate, not an oversight — see
-`docs/superpowers/specs/2026-07-26--cicd--kid-laptops-tekton-ci-design.md`.
+`docs/fr/implemented/specs/2026-07-26--cicd--kid-laptops-tekton-ci-design.md`.
 """
 
 from pathlib import Path

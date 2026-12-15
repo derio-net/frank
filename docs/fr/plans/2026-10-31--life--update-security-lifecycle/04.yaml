@@ -23,7 +23,7 @@ phase:
   - apps/tekton/manifests/mirror-reconcile.yaml
   - apps/tekton/triggers/**
   - scripts/tests/test_life_*.py
-  - docs/superpowers/plans/**
+  - docs/fr/plans/**
   - docs/acceptance/**
   estimate_lines: 1000
 tasks:

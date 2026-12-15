@@ -38,7 +38,7 @@ REQUIRED: dict[str, type] = {
 # Retired by the 2026-09-14 spec revision: runs-fr has no prod app yet, so promote
 # now records the last-green sha at `promotedRecordPath` instead of bumping a
 # not-yet-existing prod values file. See the Revision table in
-# docs/superpowers/specs/2026-06-15--cicd--staging-vcluster-gate-design.md.
+# docs/fr/specs/2026-06-15--cicd--staging-vcluster-gate-design.md.
 RETIRED: dict[str, str] = {
     "prodApp": "replaced by 'promotedRecordPath' (spec revision 2026-09-14)",
     "prodValuesPath": "replaced by 'promotedRecordPath' (spec revision 2026-09-14)",
@@ -65,7 +65,7 @@ def validate_one(path: str) -> list[str]:
         if key in doc:
             errs.append(
                 f"{path}: key '{key}' is retired and must be removed — {reason}. "
-                "See docs/superpowers/specs/2026-06-15--cicd--staging-vcluster-gate-design.md "
+                "See docs/fr/specs/2026-06-15--cicd--staging-vcluster-gate-design.md "
                 "(Revision 2026-09-14 table)."
             )
     # P8 review (p8-m5-sha-placeholder-cli): run-smoke substitutes {sha} into

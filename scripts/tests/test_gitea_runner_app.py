@@ -6,7 +6,7 @@ namespace (Gitea itself stays unprivileged), pc-1 pinning, Recreate strategy
 (RWO PVC gotcha), pinned images, memory limits on both containers, and the
 ESO-delivered registration token.
 
-Plan: docs/superpowers/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
+Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
 from pathlib import Path

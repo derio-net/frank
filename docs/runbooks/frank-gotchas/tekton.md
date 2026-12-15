@@ -47,7 +47,7 @@ Fixed 2026-07-22 by narrowing the vocabulary in the `gitea-status-bridge` CEL ov
 
 **Why the fix originally lived in the EventListener and not the Pipeline:** at incident time, `apps/root/templates/tekton-extras.yaml` still carried array-item `jqPathExpressions` on `Pipeline` (`.spec.tasks[]?…`), which under `RespectIgnoreDifferences=true` froze the whole `.spec.tasks` array — an edit to the bridge's task params would have been silently discarded while ArgoCD reported Synced (see the ArgoCD section; frank#664). That Pipeline freeze was removed on 2026-07-30 by declaring the API defaults in git, so Pipeline task-array updates now apply normally too.
 
-**Trigger context:** the first mass `skipped` event came from the `CI_AUTHORITY` guard PRs. Skipping on the Gitea side is *correct* while the org variable is `CI_AUTHORITY=github` (the parallel-running default) — don't chase the guard, it isn't the bug. Incident writeup: `docs/superpowers/debugging/2026-07-22--cicd--gitea-skipped-status-stranded-on-github.md`.
+**Trigger context:** the first mass `skipped` event came from the `CI_AUTHORITY` guard PRs. Skipping on the Gitea side is *correct* while the org variable is `CI_AUTHORITY=github` (the parallel-running default) — don't chase the guard, it isn't the bug. Incident writeup: `docs/fr/debugging/2026-07-22--cicd--gitea-skipped-status-stranded-on-github.md`.
 
 Note the bridge does **not** backfill: Gitea never re-sends a status for a job that already finished, so statuses stranded before the fix must be overwritten once by hand.
 
@@ -128,7 +128,7 @@ container:
 
 Guarded by `scripts/tests/test_gitea_runner_app.py::test_job_containers_can_reach_the_docker_daemon`. **Trade-off:** with `capacity: 2` two concurrent docker-using jobs share one port namespace, so fixed published ports can collide — the shared daemon already collided on fixed container/network *names*, so this widens an existing hazard, not a new one. Drop capacity to 1 if it bites.
 
-**Why this hid for so long:** of the 14 workflows across the 5 mirrors only `cnc-fr`/`cnc-frd`/`cnc-fru` use the docker CLI. The migration's "smoke-proven" evidence ran on `second-brain`, one of the two repos that don't — so the gap only surfaced when `CI_AUTHORITY=gitea` made Gitea the sole authority. Full prose: `docs/superpowers/debugging/2026-07-22--cicd--gitea-job-containers-cannot-reach-dind.md`.
+**Why this hid for so long:** of the 14 workflows across the 5 mirrors only `cnc-fr`/`cnc-frd`/`cnc-fru` use the docker CLI. The migration's "smoke-proven" evidence ran on `second-brain`, one of the two repos that don't — so the gap only surfaced when `CI_AUTHORITY=gitea` made Gitea the sole authority. Full prose: `docs/fr/debugging/2026-07-22--cicd--gitea-job-containers-cannot-reach-dind.md`.
 
 ## Gitea Actions runner: a config edit does NOT roll the pod by itself
 

@@ -9,7 +9,7 @@ fr_schema: 3
 **Repo:** `derio-net/frank`
 **Motivated by:** three silent CrowdSec failures in three days — emptyDir persistence (#583),
 docker→containerd runtime, inotify→poll log-rotation blindness (#594). Debugging log:
-`docs/superpowers/debugging/2026-06-21-crowdsec-log-rotation-blind.md`.
+`docs/fr/debugging/2026-06-21-crowdsec-log-rotation-blind.md`.
 
 ## Implementation Plans
 
