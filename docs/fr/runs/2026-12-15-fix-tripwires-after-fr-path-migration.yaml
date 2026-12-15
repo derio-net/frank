@@ -1,0 +1,14 @@
+schema_version: 12
+run: 2026-12-15-fix-tripwires-after-fr-path-migration
+workflow: fr-debugging@1
+branch: fix/tripwires-after-fr-path-migration
+started: '2026-12-15T04:49:12+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 9.2.0rc7
