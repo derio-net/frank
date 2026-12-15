@@ -14,8 +14,10 @@ The filters are the load-bearing part:
 Plan: docs/superpowers/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
+import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -292,3 +294,50 @@ def test_scheduled_lookup_fails_open():
 def test_check_step_receives_the_run_link():
     env = {e["name"]: e.get("value") for e in _step("check")["env"]}
     assert env["TARGET_URL"] == "$(params.target-url)"
+
+
+def _run_check(tmp_path, monkeypatch, state, event):
+    """Run the check step as the pod does; return (guard file, API paths)."""
+    import io
+    import urllib.request
+
+    paths = []
+
+    def urlopen(req, timeout):
+        paths.append(req.full_url.split("/repos/o/r", 1)[1])
+        body = ({"workflow_runs": [{"run_number": 2679, "event": event}]}
+                if "/actions/tasks" in req.full_url else
+                {"statuses": [{"context": CTX, "status": "pending"}]})
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    result = tmp_path / "superseded"
+    for key, value in {"REPO_FULL_NAME": "o/r", "REVISION": "abc", "STATE": state,
+                       "CONTEXT": CTX, "TARGET_URL": URL, "RESULT_PATH": str(result)}.items():
+        monkeypatch.setenv(key, value)
+    exec(compile(_step("check")["script"], "check", "exec"), {"__name__": "__main__"})
+    return result.read_text(), paths
+
+
+@pytest.mark.parametrize("state,event,skip", [
+    ("success", "schedule", "true"), ("success", "push", "false"),
+    ("pending", "schedule", "true"), ("pending", "push", "false")])
+def test_check_step_writes_the_verdict(tmp_path, monkeypatch, state, event, skip):
+    assert _run_check(tmp_path, monkeypatch, state, event)[0] == skip
+
+
+def test_current_state_is_the_last_read_before_the_post(tmp_path, monkeypatch):
+    # frank#1029: the pending check is only as good as its distance from the POST.
+    paths = _run_check(tmp_path, monkeypatch, "pending", "push")[1]
+    assert paths[-1] == "/commits/abc/status"
+
+
+def test_a_run_with_no_task_yet_is_not_searched_for_page_after_page():
+    seen = []
+
+    def pages(page):
+        seen.append(page)
+        return {"workflow_runs": [{"run_number": 100, "event": "push"}]}
+
+    assert _guard().scheduled(URL, pages) is False
+    assert seen == [1]

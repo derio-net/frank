@@ -771,3 +771,20 @@ def test_the_checker_finds_a_scheduled_run_and_never_hides_on_a_failed_lookup(ch
     assert checker.API({}, request=tasks).scheduled(REPO, url) is True
     assert checker.API({}, request=timeout).scheduled(REPO, url) is False
     assert checker.API({}, request=timeout).scheduled(REPO, 'https://elsewhere') is False
+
+
+def test_the_checker_looks_past_the_first_page_and_stops_for_an_unlisted_run(checker):
+    url = 'http://192.168.55.209:3000/o/r/actions/runs/7/jobs/0'
+    seen = []
+
+    def tasks(forge, repo, path):
+        seen.append(int(path.rsplit('page=', 1)[1]))
+        number = {1: 9, 2: 7}.get(seen[-1])
+        return {'workflow_runs': [{'run_number': number, 'event': 'schedule'}] if number else []}
+
+    assert checker.API({}, request=tasks).scheduled(REPO, url) is True
+    assert seen == [1, 2]
+    seen.clear()
+    unlisted = url.replace('/7/', '/50/')
+    assert checker.API({}, request=tasks).scheduled(REPO, unlisted) is False
+    assert seen == [1]

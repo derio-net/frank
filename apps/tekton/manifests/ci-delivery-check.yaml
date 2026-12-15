@@ -282,6 +282,9 @@ data:
                     runs = data.get('workflow_runs') or []
                     if not runs:
                         return False
+                    # Newer than every task: queued, not listed yet.
+                    if page == 1 and int(link.group(1)) > max(r.get('run_number', 0) for r in runs):
+                        return False
                     for run in runs:
                         if run.get('run_number') == int(link.group(1)):
                             return run.get('event') == 'schedule'

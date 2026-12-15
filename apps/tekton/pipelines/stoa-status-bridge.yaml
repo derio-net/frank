@@ -43,8 +43,8 @@ spec:
     # Scheduled runs are not forwarded (frank#1040). Their status says
     # nothing about the commit, and on a quiet repo every run lands on the
     # same head until GitHub refuses more (~900 per sha and context).
-    # ci-delivery-check ignores them for the same reason. A run still queued
-    # is not listed yet, so a "Waiting to run" pending can slip through.
+    # ci-delivery-check ignores them for the same reason. A run with no task
+    # at all (never picked up) is not listed, so its pending can slip through.
     #
     # Ordering guard. Each Gitea status event is its own PipelineRun and
     # nothing orders them, so the POSTs land in pod-startup order, not event
@@ -151,6 +151,9 @@ spec:
                           runs = fetch_tasks(page).get('workflow_runs') or []
                           if not runs:
                               return False
+                          # Newer than every task: queued, not listed yet.
+                          if page == 1 and int(link.group(1)) > max(r.get('run_number', 0) for r in runs):
+                              return False
                           for run in runs:
                               if run.get('run_number') == int(link.group(1)):
                                   return run.get('event') == 'schedule'
@@ -175,12 +178,14 @@ spec:
                   return get(f'/actions/tasks?limit=50&page={page}')
 
               if __name__ == '__main__':
-                  stale = superseded(os.environ['STATE'], os.environ['CONTEXT'], fetch)
-                  if stale:
-                      print('pending is stale: Gitea has moved past it; not forwarding')
-                  timed = not stale and scheduled(os.environ['TARGET_URL'], fetch_tasks)
+                  # Scheduled first: superseded() must be the LAST read before
+                  # the POST (frank#1029).
+                  timed = scheduled(os.environ['TARGET_URL'], fetch_tasks)
                   if timed:
                       print('scheduled run: not about this commit; not forwarding')
+                  stale = not timed and superseded(os.environ['STATE'], os.environ['CONTEXT'], fetch)
+                  if stale:
+                      print('pending is stale: Gitea has moved past it; not forwarding')
                   with open(os.environ['RESULT_PATH'], 'w') as out:
                       out.write('true' if stale or timed else 'false')
           # Reads the file `check` just wrote (`$(results.superseded.path)`):

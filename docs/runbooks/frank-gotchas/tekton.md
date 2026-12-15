@@ -567,8 +567,16 @@ already on GitHub stay as they are.
 The run is matched by the per-repo run number in the status link, not by the
 id `/actions/runs/{run}` takes. Both sides fail open: a failed lookup forwards
 (bridge log `gitea run lookup failed`) and keeps counting (checker log `<repo>
-run lookup failed`). A run still queued is not listed yet, so a "Waiting to
-run" `pending` from a scheduled job can still reach GitHub and stay there.
+run lookup failed`). A run with no task at all (cancelled before a runner took
+it) is not listed, so its `pending` can reach GitHub and stay there. The lookup
+reaches the newest 1000 tasks (about seven weeks on `kid-laptops`); an older
+scheduled status counts as overdue again.
+
+**Blind spot.** A workflow that runs on both `push` and `schedule` uses one
+context name, `... (push)`, for both. Once a scheduled run lands on a head, it
+is that context's latest status, so the checker and the backfill no longer see
+a lost or stuck push delivery for it, and GitHub keeps whatever it last got.
+Check such a push result in Gitea.
 
 ### A spent status quota can never be delivered (2026-12-14)
 
