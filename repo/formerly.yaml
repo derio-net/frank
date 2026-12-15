@@ -1,0 +1,57 @@
+features:
+- repo
+paths:
+  docs/fr/plans/2026-03-02--gitops--argocd-infrastructure.md.v1-archive: old-plans/2026-03-02--gitops--argocd-infrastructure.md.v1-archive
+  docs/fr/plans/2026-03-03--fun--openrgb-led-control.md.v1-archive: old-plans/2026-03-03--fun--openrgb-led-control.md.v1-archive
+  docs/fr/plans/2026-03-04--gpu--intel-igpu-stack-mini.md.v1-archive: old-plans/2026-03-04--gpu--intel-igpu-stack-mini.md.v1-archive
+  docs/fr/plans/2026-03-06--repo--blog-series.md.v1-archive: old-plans/2026-03-06--repo--blog-series.md.v1-archive
+  docs/fr/plans/2026-03-07--obs--observability.md.v1-archive: old-plans/2026-03-07--obs--observability.md.v1-archive
+  docs/fr/plans/2026-03-08--backup--longhorn-r2.md.v1-archive: old-plans/2026-03-08--backup--longhorn-r2.md.v1-archive
+  docs/fr/plans/2026-03-08--repo--declarative-drift-remediation.md.v1-archive: old-plans/2026-03-08--repo--declarative-drift-remediation.md.v1-archive
+  docs/fr/plans/2026-03-08--secrets--infisical-eso.md.v1-archive: old-plans/2026-03-08--secrets--infisical-eso.md.v1-archive
+  docs/fr/plans/2026-03-09--agents--sympozium.md.v1-archive: old-plans/2026-03-09--agents--sympozium.md.v1-archive
+  docs/fr/plans/2026-03-09--fun--openrgb-server-regression-fix.md.v1-archive: old-plans/2026-03-09--fun--openrgb-server-regression-fix.md.v1-archive
+  docs/fr/plans/2026-03-09--gpu--pcie-link-speed-fix.md.v1-archive: old-plans/2026-03-09--gpu--pcie-link-speed-fix.md.v1-archive
+  docs/fr/plans/2026-03-09--infer--ollama-litellm.md.v1-archive: old-plans/2026-03-09--infer--ollama-litellm.md.v1-archive
+  docs/fr/plans/2026-03-10--gpu--operator-talos-fix.md.v1-archive: old-plans/2026-03-10--gpu--operator-talos-fix.md.v1-archive
+  docs/fr/plans/2026-03-11--auth--authentik.md.v1-archive: old-plans/2026-03-11--auth--authentik.md.v1-archive
+  docs/fr/plans/2026-03-11--tenant--vcluster.md.v1-archive: old-plans/2026-03-11--tenant--vcluster.md.v1-archive
+  docs/fr/plans/2026-03-13--repo--operating-blog-series.md.v1-archive: old-plans/2026-03-13--repo--operating-blog-series.md.v1-archive
+  docs/fr/plans/2026-03-14--media--comfyui-gpu-switcher.md.v1-archive: old-plans/2026-03-14--media--comfyui-gpu-switcher.md.v1-archive
+  docs/fr/plans/2026-03-14--orch--paperclip.md.v1-archive: old-plans/2026-03-14--orch--paperclip.md.v1-archive
+  docs/fr/plans/2026-03-16--edge--hop-public.md.v1-archive: old-plans/2026-03-16--edge--hop-public.md.v1-archive
+  docs/fr/plans/2026-03-16--media--comfyui-custom-image.md.v1-archive: old-plans/2026-03-16--media--comfyui-custom-image.md.v1-archive
+  docs/fr/plans/2026-03-20--repo--multi-cluster-restructure.md.v1-archive: old-plans/2026-03-20--repo--multi-cluster-restructure.md.v1-archive
+  docs/fr/plans/2026-03-21--edge--subnet-router-autoapproval.md.v1-archive: old-plans/2026-03-21--edge--subnet-router-autoapproval.md.v1-archive
+  docs/fr/plans/2026-03-21--repo--phase-to-layer-rename.md.v1-archive: old-plans/2026-03-21--repo--phase-to-layer-rename.md.v1-archive
+  docs/fr/plans/2026-03-22--auth--authentik-audit-completion.md.v1-archive: old-plans/2026-03-22--auth--authentik-audit-completion.md.v1-archive
+  docs/fr/plans/2026-03-25--deploy--argo-rollouts.md.v1-archive: old-plans/2026-03-25--deploy--argo-rollouts.md.v1-archive
+  docs/fr/plans/2026-03-25--repo--safe-update-automation.md.v1-archive: old-plans/2026-03-25--repo--safe-update-automation.md.v1-archive
+  docs/fr/plans/2026-03-29--agents--n8n-01.md.v1-archive: old-plans/2026-03-29--agents--n8n-01.md.v1-archive
+  docs/fr/plans/2026-03-29--cicd--platform.md.v1-archive: old-plans/2026-03-29--cicd--platform.md.v1-archive
+  docs/fr/plans/2026-03-29--net--in-cluster-ingress.md.v1-archive: old-plans/2026-03-29--net--in-cluster-ingress.md.v1-archive
+  docs/fr/plans/2026-03-30--agents--secure-agent-pod.md.v1-archive: old-plans/2026-03-30--agents--secure-agent-pod.md.v1-archive
+  docs/fr/plans/2026-04-01--obs--work-lifecycle-health-monitoring.md.v1-archive: old-plans/2026-04-01--obs--work-lifecycle-health-monitoring.md.v1-archive
+  docs/fr/plans/2026-04-04--obs--health-bridge-service.md.v1-archive: old-plans/2026-04-04--obs--health-bridge-service.md.v1-archive
+  docs/fr/plans/2026-04-08--obs--grafana-alerting-as-code.md.v1-archive: old-plans/2026-04-08--obs--grafana-alerting-as-code.md.v1-archive
+  docs/fr/plans/2026-04-09--repo--blog-media-infrastructure.md.v1-archive: old-plans/2026-04-09--repo--blog-media-infrastructure.md.v1-archive
+  docs/fr/plans/2026-04-11--repo--vk-skills-harmonization.md.v1-archive: old-plans/2026-04-11--repo--vk-skills-harmonization.md.v1-archive
+  docs/fr/plans/2026-04-12--agents--vk-remote-self-host.md.v1-archive: old-plans/2026-04-12--agents--vk-remote-self-host.md.v1-archive
+  docs/fr/plans/2026-04-13--agents--vk-relay-deployment.md.v1-archive: old-plans/2026-04-13--agents--vk-relay-deployment.md.v1-archive
+  docs/fr/plans/2026-04-13--repo--blog-hextra-migration.md.v1-archive: old-plans/2026-04-13--repo--blog-hextra-migration.md.v1-archive
+  docs/fr/plans/2026-04-15--agents--agent-images-and-vk-local-sidecar.md.v1-archive: old-plans/2026-04-15--agents--agent-images-and-vk-local-sidecar.md.v1-archive
+  docs/fr/plans/2026-04-15--gitops--argocd-drift-cleanup.md.v1-archive: old-plans/2026-04-15--gitops--argocd-drift-cleanup.md.v1-archive
+  docs/fr/plans/2026-04-16--platform--derio-ops-pass3-grafana-wiring.md.v1-archive: old-plans/2026-04-16--platform--derio-ops-pass3-grafana-wiring.md.v1-archive
+  docs/fr/plans/2026-04-26--agents--secure-pod-tmux-mosh.md.v1-archive: old-plans/2026-04-26--agents--secure-pod-tmux-mosh.md.v1-archive
+  docs/fr/plans/2026-04-27--agents--restart-resilience.md.v1-archive: old-plans/2026-04-27--agents--restart-resilience.md.v1-archive
+  docs/fr/plans/2026-04-30--agents--vk-local-oom-remediation.md.v1-archive: old-plans/2026-04-30--agents--vk-local-oom-remediation.md.v1-archive
+  docs/fr/plans/2026-05-02--orch--paperclip-shell-sidecar.md.v1-archive: old-plans/2026-05-02--orch--paperclip-shell-sidecar.md.v1-archive
+  docs/fr/plans/2026-05-02--orch--ruflo-pod.md.v1-archive: old-plans/2026-05-02--orch--ruflo-pod.md.v1-archive
+  docs/fr/plans/2026-05-05--cicd--stoa-gitea-primary.md.v1-archive: old-plans/2026-05-05--cicd--stoa-gitea-primary.md.v1-archive
+  docs/fr/plans/2026-05-05--repo--blog-craft-skill-package.md.v1-archive: old-plans/2026-05-05--repo--blog-craft-skill-package.md.v1-archive
+  docs/fr/plans/2026-05-11--obs--cert-expiry-alerting.md.v1-archive: old-plans/2026-05-11--obs--cert-expiry-alerting.md.v1-archive
+merge_records:
+- base: a358099bf549454f04f7423d179868da279a2802
+  heads:
+  - 412782986f37e528579a5bd235f8be01d77c6a74
+  merged: 412782986f37e528579a5bd235f8be01d77c6a74
