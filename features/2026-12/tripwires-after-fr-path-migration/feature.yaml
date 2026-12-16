@@ -1,0 +1,18 @@
+fr_schema: 1
+branch: fix/tripwires-after-fr-path-migration
+base: 46ed997497103c6fa5248fc4b0eccb0125ef8d79
+heads:
+- 0883dce3ca846f9c7e592832465d8b304fccd9a1
+formerly:
+  features:
+  - fix__tripwires-after-fr-path-migration
+  - debug-2026-12-15-tripwires-after-fr-path-migration
+  runs:
+    tripwires-after-fr-path-migration: 2026-12-15-fix-tripwires-after-fr-path-migration
+  debug:
+    tripwires-after-fr-path-migration: 2026-12-15-tripwires-after-fr-path-migration
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
