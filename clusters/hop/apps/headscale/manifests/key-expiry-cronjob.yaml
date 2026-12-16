@@ -37,15 +37,19 @@ spec:
                 - name: API_URL
                   value: http://headscale.headscale-system.svc:8080/api/v1/apikey
                 # One prefix per deliberately separate consumer key:
-                #   8HpmMnl, lTe41sn - Headplane's Secret and the operator's .env_hop
-                #     key (both 1y, rotated 2026-07-29, expire 2027-07-29).
-                #   yGvokhX - derio-homelab/kid-laptops laptop-silence watcher
+                #   8HpmMnl - Headplane's Secret (1y, rotated 2026-07-29, expires
+                #     2027-07-29).
+                #   z7yvHQS - the operator's .env_hop key (1y, rotated 2026-12-16
+                #     after lTe41sn was exposed in an agent transcript; expires
+                #     2027-12-16).
+                #   pxjqLDR - derio-homelab/kid-laptops laptop-silence watcher
                 #     (Gitea secret HEADSCALE_API_KEY). Read-only use of
                 #     GET /api/v1/node, but full-power: Headscale 0.25.1 cannot
-                #     scope API keys. 90-day key, expires 2027-01-16; rotate before
-                #     then, or replace with a devices:core:read OAuth client (frank#876).
+                #     scope API keys. 90-day key, rotated 2026-12-16, expires
+                #     2027-03-16; rotate before then, or replace with a
+                #     devices:core:read OAuth client (frank#876).
                 - name: EXPECTED_PREFIXES
-                  value: "8HpmMnl,lTe41sn,yGvokhX"
+                  value: "8HpmMnl,z7yvHQS,pxjqLDR"
                 - name: WARN_DAYS
                   value: "30"
                 - name: API_KEY
