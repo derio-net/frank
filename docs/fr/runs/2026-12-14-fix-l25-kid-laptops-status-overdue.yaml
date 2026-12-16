@@ -1,4 +1,4 @@
-schema_version: 12
+schema_version: 13
 run: 2026-12-14-fix-l25-kid-laptops-status-overdue
 workflow: fr-debugging@1
 branch: fix/l25-kid-laptops-status-overdue
