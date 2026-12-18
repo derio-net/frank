@@ -1,0 +1,14 @@
+schema_version: 13
+run: 2026-12-18-fix-signed-kid-main-ci
+workflow: fr-debugging@1
+branch: fix/signed-kid-main-ci
+started: '2026-12-18T22:03:39+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 9.5.0
