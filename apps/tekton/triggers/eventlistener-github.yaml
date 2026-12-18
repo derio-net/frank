@@ -119,6 +119,49 @@ spec:
     # main-sync template (github-pull-sync only, no test-image/command).
     # flexible-health has no workflows → main-sync only, no PR trigger.
     # ──────────────────────────────────────────────────────────────────
+    # Placement data never enters the product pipelines' force-push path.
+    # Each signed trigger binds its repo and GitHub App installation statically.
+    - name: second-brain-placement-sync
+      interceptors:
+        - name: github
+          ref: {name: github, kind: ClusterInterceptor}
+          params:
+            - {name: secretRef, value: {secretName: stoa-github-webhook-secret, secretKey: secret}}
+            - {name: eventTypes, value: [push]}
+        - name: cel
+          ref: {name: cel, kind: ClusterInterceptor}
+          params:
+            - name: filter
+              value: >-
+                body.repository.full_name == 'agentic-stoa/second-brain'
+                && body.ref in ['refs/heads/fr', 'refs/heads/fr-config']
+                && !body.deleted
+      bindings:
+        - {name: ref, value: $(body.ref), kind: TriggerBinding}
+        - {name: sha, value: $(body.after), kind: TriggerBinding}
+      template:
+        ref: second-brain-placement-template
+    - name: kid-laptops-placement-sync
+      interceptors:
+        - name: github
+          ref: {name: github, kind: ClusterInterceptor}
+          params:
+            - {name: secretRef, value: {secretName: derio-homelab-github-webhook-secret, secretKey: secret}}
+            - {name: eventTypes, value: [push]}
+        - name: cel
+          ref: {name: cel, kind: ClusterInterceptor}
+          params:
+            - name: filter
+              value: >-
+                body.repository.full_name == 'derio-homelab/kid-laptops'
+                && body.ref in ['refs/heads/fr', 'refs/heads/fr-config']
+                && !body.deleted
+      bindings:
+        - {name: ref, value: $(body.ref), kind: TriggerBinding}
+        - {name: sha, value: $(body.after), kind: TriggerBinding}
+      template:
+        ref: kid-laptops-placement-template
+
     - name: agentic-stoa-second-brain-pr
       interceptors:
         - name: github
@@ -130,7 +173,11 @@ spec:
           ref: {name: cel, kind: ClusterInterceptor}
           params:
             - name: filter
-              value: body.repository.full_name == 'agentic-stoa/second-brain' && body.action in ['opened', 'synchronize', 'reopened']
+              value: >-
+                body.repository.full_name == 'agentic-stoa/second-brain'
+                && body.action in ['opened', 'synchronize', 'reopened']
+                && has(body.pull_request.head.repo)
+                && body.pull_request.head.repo.full_name == body.repository.full_name
             - name: overlays
               value:
                 - {key: sha, expression: "body.pull_request.head.sha"}
@@ -770,6 +817,62 @@ spec:
             volumeClaimTemplate: {spec: {accessModes: [ReadWriteOnce], storageClassName: longhorn-hdd, resources: {requests: {storage: 2Gi}}}}
           - name: ssh-creds
             secret: {secretName: stoa-bot-ssh-key, defaultMode: 0600}
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: second-brain-placement-template
+  namespace: tekton-pipelines
+spec:
+  params: [{name: ref}, {name: sha}]
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: second-brain-placement-
+        namespace: tekton-pipelines
+      spec:
+        pipelineRef: {name: placement-pull-sync}
+        params:
+          - {name: repo, value: agentic-stoa/second-brain}
+          - {name: ref, value: $(tt.params.ref)}
+          - {name: sha, value: $(tt.params.sha)}
+        taskRunTemplate:
+          podTemplate:
+            securityContext: {fsGroup: 65534}
+        workspaces:
+          - name: github
+            secret: {secretName: stoa-github-mirror, defaultMode: 0440, items: [{key: token, path: token}]}
+          - name: ssh
+            secret: {secretName: stoa-bot-ssh-key, defaultMode: 0440, items: [{key: id_rsa, path: id_rsa}]}
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: kid-laptops-placement-template
+  namespace: tekton-pipelines
+spec:
+  params: [{name: ref}, {name: sha}]
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        generateName: kid-laptops-placement-
+        namespace: tekton-pipelines
+      spec:
+        pipelineRef: {name: placement-pull-sync}
+        params:
+          - {name: repo, value: derio-homelab/kid-laptops}
+          - {name: ref, value: $(tt.params.ref)}
+          - {name: sha, value: $(tt.params.sha)}
+        taskRunTemplate:
+          podTemplate:
+            securityContext: {fsGroup: 65534}
+        workspaces:
+          - name: github
+            secret: {secretName: derio-homelab-github-mirror, defaultMode: 0440, items: [{key: token, path: token}]}
+          - name: ssh
+            secret: {secretName: stoa-bot-ssh-key, defaultMode: 0440, items: [{key: id_rsa, path: id_rsa}]}
 ---
 apiVersion: triggers.tekton.dev/v1beta1
 kind: TriggerTemplate
