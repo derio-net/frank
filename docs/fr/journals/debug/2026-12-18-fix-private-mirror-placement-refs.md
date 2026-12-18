@@ -45,3 +45,8 @@ Commit 625ad3ac27 declares each trigger on its own existing subscription. Isolat
 ### d-r2-resolved · finding [out-of-scope] · resolves d-r2: Downstream main CI requires authenticated resolver and checkout
 
 The operator requires a separate coordinated change for the pre-existing downstream dependency on anonymous reads exposed by the mirror visibility change. The mirror transport does not provide CI checkout credentials. This remains required and open; no gate is waived.
+
+<!-- fr:journal kind=finding scope=debug id=d-r2-resolved-2 created=2026-12-18T21:47:52+00:00 state=open resolves=d-r2 tracked_by=https://github.com/derio-net/frank/issues/1049 -->
+### d-r2-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1049] · resolves d-r2: Downstream main CI requires authenticated resolver and checkout
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1049.
