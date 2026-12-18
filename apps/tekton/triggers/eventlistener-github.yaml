@@ -263,18 +263,13 @@ spec:
     # webhook HMAC secret, a different App installation token, and therefore a
     # different pull-sync Pipeline. Only the *shape* is shared.
     #
-    # This is the first half of a two-hop path. It force-pushes the commit into
-    # Gitea; the Gitea push webhook then fires the kid-laptops CI trigger on
-    # gitea-listener (the four github-preferred repos run Gitea Actions on the
-    # push itself). The second hop is why a push-sync was chosen over a Gitea
-    # pull-mirror — mirror-sync does not reliably emit push webhooks, and a real
-    # push does.
+    # Gitea Actions runs on mirror pushes. Keep the org status webhook;
+    # the separate kid-laptops push webhook is retired.
     #
     # kid-laptops now mirrors PR heads too (frank#952): the PR trigger below
     # lists it with the other four, so its PR commits land on the Gitea mirror
     # as sync-pr-<N> and Gitea Actions (molecule) can run on them. It admits
-    # same-repo PRs only: a fork PR must not write a sync-pr branch. Tekton's
-    # kid-laptops-ci still fires on main pushes only (see kid-laptops-push).
+    # same-repo PRs only: a fork PR must not write a sync-pr branch.
     # ──────────────────────────────────────────────────────────────────
     - name: derio-homelab-main-sync
       interceptors:

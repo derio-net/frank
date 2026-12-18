@@ -80,10 +80,23 @@ def _gc_namespaces() -> set[str]:
     return set(m.group(1).split())
 
 
-def test_derivation_sees_both_known_pipelinerun_namespaces() -> None:
-    # Positive control: if the scan silently found nothing, every assertion
-    # below would pass vacuously.
-    assert {"tekton-pipelines", "kid-laptops-ci"} <= _pipelinerun_namespaces()
+def test_derivation_sees_cross_namespace_runs(tmp_path: Path, monkeypatch) -> None:
+    # A real cross-namespace trigger can be disconnected while GC still
+    # owes its old runs. Exercise the scanner independently of that rollout.
+    (tmp_path / "trigger.yaml").write_text(
+        "kind: TriggerTemplate\n"
+        "metadata: {namespace: source}\n"
+        "spec:\n"
+        "  resourcetemplates:\n"
+        "    - kind: PipelineRun\n"
+        "      metadata: {namespace: destination}\n"
+    )
+    monkeypatch.setitem(globals(), "SCAN_ROOTS", [*SCAN_ROOTS, tmp_path])
+    assert {"tekton-pipelines", "destination"} <= _pipelinerun_namespaces()
+
+
+def test_gc_keeps_sweeping_runs_even_while_their_trigger_is_disconnected() -> None:
+    assert {"tekton-pipelines", "kid-laptops-ci"} <= _gc_namespaces()
 
 
 def test_gc_sweeps_every_namespace_git_creates_pipelineruns_in() -> None:

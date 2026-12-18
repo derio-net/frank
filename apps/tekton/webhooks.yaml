@@ -105,8 +105,8 @@ webhooks:
       github-preferred homelab mirrors and kid-laptops to GitHub, written with
       the derio-homelab token. kid-laptops' Gitea Actions statuses are
       forwarded by design: it is gitea-only, so its Gitea results belong on
-      GitHub (Tekton's own tekton* contexts are still filtered out). The existing kid-laptops repo hook (push) is a
-      different path and stays. Created by manual-op
+      GitHub (Tekton's own tekton* contexts are still filtered out). Retain
+      this status hook, not the retired kid-laptops push hook. Created by manual-op
       cicd-derio-net-gitea-org alongside the derio-net one.
 
   - forge: gitea
@@ -134,20 +134,6 @@ webhooks:
 
   - forge: gitea
     scope: repo
-    target: derio-homelab/kid-laptops
-    listener: gitea-listener
-    events: [push]
-    serves: [kid-laptops-push]
-    note: >-
-      The mirror repo, created by manual-op cicd-kid-laptops-gitea-repo-create.
-      Second hop of a two-hop path: the github-listener force-pushes GitHub into
-      Gitea, and THIS hook turns that push into the CI PipelineRun. No secret —
-      the trigger validates with a cel interceptor on repo full_name only.
-      Declared before it exists: this file is desired state, and the manual op
-      cicd-kid-laptops-gitea-webhook creates it post-merge.
-
-  - forge: gitea
-    scope: repo
     target: gitea_admin/test-ci
     listener: gitea-listener
     events: [push, pull_request]
@@ -171,8 +157,8 @@ webhooks:
     serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-placement-sync]
     note: >-
       push + pull_request (frank#952): PR heads mirror to Gitea as sync-pr-<N>,
-      same-repo PRs only, so Gitea Actions can run on them. Tekton's
-      kid-laptops-ci still starts on main pushes only. Uses its OWN HMAC secret
+      same-repo PRs only, so Gitea Actions can run on them. The mirror has
+      no Gitea webhook to start Tekton. Uses its OWN GitHub HMAC secret
       (derio-homelab-github-webhook-secret), not the agentic-stoa one — sharing
       it would couple two unrelated orgs' webhook authenticity to one value.
       Created post-merge by manual-op cicd-kid-laptops-github-webhook; the

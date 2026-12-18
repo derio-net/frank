@@ -1,0 +1,49 @@
+schema_version: 13
+run: 2026-12-18-fix-disconnect-kid-gitea-ci
+workflow: fr-debugging@1
+branch: fix/disconnect-kid-gitea-ci
+started: '2026-12-18T22:08:02+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-12-18T22:11:34+00:00'
+    emitted:
+      debug: docs/fr/journals/debug/2026-12-18-fix-disconnect-kid-gitea-ci.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-18T22:08:07+00:00'
+          returned: '2026-12-18T22:11:34+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-12-18T22:14:56+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-12-18T22:11:37+00:00'
+          returned: '2026-12-18T22:14:56+00:00'
+          outcome: done
+        evidence:
+          review: disconnect-review
+          reviewer: DisconnectReview
+          findings: disconnect,d-r1
+          unobserved: reviewer,reviewer-return
+  deliver:
+    state: done
+    at: '2026-12-18T22:28:17+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1052
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-18T22:15:00+00:00'
+          returned: '2026-12-18T22:27:55+00:00'
+          outcome: done
+        evidence:
+          tests: ci:094fe8f776180ed72376d385572929d951fc9775+0883dce3ca846f9c7e592832465d8b304fccd9a1;tree=81a19ec767350eb1d124654c3399b9ec4326f444e00f1a5cd8830829a928cd72
+          docs: none
+          settle: fix/fix:clean/green@094fe8f776180ed72376d385572929d951fc9775
+fr_version: 9.5.0
+pr: https://github.com/derio-net/frank/pull/1052
