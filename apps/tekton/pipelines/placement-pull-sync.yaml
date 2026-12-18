@@ -1,0 +1,71 @@
+# Signed placement pushes use the reconciler's exact-ref transport, never
+# the main/PR pipelines' force push. The two templates fix the App identity.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: placement-pull-sync
+  namespace: tekton-pipelines
+spec:
+  params:
+    - {name: repo, type: string}
+    - {name: ref, type: string}
+    - {name: sha, type: string}
+  workspaces:
+    - name: github
+    - name: ssh
+  tasks:
+    - name: verify-private
+      taskRef: {kind: Task, name: verify-private-mirror}
+      params:
+        - {name: source, value: "$(params.repo)"}
+        - {name: destination, value: "$(params.repo)"}
+    - name: sync
+      runAfter: [verify-private]
+      params:
+        - {name: repo, value: "$(params.repo)"}
+        - {name: ref, value: "$(params.ref)"}
+        - {name: sha, value: "$(params.sha)"}
+      workspaces:
+        - {name: github, workspace: github}
+        - {name: ssh, workspace: ssh}
+      taskSpec:
+        metadata: {}
+        spec: null
+        params:
+          - {name: repo, type: string}
+          - {name: ref, type: string}
+          - {name: sha, type: string}
+        workspaces:
+          - {name: github, readOnly: true}
+          - {name: ssh, readOnly: true, mountPath: /ssh-creds}
+        volumes:
+          - name: scripts
+            configMap: {name: mirror-reconcile-scripts}
+        steps:
+          - name: push
+            image: alpine/git:2.47.2
+            computeResources:
+              requests: {cpu: 100m, memory: 128Mi}
+              limits: {memory: 1Gi}
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsNonRoot: true
+              runAsUser: 65534
+              capabilities: {drop: ["ALL"]}
+              seccompProfile: {type: RuntimeDefault}
+            volumeMounts:
+              - {name: scripts, mountPath: /scripts, readOnly: true}
+            env:
+              - {name: HOME, value: /tekton/home}
+              - {name: REPO, value: "$(params.repo)"}
+              - {name: REF, value: "$(params.ref)"}
+              - {name: SHA, value: "$(params.sha)"}
+            script: |
+              #!/bin/sh
+              set -eu
+              . /scripts/common.sh
+              token=$(cat "$(workspaces.github.path)/token")
+              [ -n "$token" ]
+              GITHUB_HEADER="Authorization: Basic $(printf 'x-access-token:%s' "$token" | base64 | tr -d '\n')"
+              export GITHUB_HEADER GITHUB_GIT GITEA_SSH
+              exec sh /scripts/metadata.sh "$REPO" "$REF" "$SHA" /tmp/metadata.git

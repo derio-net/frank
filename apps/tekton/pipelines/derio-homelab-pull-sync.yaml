@@ -33,7 +33,15 @@ spec:
     - name: ssh-creds
       description: "SSH private key for pushing to Gitea"
   tasks:
+    - name: verify-private
+      when:
+        - {input: "$(params.github-repo)", operator: in, values: [derio-homelab/kid-laptops]}
+      taskRef: {kind: Task, name: verify-private-mirror}
+      params:
+        - {name: source, value: "$(params.github-repo)"}
+        - {name: destination, value: "$(params.gitea-repo)"}
     - name: pull-and-push
+      runAfter: [verify-private]
       workspaces:
         - name: source
           workspace: source
@@ -83,6 +91,13 @@ spec:
             script: |
               #!/bin/sh
               set -eu
+              # Metadata has a separate, fast-forward-only pipeline.
+              case "$(params.ref-to)" in
+                refs/heads/fr|refs/heads/fr-config) exit 1 ;;
+              esac
+              if [ "$(params.gitea-repo)" = derio-homelab/kid-laptops ]; then
+                [ "$(params.github-repo)" = "$(params.gitea-repo)" ] || exit 1
+              fi
 
               # Both endpoints are in-cluster / on the trusted LAN, and Gitea's
               # SSH LB advertises only an RSA host key while the client prefers

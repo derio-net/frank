@@ -29,6 +29,10 @@
 # It does NOT re-run a Tekton CI body (the hum/content-factory/stoa-blog test
 # pipelines, cnc-ci's test task); those need the PR webhook redelivered.
 #
+# The two private CI mirrors also carry fr and fr-config. Either can appear
+# first. Their named tips are repaired without grace or force, independently
+# of main/PR repair. Never send these repos to an unverified destination.
+#
 # Set DRY_RUN=1 on the push container to log the plan without pushing.
 #
 # Deliberately independent of the path it repairs: emptyDir only, no PVC, no
@@ -104,6 +108,34 @@ data:
     import urllib.request
     from dataclasses import dataclass
     from datetime import datetime, timedelta, timezone
+
+
+    PRIVATE_MIRRORS = {"derio-homelab/kid-laptops": 15, "agentic-stoa/second-brain": 8}
+    PLACEMENT_REFS = ("refs/heads/fr", "refs/heads/fr-config")
+
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+
+
+    def require_private(repo, destination):
+        """Neither an SSH listing nor a successful push proves privacy."""
+        if repo not in PRIVATE_MIRRORS or destination != repo:
+            raise ValueError("unexpected mirror identity")
+        token = os.environ.get("GITEA_TOKEN", "").strip()
+        if not token:
+            raise ValueError("missing Gitea read token")
+        url = f"http://gitea-http.gitea.svc:3000/api/v1/repos/{repo}"
+        request = urllib.request.Request(url, headers={"Authorization": "token " + token})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+        with opener.open(request, timeout=15) as response:
+            if response.status != 200:
+                raise ValueError("cannot verify Gitea repository")
+            info = json.load(response)
+        if (info.get("full_name") != repo or type(info.get("id")) is not int
+                or info["id"] != PRIVATE_MIRRORS[repo] or info.get("private") is not True):
+            raise ValueError("wrong or non-private Gitea repository")
 
 
     @dataclass(frozen=True)
@@ -231,6 +263,8 @@ data:
 
         def github_head(repo):
             try:
+                if f"refs/heads/{default_branch(repo)}" in PLACEMENT_REFS:
+                    raise ValueError("metadata cannot be the product default")
                 branch = _github(f"/repos/{repo}/branches/{default_branch(repo)}", token(repo))
                 return branch["commit"]["sha"], _ts(branch["commit"]["commit"]["committer"]["date"])
             except Exception as exc:  # one repo's failure must not stop the rest
@@ -268,6 +302,34 @@ data:
             now=datetime.now(timezone.utc),
             grace=grace,
         )
+        for repo in sorted(PRIVATE_MIRRORS.keys() & listed & set(main_repos)):
+            try:
+                # A successful empty listing means not yet created. A 404 can
+                # mean lost access and must never be treated as an empty list.
+                refs = _github(f"/repos/{repo}/git/matching-refs/heads/fr", token(repo))
+                if not isinstance(refs, list):
+                    raise ValueError("not a ref listing")
+                for entry in refs:
+                    ref = entry["ref"]
+                    if ref not in PLACEMENT_REFS:
+                        continue
+                    sha = entry["object"]["sha"]
+                    if entry["object"]["type"] != "commit" or not re.fullmatch(r"[a-f0-9]{40}", sha):
+                        raise ValueError("invalid metadata head")
+                    have = heads.get((repo, ref.removeprefix("refs/heads/")))
+                    if sha != have:
+                        drifts.append(Drift(repo, ref, ref, sha, have))
+            except Exception:
+                errors.append(f"{repo}: GitHub metadata refs unreadable")
+
+        # Last operation before handing the plan to push.sh. A failed
+        # identity check removes *every* transfer for that repo, not its peers.
+        for repo in sorted(PRIVATE_MIRRORS.keys() & listed):
+            try:
+                require_private(repo, repo)
+            except Exception:
+                errors.append(f"{repo}: private Gitea destination not verified")
+                drifts = [d for d in drifts if d.repo != repo]
         with open(f"{plan_dir}/plan.txt", "w") as fh:
             fh.write(format_plan(drifts))
         with open(f"{plan_dir}/errors.txt", "w") as fh:
@@ -278,7 +340,47 @@ data:
 
 
     if __name__ == "__main__":
-        main()
+        if sys.argv[1:] == ["--authorize"]:
+            try:
+                require_private(os.environ["SOURCE_REPO"], os.environ["DESTINATION_REPO"])
+            except Exception:
+                sys.exit("private Gitea destination not verified")
+        else:
+            main()
+
+  metadata.sh: |
+    #!/bin/sh
+    # Called by both the signed webhook and the scheduled repair. Never
+    # check out a tree, fetch a PR SHA, or accept an arbitrary refspec.
+    set -eu
+    repo=$1 ref=$2 want=$3 bare=$4
+    case "$ref" in
+      refs/heads/fr|refs/heads/fr-config) ;;
+      *) echo "unexpected metadata ref" >&2; exit 1 ;;
+    esac
+    git init -q --bare "$bare"
+    git -C "$bare" --config-env=http.extraHeader=GITHUB_HEADER fetch -q --no-tags \
+      "$GITHUB_GIT/$repo.git" "$ref"
+    unset GITHUB_HEADER
+    got=$(git -C "$bare" rev-parse --verify 'FETCH_HEAD^{commit}')
+    if [ "$got" != "$want" ]; then
+      echo "metadata source moved: $repo $ref" >&2
+      exit 1
+    fi
+    # Accept only placement roots. In particular neither .gitea/workflows
+    # nor Gitea's .github/workflows fallback can be supplied by a tip.
+    roots=$(git -C "$bare" ls-tree --name-only "$got")
+    [ -n "$roots" ] || exit 1
+    printf '%s\n' "$roots" | while IFS= read -r root; do
+      case "$ref:$root" in
+        refs/heads/fr:README.md|refs/heads/fr:features|refs/heads/fr:repo|refs/heads/fr-config:.fr) ;;
+        *) echo "unexpected metadata tree: $repo $ref" >&2; exit 1 ;;
+      esac
+    done
+    destination="$GITEA_SSH/$repo.git"
+    git -C "$bare" push -q "$destination" "$got:$ref"
+    actual=$(git ls-remote --exit-code "$destination" "$ref")
+    [ "$actual" = "$(printf '%s\t%s' "$got" "$ref")" ]
 
   push.sh: |
     #!/bin/sh
@@ -324,6 +426,18 @@ data:
         failed=$((failed + 1))
         continue
       fi
+      case "$dst" in
+        refs/heads/fr|refs/heads/fr-config)
+          if [ "$src" = "$dst" ] && GITHUB_HEADER="$auth" GITHUB_GIT="$GITHUB_GIT" GITEA_SSH="$GITEA_SSH" \
+              sh /scripts/metadata.sh "$repo" "$dst" "$want" "$bare"; then
+            echo "mirror-reconcile repaired $repo $dst $have -> $want"
+            repaired=$((repaired + 1))
+          else
+            echo "mirror-reconcile metadata-failed $repo $dst"
+            failed=$((failed + 1))
+          fi
+          continue ;;
+      esac
       if ! git -C "$bare" -c http.extraHeader="$auth" fetch -q \
           "$GITHUB_GIT/$repo.git" "+$src:refs/reconcile/src"; then
         echo "mirror-reconcile fetch-failed $repo $src"
@@ -457,6 +571,8 @@ spec:
                     derio-net/cluster-update-fr derio-net/presentation-craft
                     derio-net/runs-fr derio-net/willikins
                 - {name: GRACE_MINUTES, value: "10"}
+                - name: GITEA_TOKEN
+                  valueFrom: {secretKeyRef: {name: gitea-api-token, key: token, optional: true}}
                 - name: GITHUB_TOKEN
                   valueFrom: {secretKeyRef: {name: stoa-github-mirror, key: token, optional: true}}
                 # optional: a missing derio-homelab Secret must only blind

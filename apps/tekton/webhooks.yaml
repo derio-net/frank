@@ -168,7 +168,7 @@ webhooks:
     target: derio-homelab/kid-laptops
     listener: github-listener
     events: [push, pull_request]
-    serves: [derio-homelab-main-sync, derio-homelab-pr-sync]
+    serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-placement-sync]
     note: >-
       push + pull_request (frank#952): PR heads mirror to Gitea as sync-pr-<N>,
       same-repo PRs only, so Gitea Actions can run on them. Tekton's
@@ -293,7 +293,7 @@ webhooks:
     target: agentic-stoa/second-brain
     listener: github-listener
     events: [push, pull_request]
-    serves: [agentic-stoa-second-brain-pr, agentic-stoa-main-sync]
+    serves: [agentic-stoa-second-brain-pr, agentic-stoa-main-sync, second-brain-placement-sync]
 
   - forge: github
     scope: repo
