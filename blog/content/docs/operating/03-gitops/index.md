@@ -328,4 +328,4 @@ The companion posts cover the building (how the App-of-Apps is structured) and t
 - [ArgoCD Drift Detective]({{< relref "/docs/operating/23-argocd-drift-detective" >}}) — Deep-dive drift classification taxonomy
 - [Frank Gotchas — ArgoCD](https://github.com/derio-net/frank/blob/main/docs/runbooks/frank-gotchas/argocd.md) — Frank-specific ArgoCD failure playbooks
 - [Frank ArgoCD Workflow](https://github.com/derio-net/frank/blob/main/agents/rules/frank-argocd.md) — Add-a-new-app workflow and self-heal suspend pattern
-- [Cluster Status Drift Incident](https://github.com/derio-net/frank/blob/main/docs/fr/debugging/2026-07-06-cluster-status-drift.md) — Controller-normalized fields and the `ignoreDifferences` fixes
+- [Cluster Status Drift Incident](https://github.com/derio-net/frank/blob/0883dce3ca846f9c7e592832465d8b304fccd9a1/docs/fr/debugging/2026-07-06-cluster-status-drift.md) — Controller-normalized fields and the `ignoreDifferences` fixes
