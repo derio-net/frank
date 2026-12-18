@@ -381,6 +381,23 @@ the old binding or template and no old runs remain in flight in `kid-laptops-ci`
 Argo CD may report the unused objects as requiring pruning. Check the actual
 listener rollout and affected resources; do not enable automatic pruning.
 
+`kid-laptops-main-ci` on `github-listener` now runs independently of the
+private Gitea mirror. Only the signed GitHub main push supplies the revision.
+The GitHub URL is fixed. The Pipeline, its Tasks and checkout must all use
+that revision and the repository-only `kid-laptops-github-reader`. Gitea
+Actions and its status bridge still decide PR checks.
+
+For rotation, check the `Ready` conditions and `status.refreshTime` of
+`kid-laptops-github-reader` in `tekton-pipelines` (30-minute mint) and
+`kid-laptops-ci` (2-minute copy). Check `kid-laptops-reader-sync` SecretStore
+readiness in `kid-laptops-ci`. A successful mirror job does not test this
+reader. Verify fresh resolution and clone after a refresh, allowing for the
+resolver's five-minute credential cache. Check the PipelineRun's resolved
+revision and checkout result against the signed SHA without printing Secrets.
+If delivery needs repeating, freeze main and compare the original main
+push's `after` with the current GitHub head immediately before redelivery.
+Do not replay superseded events: the same hook also starts the mirror.
+
 ## The generic gitea-push trigger is an exclusion list, so new triggers double-fire (2026-07-26)
 
 **Symptom.** A repo gets its own trigger on `gitea-listener`. Its pipeline runs
