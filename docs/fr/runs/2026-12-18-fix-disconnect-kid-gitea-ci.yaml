@@ -3,7 +3,7 @@ run: 2026-12-18-fix-disconnect-kid-gitea-ci
 workflow: fr-debugging@1
 branch: fix/disconnect-kid-gitea-ci
 started: '2026-12-18T22:08:02+00:00'
-cursor: review
+cursor: deliver
 steps:
   debug:
     state: done
@@ -17,12 +17,19 @@ steps:
           returned: '2026-12-18T22:11:34+00:00'
           outcome: done
   review:
-    state: running
-    at: '2026-12-18T22:11:37+00:00'
+    state: done
+    at: '2026-12-18T22:14:56+00:00'
     units:
       step/review:
         attempts:
         - dispatched: '2026-12-18T22:11:37+00:00'
+          returned: '2026-12-18T22:14:56+00:00'
+          outcome: done
+        evidence:
+          review: disconnect-review
+          reviewer: DisconnectReview
+          findings: disconnect,d-r1
+          unobserved: reviewer,reviewer-return
   deliver:
     state: pending
 fr_version: 9.5.0
