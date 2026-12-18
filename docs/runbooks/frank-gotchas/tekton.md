@@ -368,21 +368,18 @@ $ kubectl -n tekton-pipelines-resolvers get cm resolvers-feature-flags -o jsonpa
  "enable-git-resolver":"true","enable-hub-resolver":"true"}
 ```
 
-**The real constraint, once you know it works.** The git resolver has two
-modes, and only one of them can authenticate:
+**Private checkouts.** Keep the `derio-homelab/kid-laptops` mirror private.
+The old Gitea push listener depended on anonymous resolution and is retired.
+Receiving a push or passing a mirror delivery check does not prove that the
+Pipeline and its Tasks can read the repository. Never attach credentials to
+a URL from a webhook. Tekton v1.6 supports a namespaced `gitToken` and
+`gitTokenKey` in URL mode; use a fixed, trusted HTTPS origin and a reader
+limited to the one repository. No global resolver change is needed.
 
-- **URL mode** (`url` + `revision` + `pathInRepo`) does a plain anonymous
-  clone. There is no token parameter. Embedding credentials in the URL is the
-  only option, and a TriggerTemplate cannot inject a Secret into a param value.
-- **SCM-API mode** (`org` + `repo` + `pathInRepo` + `token`) authenticates, but
-  `scm-type` and `server-url` are **global** in `git-resolver-config` — changing
-  them affects every resolver consumer on the cluster.
-
-So a pipeline resolved from a private Gitea repo in URL mode cannot work. For
-`derio-homelab/kid-laptops` the mirror repo is created **public inside Gitea**
-(LAN-only, no ingress, no public DNS) rather than switching a cluster-global
-setting for one consumer. The trade-off is real and deliberate: a repo private
-on GitHub is readable by anything on the LAN that can reach Gitea.
+Before provisioning a reader, verify the live Gitea listener no longer names
+the old binding or template and no old runs remain in flight in `kid-laptops-ci`.
+Argo CD may report the unused objects as requiring pruning. Check the actual
+listener rollout and affected resources; do not enable automatic pruning.
 
 ## The generic gitea-push trigger is an exclusion list, so new triggers double-fire (2026-07-26)
 
