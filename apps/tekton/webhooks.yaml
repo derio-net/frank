@@ -105,8 +105,8 @@ webhooks:
       github-preferred homelab mirrors and kid-laptops to GitHub, written with
       the derio-homelab token. kid-laptops' Gitea Actions statuses are
       forwarded by design: it is gitea-only, so its Gitea results belong on
-      GitHub (Tekton's own tekton* contexts are still filtered out). The existing kid-laptops repo hook (push) is a
-      different path and stays. Created by manual-op
+      GitHub (Tekton's own tekton* contexts are still filtered out). Retain
+      this status hook, not the retired kid-laptops push hook. Created by manual-op
       cicd-derio-net-gitea-org alongside the derio-net one.
 
   - forge: gitea
