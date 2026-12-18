@@ -9,6 +9,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts import fr_inputs
+
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "apps/cluster-update-fr"
 MAN = APP / "manifests"
@@ -530,7 +532,7 @@ def test_the_console_repo_is_mirrored_bridged_and_declared_trigger_first():
 # ------------------------------------------------------------------ p4-sec-1: what protects main
 
 
-PLAN = ROOT / "docs/fr/plans/2026-10-31--life--update-security-lifecycle"
+PLAN = "2026-10-31--life--update-security-lifecycle"
 
 
 def test_session_app_comment_does_not_claim_a_control_that_is_not_in_git():
@@ -541,13 +543,13 @@ def test_session_app_comment_does_not_claim_a_control_that_is_not_in_git():
 
 
 def test_phase_7_creates_the_main_ruleset_with_the_console_only_check():
-    plan = yaml.safe_load((PLAN / "07.yaml").read_text())
+    plan = yaml.safe_load(fr_inputs.text("plan", PLAN, "07.yaml"))
     steps = {s["id"]: s["text"] for t in plan["tasks"] for s in t["steps"]}
     text = steps["P7.T1.S6"]
     for needle in ("main", "cluster-update/approved", "console App", "force", "deletion", "session App"):
         assert needle in text, needle
     assert "P7.T1.S6" in plan["state"]["steps"]
-    prose = (PLAN / "_prose.md").read_text()
+    prose = fr_inputs.text("plan", PLAN, "_prose.md")
     assert "id: life-main-ruleset" in prose
 
 
@@ -672,7 +674,7 @@ def test_an_omni_status_sidecar_writes_the_file_the_console_reads():
 
 
 def _blocks():
-    text = (PLAN / "_prose.md").read_text()
+    text = fr_inputs.text("plan", PLAN, "_prose.md")
     out = {}
     for m in re.finditer(r"```yaml\n# manual-operation\n(.*?)```", text, re.S):
         d = yaml.safe_load(m.group(1))
@@ -699,7 +701,7 @@ def test_phase_7_carries_every_manual_step_this_phase_creates():
                 "life-admission-dry-run", "life-main-ruleset"):
         assert bid in blocks, bid
         assert blocks[bid]["status"] == "pending" and blocks[bid]["verify"]
-    plan = yaml.safe_load((PLAN / "07.yaml").read_text())
+    plan = yaml.safe_load(fr_inputs.text("plan", PLAN, "07.yaml"))
     ids = {s["id"] for t in plan["tasks"] for s in t["steps"]}
     assert ids <= set(plan["state"]["steps"]) and len(ids) == len(plan["state"]["steps"])
     text = " ".join(s["text"] for t in plan["tasks"] for s in t["steps"])
@@ -717,7 +719,7 @@ def test_console_app_can_read_checks_and_rerun_jobs():
     perms = {g["metadata"]["name"]: g["spec"]["generator"]["githubAccessTokenSpec"]["permissions"]
              for g in of_kind("ClusterGenerator")}["github-app-cluster-update-console"]
     assert perms["checks"] == "read" and perms["actions"] == "write"
-    plan = yaml.safe_load((PLAN / "07.yaml").read_text())
+    plan = yaml.safe_load(fr_inputs.text("plan", PLAN, "07.yaml"))
     s2 = next(s["text"] for t_ in plan["tasks"] for s in t_["steps"] if s["id"] == "P7.T1.S3")
     for needle in ("checks:read", "actions:read", "actions:write"):
         assert needle in s2, needle
@@ -725,7 +727,7 @@ def test_console_app_can_read_checks_and_rerun_jobs():
 
 def test_phase_7_gates_session_credentials_on_removing_ai_agent_cluster_admin():
     """Operator decision 2026-11-12: no session credential before frank#912 closes."""
-    plan = yaml.safe_load((PLAN / "07.yaml").read_text())
+    plan = yaml.safe_load(fr_inputs.text("plan", PLAN, "07.yaml"))
     first = plan["tasks"][0]["steps"][0]
     assert first["id"] == "P7.T1.S1"
     for needle in ("derio-net/frank#912", "secure-agent-pod-cluster-admin", "authentik-root-agents",
