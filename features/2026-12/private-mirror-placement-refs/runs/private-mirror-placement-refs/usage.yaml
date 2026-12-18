@@ -1,0 +1,12 @@
+schema_version: 2
+run: 2026-12-18-fix-private-mirror-placement-refs
+captures:
+- host: h-54adb6a2
+  harness: unknown
+  mode: host-worktree
+  captured_at: '2026-12-18T22:02:30+00:00'
+  at:
+  - deliver
+  sessions:
+  - session: ''
+    unavailable: no session found
