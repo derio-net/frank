@@ -43,7 +43,15 @@ spec:
     - name: ssh-creds
       description: "stoa-bot SSH private key for pushing to Gitea (mount stoa-bot-ssh-key Secret here)"
   tasks:
+    - name: verify-private
+      when:
+        - {input: "$(params.github-repo)", operator: in, values: [agentic-stoa/second-brain]}
+      taskRef: {kind: Task, name: verify-private-mirror}
+      params:
+        - {name: source, value: "$(params.github-repo)"}
+        - {name: destination, value: "$(params.gitea-repo)"}
     - name: pull-and-push
+      runAfter: [verify-private]
       workspaces:
         - name: source
           workspace: source
@@ -93,6 +101,13 @@ spec:
             script: |
               #!/bin/sh
               set -eu
+              # Metadata has a separate, fast-forward-only pipeline.
+              case "$(params.ref-to)" in
+                refs/heads/fr|refs/heads/fr-config) exit 1 ;;
+              esac
+              if [ "$(params.gitea-repo)" = agentic-stoa/second-brain ]; then
+                [ "$(params.github-repo)" = "$(params.gitea-repo)" ] || exit 1
+              fi
 
               # SSH setup: copy the stoa-bot key from the workspace to ~/.ssh/id_rsa.
               # Disable strict host key checking via GIT_SSH_COMMAND env var

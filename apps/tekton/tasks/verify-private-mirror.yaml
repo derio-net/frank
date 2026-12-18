@@ -1,0 +1,33 @@
+# The only webhook step with a Gitea API credential. No source or SSH workspace.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: verify-private-mirror
+  namespace: tekton-pipelines
+spec:
+  params:
+    - {name: source, type: string}
+    - {name: destination, type: string}
+  volumes:
+    - name: scripts
+      configMap: {name: mirror-reconcile-scripts}
+  steps:
+    - name: verify
+      image: python:3.13.18-slim
+      command: [python3, /scripts/plan.py, --authorize]
+      env:
+        - {name: SOURCE_REPO, value: "$(params.source)"}
+        - {name: DESTINATION_REPO, value: "$(params.destination)"}
+        - name: GITEA_TOKEN
+          valueFrom: {secretKeyRef: {name: gitea-api-token, key: token}}
+      volumeMounts:
+        - {name: scripts, mountPath: /scripts, readOnly: true}
+      computeResources:
+        requests: {cpu: 20m, memory: 64Mi}
+        limits: {memory: 256Mi}
+      securityContext:
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        runAsUser: 65534
+        capabilities: {drop: ["ALL"]}
+        seccompProfile: {type: RuntimeDefault}
