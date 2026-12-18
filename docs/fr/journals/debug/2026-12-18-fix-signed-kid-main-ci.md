@@ -10,3 +10,8 @@ A main push reaches the mirror, then the main-only Tekton listener. The runner m
 ### anonymous-source · root-cause · The PipelineRun used the mirror delivery as checkout authority
 
 The old second hop passed a webhook-supplied clone URL directly to a resolver without credentials. Supplying a reader there would trust the wrong origin. Use the existing signed GitHub main delivery with a fixed source; keep mirroring and the Gitea Actions status path independent.
+
+<!-- fr:journal kind=finding scope=debug id=signed-main-only created=2026-12-18T22:31:14+00:00 state=fixed -->
+### signed-main-only · finding [fixed] · Use trusted GitHub delivery and a rotating single-repository reader
+
+Resolve the new template at signed main body.after only. All resolver and checkout URLs are fixed to the GitHub repository. The reader installation token has only contents and metadata read for this project. The issuer refreshes every 30 minutes and the namespaced copy every 2 minutes. Only its sync account can get the named source Secret through the new Role. The 327 focused checks passed in isolation, including wrong identity, deleted pushes, unrelated refs, forged SHA shapes, prior mirror behavior and unchanged RBAC. A separate local Helm/Sprig run rendered two synthetic generations and rejected absent and empty input. This is not a live rotation claim.
