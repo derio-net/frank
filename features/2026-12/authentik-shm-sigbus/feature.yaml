@@ -1,6 +1,8 @@
 fr_schema: 1
 branch: fix/authentik-shm-sigbus
 base: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+heads:
+- 8a2a41055b48583d2334d5f807073072f4241d50
 formerly:
   features:
   - fix__authentik-shm-sigbus
