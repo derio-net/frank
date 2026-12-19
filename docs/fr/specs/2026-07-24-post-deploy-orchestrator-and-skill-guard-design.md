@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # Spec — Post-Deploy Orchestrator Skill + Cross-Agent Skill-Registration Guard
 

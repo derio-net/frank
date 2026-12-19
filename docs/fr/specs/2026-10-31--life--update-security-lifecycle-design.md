@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # Update & Security Lifecycle — Design
 
@@ -466,7 +466,7 @@ PVC — only `emptyDir`); the scrubbed transcript and outcome go to History.
 ## Verification
 
 strategy: live
-gate: devops
+gate: ops-post
 
 - life-inventory-complete: live — declared vs running needs the live clusters and Omni; CI checks only the declarations
 - life-every-version-pinned: live — CI proves git is pinned; only the live clusters prove nothing runs an unpinned image

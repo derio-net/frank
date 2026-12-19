@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-18-fix-signed-kid-main-ci
 
 <!-- fr:journal kind=repro scope=debug id=initial-resolution created=2026-12-18T22:04:07+00:00 -->

@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # Paperclip fresh start — wipe, pure upstream v2026.916.1, pause the companies mirror
 

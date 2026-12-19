@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-11-15--cicd--kid-laptops-mirror-pr-heads
 
 <!-- fr:journal kind=decision scope=plan id=plan-one-agentic-phase created=2026-11-15T06:14:04+00:00 -->

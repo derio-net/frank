@@ -1,0 +1,20 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-06-06--orch--hermes-context-survival
+repo: derio-net/frank
+rows:
+  - id: orch-hermes-context-survival
+    capability: Agent shells
+    acceptance: In a live Hermes session, an operator can read a long document and ask
+      a follow-up that depends on the opening request without losing context to truncation.
+    origin:
+    - spec:2026-06-06--orch--hermes-context-survival
+    levels: {}
+    status: walk-owed
+    notes: The archived Test Plan calls for operator verification after deployment.
+      No walk is attested by this backfill.
+    verify: live

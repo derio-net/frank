@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # gpu-1 USB 2.5G NIC Replacement Design
 

@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # OVMS pool watchdog — measure activity, not CPU; and never restart in a loop
 

@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-10-31--life--update-security-lifecycle
 
 <!-- fr:journal kind=discovery scope=spec id=brief created=2026-10-31T09:13:40+00:00 input=true -->
@@ -220,23 +220,23 @@ The exit when spec-review resolved; `fr verification set` and `deliver` compare 
 
 ```yaml
 row_gates:
-  life-automerge-and-batch: devops
-  life-ci-recovery: devops
-  life-clean-failure-state: devops
-  life-console-acts-via-forges: devops
-  life-disposable-session: devops
-  life-done-means-verified: devops
-  life-every-dep-has-path: devops
-  life-every-version-pinned: devops
-  life-grafana-trend: devops
-  life-inventory-complete: devops
-  life-no-credential-leak: devops
-  life-os-tracks: devops
-  life-rollback-and-rollouts: devops
-  life-session-idempotent: devops
-  life-telegram-quiet-alarm: devops
-  life-vulns-jump-queue: devops
-  life-working-at-handover: devops
+  life-automerge-and-batch: ops-post
+  life-ci-recovery: ops-post
+  life-clean-failure-state: ops-post
+  life-console-acts-via-forges: ops-post
+  life-disposable-session: ops-post
+  life-done-means-verified: ops-post
+  life-every-dep-has-path: ops-post
+  life-every-version-pinned: ops-post
+  life-grafana-trend: ops-post
+  life-inventory-complete: ops-post
+  life-no-credential-leak: ops-post
+  life-os-tracks: ops-post
+  life-rollback-and-rollouts: ops-post
+  life-session-idempotent: ops-post
+  life-telegram-quiet-alarm: ops-post
+  life-vulns-jump-queue: ops-post
+  life-working-at-handover: ops-post
 row_kinds:
   life-automerge-and-batch: live
   life-ci-recovery: live
@@ -255,7 +255,7 @@ row_kinds:
   life-telegram-quiet-alarm: live
   life-vulns-jump-queue: live
   life-working-at-handover: live
-run_gate: devops
+run_gate: ops-post
 run_kind: live
 ```
 

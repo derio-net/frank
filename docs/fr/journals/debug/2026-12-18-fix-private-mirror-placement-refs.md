@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-18-fix-private-mirror-placement-refs
 
 <!-- fr:journal kind=repro scope=debug id=mirror-missing created=2026-12-18T21:19:46+00:00 -->

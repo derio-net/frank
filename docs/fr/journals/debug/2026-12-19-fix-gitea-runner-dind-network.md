@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-19-fix-gitea-runner-dind-network
 
 <!-- fr:journal kind=repro scope=debug id=tls-stall-bridge created=2026-12-19T07:59:45+00:00 -->
