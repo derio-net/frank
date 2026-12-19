@@ -1,0 +1,57 @@
+schema_version: 12
+run: 2026-11-29-fix-gitea-frank-mirror-commit-graph
+workflow: fr-debugging@1
+branch: fix/gitea-frank-mirror-commit-graph
+started: '2026-11-29T10:38:53+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-11-29T10:51:44+00:00'
+    emitted:
+      debug: docs/superpowers/journals/debug/2026-11-29-gitea-frank-mirror-commit-graph.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-11-29T10:51:37+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-11-29T10:51:44+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-11-29T10:56:04+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-11-29T10:51:46+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-11-29T10:56:04+00:00'
+          outcome: done
+        evidence:
+          review: review-1
+          reviewer: a6e212545a5f07311
+          findings: b307cf5e003d,d-r1,d-r2,d-r3,d-r4
+  deliver:
+    state: done
+    at: '2026-11-29T11:11:18+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1034
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-11-29T10:56:06+00:00'
+          harness: claude-code
+          model: claude-sonnet-5-5
+          session: 13f41bc0-bbfb-4070-be75-885bec891d53
+          returned: '2026-11-29T11:10:56+00:00'
+          outcome: done
+        evidence:
+          tests: ci:785e1aea0ca41e3882fd652117936880b31a0d3c+3a860c4814abcc0f65ab5c3fc5d6cde1e196bdcf;tree=e26beca88cc1b4315175dfb9d57775e950d3224b85331c6b6a57a2e19e237b03
+          docs: none
+          settle: fix/fix:clean/green@785e1aea0ca41e3882fd652117936880b31a0d3c
+fr_version: 9.1.0rc9
+pr: https://github.com/derio-net/frank/pull/1034
