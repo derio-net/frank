@@ -1,3 +1,0 @@
-# Required CI checks that fr accepts as test evidence (`tests: ci`).
-# `tripwires` (Repo Tripwires) runs `pytest scripts/tests/` on every PR.
-gate_checks: [tripwires]
