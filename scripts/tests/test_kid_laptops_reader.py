@@ -39,7 +39,12 @@ def test_reader_is_narrowed_before_crossing_namespaces():
     assert copy["target"]["name"] == READER
     assert copy["target"]["deletionPolicy"] == "Delete"
     assert "dataFrom" not in copy
-    assert copy["data"] == [{"secretKey": "token", "remoteRef": {"key": READER, "property": "token"}}]
+    # Argo owns `data` as one atomic list, so ESO's defaulted remoteRef fields
+    # must be declared or the live object never matches (permanent OutOfSync).
+    assert copy["data"] == [{"secretKey": "token", "remoteRef": {
+        "key": READER, "property": "token",
+        "conversionStrategy": "Default", "decodingStrategy": "None", "metadataPolicy": "None",
+    }}]
 
 
 def test_reader_gets_one_named_secret_and_no_task_account_has_its_role():
