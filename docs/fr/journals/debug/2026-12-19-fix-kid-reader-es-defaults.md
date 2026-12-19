@@ -5,3 +5,8 @@
 ### es-outofsync · repro · Argo reports the kid reader copy OutOfSync after #1054
 
 tekton-extras shows ExternalSecret kid-laptops-ci/kid-laptops-github-reader OutOfSync while Ready. A server-side dry-run diff of the desired object against live shows no spec change.
+
+<!-- fr:journal kind=root-cause scope=debug id=atomic-defaults created=2026-12-19T10:01:37+00:00 -->
+### atomic-defaults · root-cause · ESO defaults land inside an Argo-owned atomic list
+
+argocd-controller owns spec.data as one atomic list. ESO defaults remoteRef.conversionStrategy, decodingStrategy and metadataPolicy into it. This app uses Argo client-side diff, so the live list never equals the desired one. The other ExternalSecrets with data[].remoteRef in apps/tekton/manifests declare the three defaults and stay Synced.
