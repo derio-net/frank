@@ -1,0 +1,10 @@
+fr_schema: 1
+base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+heads:
+- cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+formerly:
+  features:
+  - 2026-06-15-gpu-comfyui-ltx23-dev
+  spec: 2026-06-15-gpu-comfyui-ltx23-dev
+  plans:
+    gpu-comfyui-ltx23-dev: 2026-06-15-gpu-comfyui-ltx23-dev
