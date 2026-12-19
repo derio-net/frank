@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # K8s-Native Agentic Runs — Design
 

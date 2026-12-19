@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-06-21--obs--crowdsec-ban-canary
 
 <!-- fr:journal kind=owed scope=plan id=manual-phase-5 created=2026-11-02T22:01:30+00:00 phase=5 -->

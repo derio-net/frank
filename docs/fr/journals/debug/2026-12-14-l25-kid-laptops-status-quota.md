@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-14-l25-kid-laptops-status-quota
 
 <!-- fr:journal kind=repro scope=debug id=repro created=2026-12-14T21:18:22+00:00 -->

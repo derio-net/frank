@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-11-15--cicd--kid-laptops-mirror-pr-heads
 
 <!-- fr:journal kind=discovery scope=spec id=operator-brief created=2026-11-15T06:04:01+00:00 input=true -->
@@ -209,14 +209,14 @@ The exit when spec-review resolved; `fr verification set` and `deliver` compare 
 
 ```yaml
 row_gates:
-  kid-laptops-main-sync-healthy: devops
-  kid-laptops-pr-heads-mirrored: devops
-  mirror-repair-alert: devops
+  kid-laptops-main-sync-healthy: ops-post
+  kid-laptops-pr-heads-mirrored: ops-post
+  mirror-repair-alert: ops-post
 row_kinds:
   kid-laptops-main-sync-healthy: live
   kid-laptops-pr-heads-mirrored: live
   mirror-repair-alert: live
-run_gate: devops
+run_gate: ops-post
 run_kind: live
 ```
 

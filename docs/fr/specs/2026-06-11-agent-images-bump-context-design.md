@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # Spec — Enrich the agent-images bump PR body with upstream context
 

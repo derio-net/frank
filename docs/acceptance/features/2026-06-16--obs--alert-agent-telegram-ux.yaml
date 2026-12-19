@@ -1,0 +1,20 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-06-16--obs--alert-agent-telegram-ux
+repo: derio-net/frank
+rows:
+  - id: obs-telegram-cold-start-commands
+    capability: Frank alert triage
+    acceptance: A Telegram user receives a real answer after a cold start, a default-window
+      summary from the bare edge-traffic command and immediate help.
+    origin:
+    - spec:2026-06-16--obs--alert-agent-telegram-ux
+    levels: {}
+    status: walk-owed
+    notes: The archived Test Plan calls for operator verification after deployment.
+      No walk is attested by this backfill.
+    verify: live

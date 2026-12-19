@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # RustDesk Relay Server on Frank — Design Spec
 

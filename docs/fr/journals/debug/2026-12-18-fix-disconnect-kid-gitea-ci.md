@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-18-fix-disconnect-kid-gitea-ci
 
 <!-- fr:journal kind=repro scope=debug id=unsigned-delivery created=2026-12-18T22:08:23+00:00 -->

@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # kid-laptops mirror: PR heads, a repair alert, and the pull-sync that "never succeeded"
 
@@ -155,7 +155,7 @@ in this spec's Findings.
 ## Verification
 
 strategy: live
-gate: devops
+gate: ops-post
 
 - kid-laptops-pr-heads-mirrored: live — needs a real kid-laptops PR push through the live GitHub webhook, which exists only after the post-merge manual op.
 - mirror-repair-alert: live — the rule evaluates only inside the running Grafana against VictoriaLogs; CI proves its structure.

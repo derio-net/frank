@@ -1,4 +1,4 @@
-<!-- fr:journal-schema=5 -->
+<!-- fr:journal-schema=6 -->
 # Journal: 2026-12-19-fix-kid-reader-es-defaults
 
 <!-- fr:journal kind=repro scope=debug id=es-outofsync created=2026-12-19T10:01:25+00:00 -->

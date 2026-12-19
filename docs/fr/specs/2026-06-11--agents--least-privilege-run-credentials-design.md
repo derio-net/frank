@@ -1,5 +1,5 @@
 ---
-fr_schema: 3
+fr_schema: 4
 ---
 # Least-Privilege Run Credentials — Design (Seed)
 

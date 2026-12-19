@@ -1,0 +1,20 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-06-06--infer--litellm-amd64-affinity-closeouts
+repo: derio-net/frank
+rows:
+  - id: infer-litellm-amd64-rollout
+    capability: LiteLLM scheduling
+    acceptance: An operator can promote a LiteLLM rollout to Healthy with the canary,
+      replicas and migration job running on amd64 nodes.
+    origin:
+    - spec:2026-06-06--infer--litellm-amd64-affinity-closeouts
+    levels: {}
+    status: walk-owed
+    notes: Verify rollout health and pod placement during a live sync. No walk is attested
+      by this backfill.
+    verify: live
