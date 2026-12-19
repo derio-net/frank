@@ -1,0 +1,14 @@
+schema_version: 13
+run: 2026-12-19-fix-kid-reader-es-defaults
+workflow: fr-debugging@1
+branch: fix/kid-reader-es-defaults
+started: '2026-12-19T09:56:50+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 9.5.0
