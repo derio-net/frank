@@ -149,7 +149,7 @@ spec:
         # spec.backendversion) by atomic rename. Pinned to the same image and digest as
         # SESSION_IMAGE in console.env (agent-images@1f893195): one pin, bumped together.
         - name: omni-status
-          image: ghcr.io/derio-net/upgrade-session:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:70d1092f8f7ab773a84fd48bcee6a74437e7f130f9213b300cc36ccfef516fe4
+          image: ghcr.io/derio-net/upgrade-session:3ceed108419a911abfc16fe9da26f9a9216a392b@sha256:130930ce6279075757ea5fb6679c6a2e1b52a06da542648a83968d89ca27a348
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
