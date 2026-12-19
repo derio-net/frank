@@ -1,0 +1,18 @@
+fr_schema: 1
+branch: fix/disconnect-kid-gitea-ci
+base: 2e9cc51f02231c65909998ba0b3cfc949116b7b2
+heads:
+- 8a80a144c00165461a46520b16853e7d69fe5d36
+formerly:
+  features:
+  - fix__disconnect-kid-gitea-ci
+  - debug-2026-12-18-fix-disconnect-kid-gitea-ci
+  runs:
+    disconnect-kid-gitea-ci: 2026-12-18-fix-disconnect-kid-gitea-ci
+  debug:
+    fix-disconnect-kid-gitea-ci: 2026-12-18-fix-disconnect-kid-gitea-ci
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
