@@ -1,0 +1,20 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-07-04--repo--frank-series-index-adoption
+repo: derio-net/frank
+rows:
+  - id: blog-series-index-navigation
+    capability: blog
+    acceptance: Readers can follow the ordered Building and Operating cards on the published
+      blog and identify the same layers on both roadmaps in light and dark modes.
+    origin:
+    - spec:2026-07-04--repo--frank-series-index-adoption
+    levels: {}
+    status: walk-owed
+    notes: Check links, ordering, layer labels and colors on both deployed sites. No
+      walk is attested by this backfill.
+    verify: live
