@@ -1,0 +1,12 @@
+schema_version: 2
+run: 2026-12-19-fix-kid-reader-es-defaults
+captures:
+- host: h-fb4b3d85
+  harness: unknown
+  mode: host-worktree
+  captured_at: '2026-12-19T10:18:53+00:00'
+  at:
+  - deliver
+  sessions:
+  - session: ''
+    unavailable: no session found
