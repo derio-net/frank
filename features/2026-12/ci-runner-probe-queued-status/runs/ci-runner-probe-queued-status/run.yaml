@@ -3,7 +3,7 @@ run: 2026-12-ci-runner-probe-queued-status
 workflow: fr-debugging@1
 branch: fix/ci-runner-probe-queued-status
 started: '2026-12-19T19:54:46+00:00'
-cursor: review
+cursor: deliver
 steps:
   debug:
     state: done
@@ -19,8 +19,8 @@ steps:
           returned: '2026-12-19T20:22:03+00:00'
           outcome: done
   review:
-    state: running
-    at: '2026-12-19T20:22:35+00:00'
+    state: done
+    at: '2026-12-19T20:24:27+00:00'
     units:
       step/review:
         attempts:
@@ -32,6 +32,12 @@ steps:
         - dispatched: '2026-12-19T20:22:35+00:00'
           harness: omp
           session: 01a28fce-7d42-74d1-a39a-f936d0d78e3e
+          returned: '2026-12-19T20:24:27+00:00'
+          outcome: done
+        evidence:
+          review: review-1
+          reviewer: ProbeFixReview
+          findings: fix-queued-filter,d-r1
   deliver:
     state: pending
 fr_version: 10.1.1
