@@ -38,3 +38,4 @@ steps:
         attempts:
         - dispatched: '2026-12-19T10:03:41+00:00'
 fr_version: 9.5.0
+pr: https://github.com/derio-net/frank/pull/1056
