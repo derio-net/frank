@@ -15,3 +15,15 @@ Ruled out: runner online, busy, claiming a task every 1–2 min (capacity 2); no
 ### root-cause · root-cause · The probe queries ?status=waiting, which Gitea maps to Blocked (waiting on needs), not queued
 
 Gitea 1.25.4 `routers/api/v1/shared/action.go` `convertToInternal` uses GitHub semantics: `pending|waiting|requested|action_required` → `StatusBlocked`; `queued` → `StatusWaiting`. `GiteaClient.list_admin_waiting_jobs` (apps/ci-budget/files/forges.py) requests `/admin/actions/jobs?status=waiting`, so `runner_probe` ages fan-in jobs blocked on their `needs` from creation. Any multi-job workflow running >35 min (kid-laptops `molecule` needs 14 per-role jobs) trips the 15-min threshold for the whole 20-min window, and a real runner backlog (status 5) is invisible. Secondary: job 11082 stayed Blocked 14h after all needs finished (a Gitea-side orphan); run #2732 cancelled by the operator request.
+
+<!-- fr:journal kind=finding scope=debug id=fix-queued-filter created=2026-12-19T20:22:02+00:00 state=fixed -->
+### fix-queued-filter · finding [fixed] · Probe lists jobs with status=queued (waiting for a runner) instead of status=waiting (blocked on needs)
+
+`GiteaClient.list_admin_waiting_jobs` → `list_admin_queued_jobs`, URL `/admin/actions/jobs?status=queued`
+(apps/ci-budget/files/forges.py); watcher.py calls it. Failing tests first: `JOBS_URL`, the client test and
+`test_main_logs_one_probe_line_when_the_probe_token_is_set` pinned `status=queued` and went red (3 failed),
+then green after the change (scripts/tests/test_ci_budget_watcher.py + test_ci_runner_alerts.py: 91 passed).
+Live check with the probe token: `status=queued` returned three kid-laptops jobs with status `queued`;
+`status=waiting` returned only the blocked `molecule` fan-in job. Log line and alert rule unchanged.
+Caveat documented in `runner_probe`: `created_at` is job creation, so a fan-in job enters the queue already
+aged; the alert's every-probe-for-20m window is what prevents a page on a briefly-queued job.
