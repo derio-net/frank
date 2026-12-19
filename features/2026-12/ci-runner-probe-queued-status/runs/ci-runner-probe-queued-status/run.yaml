@@ -39,13 +39,21 @@ steps:
           reviewer: ProbeFixReview
           findings: fix-queued-filter,d-r1
   deliver:
-    state: running
-    at: '2026-12-19T20:24:38+00:00'
+    state: done
+    at: '2026-12-19T21:24:12+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1059
     units:
       step/deliver:
         attempts:
         - dispatched: '2026-12-19T20:24:38+00:00'
           harness: omp
           session: 01a28fce-7d42-74d1-a39a-f936d0d78e3e
+          returned: '2026-12-19T21:23:33+00:00'
+          outcome: done
+        evidence:
+          tests: ci:dd201f71a45ce3c3e3659a7206848b61ca90598f+f43294b862ee9cc11071aaa0a4d00bb9f38c9cdc;tree=5ded24eec18e8dcd1db190328701ffadca010cc0133900af0712be4c5a203246
+          docs: none
+          settle: fix/fix:clean/green@dd201f71a45ce3c3e3659a7206848b61ca90598f
 fr_version: 10.1.1
 pr: https://github.com/derio-net/frank/pull/1059
