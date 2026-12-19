@@ -17,15 +17,10 @@ from pathlib import Path
 
 import yaml
 
+from scripts.fr_inputs import text
+
 REPO = Path(__file__).resolve().parents[2]
-# The plan is archived to docs/fr/implemented/ once the run closes out,
-# so resolve it in either place (the archive broke a hard-coded path in frank#1027).
 _PLAN = "2026-11-16--infer--speech-service"
-OPS = next(
-    (p for p in (REPO / f"docs/fr/plans/{_PLAN}/ops.yaml",
-                 REPO / f"docs/fr/implemented/plans/{_PLAN}/ops.yaml") if p.is_file()),
-    REPO / f"docs/fr/plans/{_PLAN}/ops.yaml",
-)
 OPS_PROFILE = REPO / ".devcontainer/ops/devcontainer.json"
 CHECK_SCRIPT = REPO / "scripts/ghcr-tag-pullable.sh"
 
@@ -39,7 +34,7 @@ PRINT_ONLY = {"echo", "printf", "cat"}
 
 
 def _ops():
-    return yaml.safe_load(OPS.read_text())["ops"]
+    return yaml.safe_load(text("plan", _PLAN, "ops.yaml"))["ops"]
 
 
 def _commands(script):

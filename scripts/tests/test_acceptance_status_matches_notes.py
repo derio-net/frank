@@ -1,7 +1,7 @@
 """Tripwire: an acceptance row's `status` must not be contradicted by its own
 `notes`.
 
-The acceptance matrix (the fold over `docs/acceptance/features/*.yaml`) is the artefact a reader consults to find out
+The effective acceptance matrix is the artefact a reader consults to find out
 how strongly a capability is guaranteed, and `status` is the machine-readable
 half of that answer. When the prose underneath disagrees, the row is worse
 than either half alone: the summary counts it one way, the sentence a human
@@ -20,13 +20,9 @@ blast radius.
 """
 from __future__ import annotations
 
-import pathlib
 import re
 
-import yaml
-
-REPO = pathlib.Path(__file__).resolve().parents[2]
-FEATURES = REPO / "docs" / "acceptance" / "features"
+from scripts.fr_inputs import inputs
 
 # Phrasings that assert the guard does NOT run in CI. Matched case-insensitively
 # against the notes of `status: ci` rows only.
@@ -38,14 +34,7 @@ _DENIES_CI = re.compile(
 
 
 def _rows() -> list[dict]:
-    # fr >= 6.4 stores the matrix as per-feature fragments; the effective
-    # matrix is the union of their rows and is never written to disk.
-    rows = []
-    for frag in sorted(FEATURES.glob("*.yaml")):
-        doc = yaml.safe_load(frag.read_text(encoding="utf-8")) or {}
-        rows.extend(doc.get("rows") or [])
-    assert rows, "acceptance matrix has no rows"
-    return rows
+    return inputs()["rows"]
 
 
 def test_ci_rows_do_not_describe_themselves_as_not_ci_run():
@@ -73,7 +62,7 @@ def test_ci_rows_name_the_evidence_that_makes_them_ci():
     offenders = [
         row.get("id")
         for row in _rows()
-        if row.get("status") == "ci" and not (row.get("levels") or {})
+        if row.get("status") == "ci" and not any(row["levels"].values())
     ]
     assert not offenders, (
         f"status: ci with no levels entry naming the automated guard: {offenders}"
