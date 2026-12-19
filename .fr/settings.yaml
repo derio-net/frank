@@ -1,0 +1,169 @@
+## fr settings for this repo's QUIET placement (spec 2026-11-04-repo-feature-settings R2, R23).
+## This is .fr/settings.yaml on the orphan `fr-config` branch, read from
+## origin/fr-config: an edit has no effect until it is pushed there. fr keeps the
+## same bytes as the root settings.yaml of `fr` for older fr (S1 R6): edit both.
+## The policy keys below are read from `fr-config` (R2; S1 R5), so whoever can push it
+## can change them: give `fr-config` the same branch protection as the default branch.
+## Known limitation: a host whose fr predates quiet support (plan 3 of spec
+## 2026-11-04-repo-feature-settings) never looks for this switch, and writes its
+## artifacts on the feature branch as under `repo`.
+## Every other key is commented out at its default; to change one, drop the single
+## leading `#` of its line (lines starting `##` are prose).
+##
+## Allowed: 1, 2, 3, 4 (2 is needed by the triage section, 3 by workflows and forge.pr_sections, 4 by environments)
+## The settings schema version this file is written for.
+#schema: 4
+##
+## Allowed: quiet, repo, stealth
+## Default: artifacts live on the feature branch; this file says only repo.
+## Quiet keeps them off the feature branch, switched on by .fr/settings.yaml on the
+## orphan `fr-config` branch (`fr settings init --quiet`), never by this key here.
+## Stealth is chosen per run and reads <target-dir>/.fr/settings.yaml on the
+## tracking repo's `<branch>-config`.
+placement: quiet
+##
+## Policy kinds only: spec, plan, journals and runs have no key.
+#artifacts:
+##
+##   Allowed: off, on
+##   Default: the acceptance matrix and its rows are written.
+##   Off: no matrix rows are written and every surface reports it disabled by repo setting; a spec's Test Plan no longer feeds an acceptance gate.
+#  acceptance: on
+##
+##   Allowed: off, on
+##   Default: specs carry a Test Plan.
+##   Off: the Test Plan is not required or checked; nothing is lost but the plan's business-level statement of what proves the feature.
+#  test_plan: on
+##
+##   Allowed: off, on
+##   Default: tester and ops-post exit gates hold a merged PR's release.
+##   Off: no gate labels are applied; manual operations in a live plan are then refused, as nothing would hold them.
+#  gates: on
+##
+## What fr writes to the forge.
+#forge:
+##
+##   Allowed: off, on
+##   Default: fr applies its lifecycle labels on the forge.
+##   Off: no labels; whatever reads them (gates, triage claims) goes blind.
+#  labels: on
+##
+##   Allowed: off, on
+##   Default: fr posts its marker comments on issues and PRs.
+##   Off: no comments; claims and batch markers are not recorded on the forge.
+#  comments: on
+##
+##   Allowed: off, on
+##   Default: fr opens and updates tracking issues.
+##   Off: no issues are created; work is tracked only in the repo's own files.
+#  issues: on
+##
+##   Allowed: full, minimal
+##   Default: the PR body carries the full rendered record.
+##   Minimal: the live PR stays plain and the full render is kept as a file.
+#  pr_body: full
+##
+##   Allowed: off, on
+##   Default: CI posts no report comment.
+##   On: CI keeps one report comment on the PR; needs forge.comments on.
+#  report_comment: off
+##
+##   Which optional PR-body sections fr renders (schema 3 only).
+#  pr_sections:
+##
+##     Allowed: off, on
+##     Default: the PR body carries `## Proportionality`.
+##     Off: the section is not rendered or required; `fr plan proportionality` still shows the figures.
+#    proportionality: on
+##
+##     Allowed: off, on
+##     Default: the PR body carries `## Cost`.
+##     Off: the section is not rendered or required; `fr run cost` still shows the figures.
+#    cost: on
+##
+##     Allowed: off, on
+##     Default: the PR body carries `## PR settle`.
+##     Off: the section is not rendered or required; `fr pr settle` still reports, and deliver's settle check still runs as git.settle says.
+#    settle: on
+##
+## How fr drives git.
+#git:
+##
+##   Allowed: ask, auto
+##   Default: fr pushes without asking.
+##   Ask: fr asks before every push of a branch it makes on this repo. fr push and
+##   fr pr create ask through the run's journal; fr placement move and migrate-branch,
+##   fr triage batch adopt and closeout, fr debt archive-pr, fr ops gate and fr tester
+##   gate ask on the terminal (with no terminal they refuse, and the debt sweep skips).
+##   The unattended triage driver pushes no branch and opens no PR in such a repo (it
+##   still pushes its own lease and state): its merge queue, close-outs and export wait
+##   (so does fr triage batch merge).
+#  push: auto
+##
+##   Allowed: ask, auto
+##   Default: fr opens the PR without asking (always a draft).
+##   Ask: fr asks before every PR it opens on this repo, the same way as git.push:
+##   fr push, fr pr create and configuration changes through the run's journal;
+##   fr triage batch adopt and closeout, fr debt archive-pr, fr ops gate and fr tester
+##   gate on the terminal. The unattended triage driver pushes no branch and opens no PR
+##   in such a repo. Ready and merge are never fr's.
+#  pr: auto
+##
+##   Allowed: keep, squash-unpushed
+##   Default: every commit is kept as made.
+##   Squash-unpushed: unpushed commits are squashed before a push; pushed history is never rewritten.
+#  history: keep
+##
+##   Commit subject templates (the defaults are today's).
+#  commit:
+##
+##     Allowed: text using {issue} {scope} {summary} {type}
+##     Default: fr's own commit subjects when the run has an issue.
+##     Placeholders: {type} {scope} {summary} {issue}. A different template moves the subject format that tooling reading fr's commits expects.
+#    with_issue: "{type}({scope}): {summary} (#{issue})"
+##
+##     Allowed: text using {scope} {summary} {type}
+##     Default: fr's own commit subjects when the run has no issue.
+##     Placeholders: {type} {scope} {summary}; {issue} is refused here.
+#    without_issue: "{type}({scope}): {summary}"
+##
+##   Whether a delivered PR waits for mergeability and CI (fr pr settle).
+#  settle:
+##
+##     Allowed: fix, off, report
+##     Default fix: fr waits for the PR's mergeability and fixes a conflict.
+##     Report: waits and reports it. Off: today's behaviour, nothing is read.
+#    conflicts: fix
+##
+##     Allowed: fix, off, report
+##     Default fix: fr waits for the PR's CI and fixes a red or missing run.
+##     Report: waits and reports it. Off: today's behaviour, nothing is read.
+#    ci: fix
+##
+## Triage of this repo (schema 2 only).
+#triage:
+##
+##   Default: none; a triage scope of this one repo keeps its state ref in this
+##   repo (or, collected from a stealth workspace, in its tracking repo).
+##   OWNER/REPO: the repo that keeps the scope's `fr-triage/<scope-id>` branch, used
+##   when the scope records none yet. Needs `schema: 2`. Read from the configuration
+##   space; under quiet it counts only while fr-config is protected. The privacy
+##   guard still refuses a private issue to a public state repo.
+#  state_repo: null
+##
+## Which workflow shapes this repo offers (schema 3 only).
+#workflows:
+##
+##   Default: every shipped and repo-authored workflow shape can start a run.
+##   A listed shape is refused by `fr run start`, a brainstorm's shape rebind and
+##   `fr run adopt`; a run already started on it keeps going.
+#  disabled: []
+##
+## Default: no list; every gate instance holds a final release,
+## `fr release status` says the list is missing, and a spec that names an
+## environment is refused at its brainstorm. A mapping (schema 4)
+## `<name>: {holds_final: true|false}`: the repo's environments, each name at most
+## 29 characters. `holds_final: false` (e.g. prod, walked after its release) makes an
+## instance there hold the feature's close-out only. A spec's `environments:` line
+## must name listed ones. The unscoped instances (`tester`, `ops-post`) always hold.
+#environments: null
