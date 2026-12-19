@@ -1,0 +1,49 @@
+schema_version: 13
+run: 2026-12-18-fix-signed-kid-main-ci
+workflow: fr-debugging@1
+branch: fix/signed-kid-main-ci
+started: '2026-12-18T22:03:39+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-12-18T22:31:14+00:00'
+    emitted:
+      debug: docs/fr/journals/debug/2026-12-18-fix-signed-kid-main-ci.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-18T22:04:00+00:00'
+          returned: '2026-12-18T22:31:14+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-12-19T05:17:11+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-12-18T22:31:17+00:00'
+          returned: '2026-12-19T05:17:11+00:00'
+          outcome: done
+        evidence:
+          review: reader-review
+          reviewer: ReaderReview
+          findings: signed-main-only,d-r1
+          unobserved: reviewer,reviewer-return
+  deliver:
+    state: done
+    at: '2026-12-19T06:00:50+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1054
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-19T05:17:13+00:00'
+          returned: '2026-12-19T05:58:27+00:00'
+          outcome: done
+        evidence:
+          tests: ci:bfcbd0445667d1db59ab3c3c0926ed2794c6e753+d455260fb6bb4d56957a2d3c82ccc0b73eb75cb9;tree=523a2a0ab70205d00807d1e60701ab1ebf510afa5d284855becd82ff7fbc8961
+          docs: none
+          settle: fix/fix:clean/green@bfcbd0445667d1db59ab3c3c0926ed2794c6e753
+fr_version: 9.5.0
+pr: https://github.com/derio-net/frank/pull/1054
