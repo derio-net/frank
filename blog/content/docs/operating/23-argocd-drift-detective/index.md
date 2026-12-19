@@ -260,7 +260,7 @@ I had a `trafficRouterPlugins` entry in `values.yaml` pointing at a Cilium plugi
 
 ## References
 
-- Plan: [`docs/fr/implemented/plans/2026-04-15--gitops--argocd-drift-cleanup/`](https://github.com/derio-net/frank/tree/main/docs/fr/implemented/plans/2026-04-15--gitops--argocd-drift-cleanup/)
+- Plan: [`docs/fr/implemented/plans/2026-04-15--gitops--argocd-drift-cleanup/`](https://github.com/derio-net/frank/tree/0883dce3ca846f9c7e592832465d8b304fccd9a1/docs/fr/implemented/plans/2026-04-15--gitops--argocd-drift-cleanup/)
 - [Operating on GitOps]({{< relref "/docs/operating/03-gitops" >}})
 - [ArgoCD `ignoreDifferences`](https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/)
 - [Kubernetes ServerSideApply](https://kubernetes.io/docs/reference/using-api/server-side-apply/)
