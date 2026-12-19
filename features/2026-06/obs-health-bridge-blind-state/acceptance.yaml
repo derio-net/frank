@@ -1,0 +1,20 @@
+# Acceptance rows owned by one feature (spec 2026-11-04-repo-feature-settings R16).
+# The effective matrix is a fold over every fragment in this directory
+# (`fr acceptance status`); it is never stored. Write rows with
+# `fr acceptance add` / `set-status`, never by hand. Keep `rows:` before
+# `amendments:`.
+schema_version: 2
+feature: 2026-06-08--obs--health-bridge-blind-state
+repo: derio-net/frank
+rows:
+  - id: obs-health-bridge-blind-state
+    capability: Feature-health alerting
+    acceptance: Missing monitoring data marks a feature degraded without filing an outage
+      bug. A genuine critical failure still marks it dead and opens a bug, and recovery
+      closes the matching issue.
+    origin:
+    - spec:2026-06-08--obs--health-bridge-blind-state
+    levels: {}
+    status: unwired
+    notes: The archived Test Plan names bridge unit tests. Their execution and automated
+      coverage have not been verified by this backfill.
