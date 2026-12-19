@@ -1,0 +1,18 @@
+fr_schema: 1
+branch: fix/gitea-runner-dind-network
+base: d455260fb6bb4d56957a2d3c82ccc0b73eb75cb9
+heads:
+- c05d22d19c3b86727cfb04371e55e3ff891d5368
+formerly:
+  features:
+  - fix__gitea-runner-dind-network
+  - debug-2026-12-19-fix-gitea-runner-dind-network
+  runs:
+    gitea-runner-dind-network: 2026-12-19-fix-gitea-runner-dind-network
+  debug:
+    fix-gitea-runner-dind-network: 2026-12-19-fix-gitea-runner-dind-network
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
