@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/paperclip-fresh-start
+base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+heads:
+- cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+formerly:
+  features:
+  - feat__paperclip-fresh-start
+  - 2026-10-04--orch--paperclip-fresh-start
+  spec: 2026-10-04--orch--paperclip-fresh-start
+  plans:
+    orch-paperclip-fresh-start: 2026-10-04--orch--paperclip-fresh-start
+  runs:
+    paperclip-fresh-start: 2026-10-04-feat-paperclip-fresh-start
+  acceptance_merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
