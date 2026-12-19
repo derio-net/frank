@@ -165,15 +165,6 @@ def _trigger_filter(path: Path, trigger_name: str) -> str:
     raise AssertionError(f"no cel filter on trigger {trigger_name}")
 
 
-def test_kid_laptops_push_trigger_is_main_only() -> None:
-    """R4: PR heads mirror as sync-pr-N, but only main may start kid-laptops-ci."""
-    cel_filter = _trigger_filter(EL_GITEA, "kid-laptops-push")
-    # Conjunctive and last: `... || body.ref == 'refs/heads/main'` would admit
-    # every sync-pr push and must fail here (p1a-r8).
-    assert cel_filter.strip().endswith("&& body.ref == 'refs/heads/main'"), cel_filter
-    assert "||" not in cel_filter, cel_filter
-
-
 class _Obj(dict):
     """Attribute access over a payload, as CEL's `body.a.b` reads it."""
 
@@ -242,22 +233,8 @@ def test_homelab_pr_sync_admits_only_same_repo_kid_laptops_pr_heads(event: dict,
     assert _eval_cel(cel_filter, event) is admitted
 
 
-def _gitea_push(ref: str, repo: str = REPO_FULL_NAME, after: str = "a" * 40) -> dict:
-    return {"ref": ref, "after": after, "repository": {"full_name": repo}}
-
-
-@pytest.mark.parametrize(
-    "event, admitted",
-    [
-        (_gitea_push("refs/heads/main"), True),
-        (_gitea_push("refs/heads/sync-pr-4"), False),
-        (_gitea_push("refs/heads/sync-rerun-4"), False),
-        (_gitea_push("refs/heads/sync-pr-4", after="0" * 40), False),  # ref deletion
-        (_gitea_push("refs/heads/main", repo="derio-homelab/homelab"), False),
-    ],
-)
-def test_kid_laptops_push_starts_ci_only_for_main(event: dict, admitted: bool) -> None:
-    """R4, evaluated against payloads: only a main push starts kid-laptops-ci."""
-    cel_filter = _trigger_filter(EL_GITEA, "kid-laptops-push")
-    assert _eval_cel(cel_filter, event, {"X-Gitea-Event": "push"}) is admitted
-    assert _eval_cel(cel_filter, event, {"X-Gitea-Event": "issues"}) is False
+def test_mirror_pushes_cannot_start_the_old_ci_pipeline() -> None:
+    triggers = _one(EL_GITEA, "EventListener")["spec"]["triggers"]
+    for trigger in triggers:
+        assert trigger["template"].get("ref") != "kid-laptops-ci-template"
+        assert not any(b.get("ref") == "kid-laptops-push-binding" for b in trigger.get("bindings", []))
