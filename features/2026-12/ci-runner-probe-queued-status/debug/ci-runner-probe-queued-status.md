@@ -48,3 +48,8 @@ watcher's ConfigMapState. Predates this change (the age source is unchanged).
 ### d-r1-resolved · finding [out-of-scope] · resolves d-r1: runner_probe ages queued jobs from created_at, so sustained saturation can overstate oldest_waiting_s for fan-in jobs
 
 True, not caused by this fix: the age source (created_at) is unchanged; deferred as a follow-up issue.
+
+<!-- fr:journal kind=finding scope=debug id=d-r1-resolved-2 created=2026-12-19T21:11:58+00:00 state=open resolves=d-r1 tracked_by=https://github.com/derio-net/frank/issues/1060 -->
+### d-r1-resolved-2 · finding [deferred → https://github.com/derio-net/frank/issues/1060] · resolves d-r1: runner_probe ages queued jobs from created_at, so sustained saturation can overstate oldest_waiting_s for fan-in jobs
+
+Filed at deliver as https://github.com/derio-net/frank/issues/1060.
