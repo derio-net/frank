@@ -10,7 +10,7 @@ refer to the requester only as an external client. The first spec called a
 breach "a blocking finding" — and then, in its Test Plan, breached it itself.
 Prose that asks reviewers to be vigilant is not a control; this file is.
 
-**`SCANNED_PATHS` is the whole control surface.** The checks below are decent
+**`SCANNED_PATHS` and `_artifact_units` define the file scope.** The checks below are decent
 patterns applied to exactly the files listed there and no others, so a follow-on
 plan for the same requester that does not append its own paths gets a green run
 that says nothing about its own artefacts. That happened once already: #759's
@@ -66,6 +66,8 @@ import re
 
 import yaml  # hard dep (pyproject) — a missing yaml must ERROR, not silently skip
 
+from scripts import fr_inputs
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 PLAN_SLUG = "2026-08-02--infer--igpu-embedding-rerank"
@@ -85,19 +87,25 @@ GBRAIN_SPEC_SLUG = "2026-08-03--orch--hermes-retrieval-store-sidecar"
 # documented above happened when it was left for later.
 RERANK_GUARD_SLUG = "2026-09-11--infer--ovms-rerank-batch-guard"
 
-# Everything these branches add that a reader outside Frank can see.
+def _artifact_units():
+    """Require the original phases, scan every file including future additions."""
+    for spec, plan, phases in (
+        (PLAN_SLUG, PLAN_SLUG, 5),
+        (GBRAIN_SPEC_SLUG, GBRAIN_PLAN_SLUG, 4),
+        (RERANK_GUARD_SLUG, RERANK_GUARD_SLUG, 6),
+    ):
+        for kind, slug in (("spec", spec), ("journal-specs", spec), ("journal-plans", plan)):
+            yield f"{kind}/{slug}", fr_inputs.text(kind, slug)
+        files = fr_inputs.plan_files(plan)
+        required = {"_meta.yaml", "_prose.md", *(f"{i:02}.yaml" for i in range(1, phases + 1))}
+        assert required <= set(files), f"{plan} lost {required - set(files)}"
+        for name in files:
+            yield f"{plan}/{name}", fr_inputs.text("plan", plan, name)
+    run = "2026-09-11-fix-ovms-rerank-oom-guard"
+    yield run, fr_inputs.text("run", run)
+
+
 SCANNED_PATHS = [
-    # ARCHIVED, not deleted. When #748's plan completed (frank#757) these four
-    # moved under `implemented/`, and because `_files()` used to skip anything
-    # that did not exist, the scan silently stopped reading the spec, the plan
-    # and BOTH journals — the four most prose-heavy artefacts, i.e. exactly
-    # where a leak lives — while still reporting a comfortable "6 passed".
-    # `test_every_scanned_path_exists` below now fails on a rotted entry
-    # instead of quietly shrinking the control surface.
-    REPO / "docs/fr/implemented/specs" / f"{PLAN_SLUG}-design.md",
-    REPO / "docs/fr/implemented/plans" / PLAN_SLUG,
-    REPO / "docs/fr/implemented/journals/plans" / f"{PLAN_SLUG}.md",
-    REPO / "docs/fr/implemented/journals/specs" / f"{PLAN_SLUG}.md",
     REPO / "apps/ovms-retrieval",
     REPO / "scripts/ovms-retrieval-bench.py",
     REPO / "scripts/tests/test_ovms_retrieval_bench.py",
@@ -110,12 +118,6 @@ SCANNED_PATHS = [
     # `apps/hermes-agent-shell/` wholesale: that directory predates this work by
     # months, and pulling unrelated manifests into a discretion scan buys false
     # positives whose only cure is widening the allowlist.
-    # FULLY ARCHIVED, 2026-11-16: the spec and its journal followed the plan under `implemented/` (the
-    # root-agents DevOps stage's `fr archive` swept them), so all four entries now share that root.
-    REPO / "docs/fr/implemented/specs" / f"{GBRAIN_SPEC_SLUG}-design.md",
-    REPO / "docs/fr/implemented/plans" / GBRAIN_PLAN_SLUG,
-    REPO / "docs/fr/implemented/journals/plans" / f"{GBRAIN_PLAN_SLUG}.md",
-    REPO / "docs/fr/implemented/journals/specs" / f"{GBRAIN_SPEC_SLUG}.md",
     REPO / "apps/hermes-agent-shell/README.md",
     REPO / "apps/hermes-agent-shell/manifests/deployment.yaml",
     REPO / "apps/hermes-agent-shell/manifests/pvc-gbrain.yaml",
@@ -126,22 +128,7 @@ SCANNED_PATHS = [
     # the OPERATIONAL one was not. Verified clean as a whole file, so it goes in
     # whole rather than scoped.
     REPO / "docs/runbooks/frank-gotchas/agent-shells.md",
-    # frank#793 — the rerank batch guard. ARCHIVED 2026-09-16 when the plan
-    # completed, so these five entries moved under `implemented/` exactly as
-    # #748's did. They are repointed rather than removed: the artefacts are
-    # still public and still describe the same private consumer, so dropping
-    # them would narrow the scan while looking like tidying.
-    # Note what is NOT repeated here: the
-    # injector `apps/ovms-retrieval/docker/inject_rerank_guard.py` is already
-    # covered by the `apps/ovms-retrieval` directory entry above, which
-    # `_files()` walks with `rglob`. Listing it again would double-report every
-    # hit in it and, worse, imply the directory entry does not cover its
-    # contents. Verified by walking `_files()`, not assumed.
-    REPO / "docs/fr/implemented/specs" / f"{RERANK_GUARD_SLUG}-design.md",
-    REPO / "docs/fr/implemented/journals/specs" / f"{RERANK_GUARD_SLUG}.md",
-    REPO / "docs/fr/implemented/plans" / RERANK_GUARD_SLUG,
-    REPO / "docs/fr/implemented/journals/plans" / f"{RERANK_GUARD_SLUG}.md",
-    REPO / "docs/fr/implemented/runs/2026-09-11-fix-ovms-rerank-oom-guard.yaml",
+    # frank#793 — the rerank batch guard.
     REPO / "scripts/tests/fixtures/ovms-retrieval",
     REPO / "scripts/tests/test_ovms_retrieval_rerank_guard.py",
     REPO / "scripts/tests/test_ovms_pool_watchdog.py",
@@ -307,6 +294,8 @@ def test_every_scanned_path_exists():
     fires when EVERY entry has rotted. Coverage that degrades one path at a time
     needs a per-path assertion.
     """
+    for label, content in _artifact_units():
+        assert content, f"empty discretion input: {label}"
     missing = [p.relative_to(REPO).as_posix() for p in SCANNED_PATHS if not p.exists()]
     assert not missing, (
         "these SCANNED_PATHS entries do not exist, so they are being silently "
@@ -346,7 +335,6 @@ _SCOPED_ACCEPTANCE_ROWS = (
     "infer-rerank-oversized-refused-cleanly",
     "infer-rerank-batch-curve-measured",
 )
-_ACCEPTANCE_FEATURES = REPO / "docs/acceptance/features"
 
 
 def _manual_op_text() -> str:
@@ -363,15 +351,11 @@ def _manual_op_text() -> str:
 
 
 def _acceptance_row_text() -> str:
-    rows = [
-        row
-        for frag in sorted(_ACCEPTANCE_FEATURES.glob("*.yaml"))
-        for row in (yaml.safe_load(frag.read_text(encoding="utf-8")) or {}).get("rows") or []
-    ]
+    rows = fr_inputs.inputs()["rows"]
     wanted = [row for row in rows if row.get("id") in _SCOPED_ACCEPTANCE_ROWS]
     assert len(wanted) == len(_SCOPED_ACCEPTANCE_ROWS), (
         f"expected rows {list(_SCOPED_ACCEPTANCE_ROWS)} in "
-        f"{_rel(_ACCEPTANCE_FEATURES)}, found {[row.get('id') for row in wanted]} — "
+        f"the effective acceptance matrix, found {[row.get('id') for row in wanted]} — "
         "a row was renamed or dropped. Same reasoning as the manual-ops "
         "assertion above: a scoped scan that quietly narrows to nothing is "
         "worse than no scan, because it still reports green."
@@ -390,10 +374,11 @@ def _scan_units() -> list[tuple[str, str]]:
         (_rel(path), _scannable(path.read_text(encoding="utf-8", errors="replace"), path))
         for path in _files()
     ]
+    units.extend(_artifact_units())
     units.append((f"{_rel(_MANUAL_OPS)}[{'+'.join(_SCOPED_OPS)}]", _manual_op_text()))
     units.append(
         (
-            f"{_rel(_ACCEPTANCE_FEATURES)}[{'+'.join(_SCOPED_ACCEPTANCE_ROWS)}]",
+            f"acceptance[{'+'.join(_SCOPED_ACCEPTANCE_ROWS)}]",
             _acceptance_row_text(),
         )
     )

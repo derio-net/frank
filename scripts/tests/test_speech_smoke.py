@@ -1,24 +1,14 @@
-"""Smoke guard for the speech-service feature: its spec, plan and acceptance fragment exist.
+"""Smoke guard for the speech-service spec, plan and acceptance fragment."""
 
-fr archives a closed-out run's spec and plan to docs/fr/implemented/,
-so each is looked up live first, then archived.
-"""
-from pathlib import Path
+import yaml
 
-REPO = Path(__file__).resolve().parents[2]
+from scripts.fr_inputs import text
+
 SLUG = "2026-11-16--infer--speech-service"
 
 
-def _live_or_archived(rel):
-    for base in ("docs/fr", "docs/fr/implemented"):
-        p = REPO / base / rel
-        if p.exists():
-            return p
-    return REPO / "docs/fr" / rel
-
-
 def test_speech_spec_plan_and_acceptance_exist():
-    assert _live_or_archived(f"specs/{SLUG}-design.md").is_file()
-    plan = _live_or_archived(f"plans/{SLUG}")
-    assert (plan / "_meta.yaml").is_file() and (plan / "ops.yaml").is_file()
-    assert (REPO / f"docs/acceptance/features/{SLUG}.yaml").is_file()
+    assert text("spec", SLUG)
+    assert text("plan", SLUG, "_meta.yaml")
+    assert text("plan", SLUG, "ops.yaml")
+    assert yaml.safe_load(text("acceptance", SLUG))["feature"] == SLUG
