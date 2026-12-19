@@ -12,7 +12,7 @@ CI = "kid-laptops-ci"
 READER = "kid-laptops-github-reader"
 
 
-def _reader(kind, namespace=None):
+def _reader(kind, namespace):
     docs = yaml.safe_load_all((MANIFESTS / f"{READER}.yaml").read_text())
     (doc,) = [d for d in docs if d["kind"] == kind and d["metadata"].get("namespace") == namespace]
     return doc
@@ -21,10 +21,9 @@ def _reader(kind, namespace=None):
 def test_reader_is_narrowed_before_crossing_namespaces():
     mirror = yaml.safe_load((MANIFESTS / "clustergenerator-derio-homelab-github-app.yaml").read_text())
     org = mirror["spec"]["generator"]["githubAccessTokenSpec"]
-    gen = _reader("ClusterGenerator")
-    spec = gen["spec"]["generator"]["githubAccessTokenSpec"]
-    assert gen["spec"]["kind"] == "GithubAccessToken"
-    assert spec == {
+    gen = _reader("GithubAccessToken", SOURCE)
+    assert gen["apiVersion"] == "generators.external-secrets.io/v1alpha1"
+    assert gen["spec"] == {
         "appID": org["appID"], "installID": org["installID"], "auth": org["auth"],
         "permissions": {"contents": "read", "metadata": "read"},
         "repositories": ["kid-laptops"],

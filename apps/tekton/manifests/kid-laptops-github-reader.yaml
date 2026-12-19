@@ -1,26 +1,24 @@
 # Keep the homelab App key in tekton-pipelines. Only a short-lived, read-only
 # installation token for this one repository crosses the namespace boundary.
 apiVersion: generators.external-secrets.io/v1alpha1
-kind: ClusterGenerator
+kind: GithubAccessToken
 metadata:
   name: kid-laptops-github-reader
+  namespace: tekton-pipelines
   annotations:
     argocd.argoproj.io/sync-wave: "-4"
 spec:
-  kind: GithubAccessToken
-  generator:
-    githubAccessTokenSpec:
-      appID: "4403773"
-      installID: "149345112"
-      auth:
-        privateKey:
-          secretRef:
-            name: github-app-homelab-key
-            key: key
-      repositories: [kid-laptops]
-      permissions:
-        contents: read
-        metadata: read
+  appID: "4403773"
+  installID: "149345112"
+  auth:
+    privateKey:
+      secretRef:
+        name: github-app-homelab-key
+        key: key
+  repositories: [kid-laptops]
+  permissions:
+    contents: read
+    metadata: read
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -45,7 +43,7 @@ spec:
     - sourceRef:
         generatorRef:
           apiVersion: generators.external-secrets.io/v1alpha1
-          kind: ClusterGenerator
+          kind: GithubAccessToken
           name: kid-laptops-github-reader
 ---
 # ESO requests a short-lived identity for the SecretStore. No PipelineRun or
