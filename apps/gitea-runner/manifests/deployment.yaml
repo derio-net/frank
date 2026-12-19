@@ -8,6 +8,11 @@
 # - strategy Recreate: RWO Longhorn PVC + RollingUpdate deadlocks (gotcha).
 # - /var/lib/docker is emptyDir on purpose: image cache is disposable; the
 #   PVC persists only runner identity (/data/.runner) and the tool cache.
+# - Nested Docker networks use the pod's eth0 MTU. dockerd otherwise defaults
+#   docker0 and new bridges to 1500 behind Cilium's smaller pod MTU (1280).
+#   Containers then advertise MSS 1460. Larger replies never arrive, so TLS
+#   stalls after TCP connects unless the server already learned a smaller
+#   path MTU.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -66,8 +71,23 @@ spec:
           image: docker:28.3.2-dind
           securityContext:
             privileged: true
-          args:
-            - "--host=tcp://0.0.0.0:2375"
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              mtu=$(cat /sys/class/net/eth0/mtu)
+              case "$mtu" in
+                ''|0*|*[!0-9]*) echo "unreadable pod MTU: $mtu" >&2; exit 1 ;;
+              esac
+              if [ "$mtu" -lt 1280 ] || [ "$mtu" -gt 9000 ]; then
+                echo "pod MTU out of range (1280-9000): $mtu" >&2
+                exit 1
+              fi
+              exec dockerd-entrypoint.sh \
+                --host=tcp://0.0.0.0:2375 \
+                --mtu="$mtu" \
+                --default-network-opt="bridge=com.docker.network.driver.mtu=$mtu"
           env:
             - name: DOCKER_TLS_CERTDIR
               value: ""

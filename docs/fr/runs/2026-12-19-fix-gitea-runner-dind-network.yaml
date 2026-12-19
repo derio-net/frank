@@ -1,0 +1,41 @@
+schema_version: 13
+run: 2026-12-19-fix-gitea-runner-dind-network
+workflow: fr-debugging@1
+branch: fix/gitea-runner-dind-network
+started: '2026-12-19T07:54:32+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-12-19T08:01:53+00:00'
+    emitted:
+      debug: docs/fr/journals/debug/2026-12-19-fix-gitea-runner-dind-network.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-19T07:54:37+00:00'
+          returned: '2026-12-19T08:01:53+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-12-19T08:07:31+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-12-19T08:01:58+00:00'
+          returned: '2026-12-19T08:07:31+00:00'
+          outcome: done
+        evidence:
+          review: runner-mtu-review
+          reviewer: RunnerMtuReview
+          findings: pod-mtu,d-r1
+          unobserved: reviewer,reviewer-return
+  deliver:
+    state: running
+    at: '2026-12-19T08:07:47+00:00'
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-19T08:07:47+00:00'
+fr_version: 9.5.0
+pr: https://github.com/derio-net/frank/pull/1055
