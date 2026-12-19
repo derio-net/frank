@@ -1,0 +1,20 @@
+fr_schema: 1
+branch: feat/batch-kid-laptops-mirror
+base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+heads:
+- cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+formerly:
+  features:
+  - feat__batch-kid-laptops-mirror
+  - 2026-11-15--cicd--kid-laptops-mirror-pr-heads
+  spec: 2026-11-15--cicd--kid-laptops-mirror-pr-heads
+  plans:
+    cicd-kid-laptops-mirror-pr-heads: 2026-11-15--cicd--kid-laptops-mirror-pr-heads
+  runs:
+    batch-kid-laptops-mirror: 2026-11-14-feat-batch-kid-laptops-mirror
+  acceptance_merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
