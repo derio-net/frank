@@ -3,7 +3,7 @@ run: 2026-12-18-fix-signed-kid-main-ci
 workflow: fr-debugging@1
 branch: fix/signed-kid-main-ci
 started: '2026-12-18T22:03:39+00:00'
-cursor: review
+cursor: deliver
 steps:
   debug:
     state: done
@@ -17,12 +17,19 @@ steps:
           returned: '2026-12-18T22:31:14+00:00'
           outcome: done
   review:
-    state: running
-    at: '2026-12-18T22:31:17+00:00'
+    state: done
+    at: '2026-12-19T05:17:11+00:00'
     units:
       step/review:
         attempts:
         - dispatched: '2026-12-18T22:31:17+00:00'
+          returned: '2026-12-19T05:17:11+00:00'
+          outcome: done
+        evidence:
+          review: reader-review
+          reviewer: ReaderReview
+          findings: signed-main-only,d-r1
+          unobserved: reviewer,reviewer-return
   deliver:
     state: pending
 fr_version: 9.5.0
