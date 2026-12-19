@@ -1,0 +1,8 @@
+fr_schema: 1
+formerly:
+  features:
+  - 2026-05-31--obs--feature-health-alert-resilience
+  spec: 2026-05-31--obs--feature-health-alert-resilience
+  plans:
+    obs-feature-health-alert-resilience: 2026-05-31--obs--feature-health-alert-resilience
+  acceptance_merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
