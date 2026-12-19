@@ -77,5 +77,5 @@ def test_rotation_budget_includes_propagation_and_resolver_cache():
         return int(interval[1]) * {"s": 1, "m": 60, "h": 3600}[interval[2]]
 
     # Worst normal timing: the second controller just missed the mint, then
-    # Tekton hit the last instant of its 5m credential cache. Leave 10m for CI.
+    # allow a full 5m result-cache interval and leave another 10m for CI.
     assert seconds(SOURCE) + seconds(CI) + 300 + 600 < 3600

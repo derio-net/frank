@@ -31,7 +31,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "-3"
 spec:
   # Installation tokens expire after one hour. Leave room for propagation,
-  # Tekton's five-minute resolver cache and the clone task to start.
+  # Tekton's five-minute result cache and the clone task to start.
   refreshInterval: 30m
   target:
     name: kid-laptops-github-reader

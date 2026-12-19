@@ -391,9 +391,12 @@ For rotation, check the `Ready` conditions and `status.refreshTime` of
 `kid-laptops-github-reader` in `tekton-pipelines` (30-minute mint) and
 `kid-laptops-ci` (2-minute copy). Check `kid-laptops-reader-sync` SecretStore
 readiness in `kid-laptops-ci`. A successful mirror job does not test this
-reader. Verify fresh resolution and clone after a refresh, allowing for the
-resolver's five-minute credential cache. Check the PipelineRun's resolved
-revision and checkout result against the signed SHA without printing Secrets.
+reader. Verify resolution and clone at a fresh signed main SHA after both
+refresh times advance. Tekton v1.6 reads the named `gitToken` on uncached
+resolution; an existing SHA can reuse a resolved result for five minutes.
+A failed mint can leave an earlier unexpired token usable, so do not sign off
+on rotation from a successful clone alone. Compare the resolved revision and
+checkout result to the signed SHA without printing Secrets.
 If delivery needs repeating, freeze main and compare the original main
 push's `after` with the current GitHub head immediately before redelivery.
 Do not replay superseded events: the same hook also starts the mirror.
