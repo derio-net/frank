@@ -3,15 +3,19 @@ run: 2026-12-19-fix-kid-reader-es-defaults
 workflow: fr-debugging@1
 branch: fix/kid-reader-es-defaults
 started: '2026-12-19T09:56:50+00:00'
-cursor: debug
+cursor: review
 steps:
   debug:
-    state: running
-    at: '2026-12-19T09:57:15+00:00'
+    state: done
+    at: '2026-12-19T10:02:09+00:00'
+    emitted:
+      debug: docs/fr/journals/debug/2026-12-19-fix-kid-reader-es-defaults.md
     units:
       step/debug:
         attempts:
         - dispatched: '2026-12-19T09:57:15+00:00'
+          returned: '2026-12-19T10:02:09+00:00'
+          outcome: done
   review:
     state: pending
   deliver:
