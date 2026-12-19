@@ -48,3 +48,4 @@ steps:
           harness: omp
           session: 01a28fce-7d42-74d1-a39a-f936d0d78e3e
 fr_version: 10.1.1
+pr: https://github.com/derio-net/frank/pull/1059
