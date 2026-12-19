@@ -31,11 +31,19 @@ steps:
           findings: signed-main-only,d-r1
           unobserved: reviewer,reviewer-return
   deliver:
-    state: running
-    at: '2026-12-19T05:17:13+00:00'
+    state: done
+    at: '2026-12-19T06:00:50+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1054
     units:
       step/deliver:
         attempts:
         - dispatched: '2026-12-19T05:17:13+00:00'
+          returned: '2026-12-19T05:58:27+00:00'
+          outcome: done
+        evidence:
+          tests: ci:bfcbd0445667d1db59ab3c3c0926ed2794c6e753+d455260fb6bb4d56957a2d3c82ccc0b73eb75cb9;tree=523a2a0ab70205d00807d1e60701ab1ebf510afa5d284855becd82ff7fbc8961
+          docs: none
+          settle: fix/fix:clean/green@bfcbd0445667d1db59ab3c3c0926ed2794c6e753
 fr_version: 9.5.0
 pr: https://github.com/derio-net/frank/pull/1054
