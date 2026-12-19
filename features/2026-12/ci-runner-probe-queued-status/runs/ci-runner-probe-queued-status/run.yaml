@@ -1,0 +1,14 @@
+schema_version: 13
+run: 2026-12-ci-runner-probe-queued-status
+workflow: fr-debugging@1
+branch: fix/ci-runner-probe-queued-status
+started: '2026-12-19T19:54:46+00:00'
+cursor: debug
+steps:
+  debug:
+    state: pending
+  review:
+    state: pending
+  deliver:
+    state: pending
+fr_version: 10.1.1
