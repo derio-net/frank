@@ -1,0 +1,8 @@
+fr_schema: 1
+formerly:
+  features:
+  - 2026-03-25--repo--safe-update-automation
+  spec: 2026-03-25--repo--safe-update-automation
+  plans:
+    repo-safe-update-automation: 2026-03-25--repo--safe-update-automation
+  acceptance_merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
