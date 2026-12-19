@@ -26,6 +26,12 @@ Tekton `github` ClusterInterceptor silently drops Gitea webhooks because Gitea s
 
 The `docker:dind` sidecar in `apps/gitea-runner` defaults to generating TLS certs and listening on **2376** when `DOCKER_TLS_CERTDIR` is unset. act_runner is pointed at plain-TCP `tcp://localhost:2375`, so the pair comes up "Running" while every job hangs waiting for a docker daemon that is listening one port over, TLS-only. Set `DOCKER_TLS_CERTDIR: ""` and pass `--host=tcp://0.0.0.0:2375` explicitly (guarded by `scripts/tests/test_gitea_runner_app.py`).
 
+## Gitea Actions runner: nested Docker networks must use the pod MTU
+
+Cilium gives the runner pod's `eth0` an MTU of 1280, but `dockerd` defaults `docker0` and every new bridge to 1500. Containers on those bridges (Molecule platforms, `docker run` without `--network host`) advertise MSS 1460. Larger server segments do not reach the pod, so TCP connects and TLS stalls until the client times out: `curl` returns `000` with `time_connect` set and `time_appconnect` 0, and `git clone` or GPG fetches time out. Small HTTP replies succeed. Some servers learn a smaller path MTU, so the first connection fails and an immediate retry succeeds; others, such as `packages.microsoft.com`, fail every time. Jobs themselves use `network: host` and were never affected.
+
+The DinD start command reads `/sys/class/net/eth0/mtu` and passes it as `--mtu` (default bridge) and `--default-network-opt=bridge=com.docker.network.driver.mtu=<mtu>` (new bridges). It refuses to start on an unreadable value or one outside 1280–9000 (guarded by `scripts/tests/test_gitea_runner_app.py`). A network that sets its own MTU above the pod MTU still fails. To verify after a rollout, compare `docker0` and a new bridge MTU with `eth0`, then repeat a TLS request from `--network bridge`.
+
 ## Status bridge: Gitea's state vocabulary is a SUPERSET of GitHub's
 
 GitHub's commit-status API accepts exactly `pending | success | error | failure`. Gitea's `CommitStatusState` **also** has `skipped` and `warning`. The `stoa-status-bridge` originally forwarded `body.state` verbatim on the documented assumption that the vocabularies were identical — they are not.
