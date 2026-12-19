@@ -857,14 +857,17 @@ def test_github_client_run_annotations_returns_job_annotation_pairs():
 # Fixtures are captures from the live Gitea 1.25.4 admin Actions API
 # (journal discovery gitea-runner-admin-api). The queue was empty at capture
 # time, so the waiting-job tests re-status the one captured job object.
+# Gitea's API status filter speaks GitHub: `queued` is a job waiting for a
+# runner (StatusWaiting); `waiting` is one blocked on its `needs`
+# (StatusBlocked), which says nothing about the runner.
 
-JOBS_URL = "http://g/api/v1/admin/actions/jobs?status=waiting&limit=50&page=%d"
+JOBS_URL = "http://g/api/v1/admin/actions/jobs?status=queued&limit=50&page=%d"
 RUNNERS_URL = "http://g/api/v1/admin/actions/runners?limit=50&page=%d"
 
 
 def _waiting_job(created_at, labels=("ubuntu-latest",), attempt=1):
     job = _fx("gitea_admin_jobs_one.json")["jobs"][0]
-    return dict(job, status="waiting", conclusion="", created_at=created_at, started_at=None,
+    return dict(job, status="queued", conclusion="", created_at=created_at, started_at=None,
                 labels=list(labels), run_attempt=attempt)
 
 
@@ -915,11 +918,11 @@ def test_runner_probe_line_omits_runners_online_when_version_lists_no_runners():
 def test_gitea_client_reads_admin_actions_with_the_probe_token_and_exact_urls():
     t = Transport({
         ("GET", "/admin/actions/runners"): (200, _fx("gitea_admin_runners.json")),
-        ("GET", "/admin/actions/jobs"): (200, _fx("gitea_admin_jobs_waiting_empty.json")),
+        ("GET", "/admin/actions/jobs"): (200, _fx("gitea_admin_jobs_queued_empty.json")),
     })
     c = w.GiteaClient("http://g/api/v1", "probe", t)
     assert c.list_admin_runners()[0]["status"] == "online"
-    assert c.list_admin_waiting_jobs() == []
+    assert c.list_admin_queued_jobs() == []
     assert [x[:2] for x in t.calls] == [("GET", RUNNERS_URL % 1), ("GET", JOBS_URL % 1)]
     assert all(call[2]["Authorization"] == "token probe" for call in t.calls)
 
@@ -929,7 +932,7 @@ def test_admin_listing_paginates_until_a_short_page():
     page2 = {"jobs": [_waiting_job("2026-10-18T11:00:00Z") for _ in range(7)]}
     t = Transport({("GET", "page=1"): (200, page1), ("GET", "page=2"): (200, page2)})
     c = w.GiteaClient("http://g/api/v1", "probe", t)
-    assert len(c.list_admin_waiting_jobs()) == 57
+    assert len(c.list_admin_queued_jobs()) == 57
     assert [x[1] for x in t.calls] == [JOBS_URL % 1, JOBS_URL % 2]
 
 
@@ -941,7 +944,7 @@ def test_a_404_on_page_two_keeps_what_was_read_but_on_page_one_means_unsupported
 
 
 def test_runner_endpoint_missing_yields_no_runners_online():
-    t = Transport({("GET", "/admin/actions/jobs"): (200, _fx("gitea_admin_jobs_waiting_empty.json"))})
+    t = Transport({("GET", "/admin/actions/jobs"): (200, _fx("gitea_admin_jobs_queued_empty.json"))})
     out = []
     w.log_runner_probe(w.GiteaClient("http://g/api/v1", "probe", t), NOW, LABELS, out.append)
     assert out == ["ci-runner-probe oldest_waiting_s=0 waiting=0 unservable=0"]
@@ -986,7 +989,7 @@ def _main_http(t):
 def test_main_logs_one_probe_line_when_the_probe_token_is_set(tmp_path, capsys):
     t = Transport({
         ("GET", "/admin/actions/runners"): (200, _fx("gitea_admin_runners.json")),
-        ("GET", "/admin/actions/jobs?status=waiting"): (200, _fx("gitea_admin_jobs_waiting_empty.json")),
+        ("GET", "/admin/actions/jobs?status=queued"): (200, _fx("gitea_admin_jobs_queued_empty.json")),
     })
     env = _main_env(tmp_path, {"GITEA_PROBE_TOKEN": "p"})
     assert w.main(env=env, http=_main_http(t), now=NOW) == 0

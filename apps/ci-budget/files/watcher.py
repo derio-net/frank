@@ -432,7 +432,11 @@ def runner_probe(runners, waiting_jobs, now, labels):
     runners_online is omitted from the log line. Jobs whose labels the runner
     does not serve are counted as `unservable` and never age the queue; reruns
     (run_attempt > 1) are counted but excluded from the age, because Gitea
-    1.25.4 keeps the first attempt's created_at on a rerun.
+    1.25.4 keeps the first attempt's created_at on a rerun. waiting_jobs are
+    the queued ones only (blocked-on-needs jobs never reach here), but
+    created_at is still the job's creation: a fan-in job enters the queue
+    already aged by its needs, and only the alert's every-probe-for-20m
+    window keeps a briefly-queued one from paging.
     """
     servable = [j for j in waiting_jobs if set(j.get("labels") or []) <= labels]
     ages = [
@@ -463,7 +467,7 @@ def log_runner_probe(gitea, now, labels, log=print):
     except Exception as e:  # noqa: BLE001
         log(f"ci-runner-probe-error runners: {e}")
     try:
-        jobs = gitea.list_admin_waiting_jobs()
+        jobs = gitea.list_admin_queued_jobs()
     except Exception as e:  # noqa: BLE001
         log(f"ci-runner-probe-error jobs: {e}")
         if runners is not None:
