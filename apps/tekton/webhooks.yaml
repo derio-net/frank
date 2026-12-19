@@ -154,11 +154,12 @@ webhooks:
     target: derio-homelab/kid-laptops
     listener: github-listener
     events: [push, pull_request]
-    serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-placement-sync]
+    serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-placement-sync, kid-laptops-main-ci]
     note: >-
       push + pull_request (frank#952): PR heads mirror to Gitea as sync-pr-<N>,
       same-repo PRs only, so Gitea Actions can run on them. The mirror has
-      no Gitea webhook to start Tekton. Uses its OWN GitHub HMAC secret
+      no Gitea webhook to start Tekton. Only signed GitHub main pushes
+      start private CI, independently of mirror delivery. Uses its OWN GitHub HMAC secret
       (derio-homelab-github-webhook-secret), not the agentic-stoa one — sharing
       it would couple two unrelated orgs' webhook authenticity to one value.
       Created post-merge by manual-op cicd-kid-laptops-github-webhook; the

@@ -187,8 +187,10 @@ class _Headers:
 def _eval_cel(expr: str, body: dict, headers: dict | None = None) -> bool:
     """Evaluate the SUBSET of CEL these trigger filters use (l-tests-r5):
     `&&`, `||`, `==`, `!=`, `in [...]`, `has(x.y)`, `header.match(n, v)` and
-    single-quoted strings. Anything outside that subset fails loudly rather than
+    `body.after.matches(pattern)` and single-quoted strings. Anything outside
+    that subset fails loudly rather than
     being guessed at, so a filter that grows new syntax breaks this test first."""
+    expr = re.sub(r"body\.after\.matches\(('[^']+')\)", r"_match(\1, body.after)", expr)
     if re.search(r"[?:]|\bmatches\(|\bsize\(|\bstartsWith|\bendsWith|\bexists", expr):
         raise AssertionError(f"filter uses CEL outside the evaluated subset: {expr}")
     py = re.sub(r"\bhas\(([\w.]+)\)", r"_has(lambda: \1)", expr)
@@ -204,6 +206,7 @@ def _eval_cel(expr: str, body: dict, headers: dict | None = None) -> bool:
 
     # Names go in GLOBALS: the lambdas `has()` becomes resolve free names there.
     scope = {"__builtins__": {}, "body": _Obj(body), "header": _Headers(headers or {}), "_has": _has}
+    scope["_match"] = lambda pattern, value: re.search(pattern, value, re.ASCII) is not None
     return bool(eval(py, scope))  # noqa: S307 - repo-owned filter text
 
 
@@ -231,6 +234,36 @@ def test_homelab_pr_sync_admits_only_same_repo_kid_laptops_pr_heads(event: dict,
     """R1, evaluated against payloads rather than grepped."""
     cel_filter = _trigger_filter(EL_GITHUB, "derio-homelab-pr-sync")
     assert _eval_cel(cel_filter, event) is admitted
+
+
+@pytest.mark.parametrize(
+    "change, admitted",
+    [
+        ({}, True),
+        ({"ref": "refs/heads/sync-pr-4"}, False),
+        ({"ref": "refs/pull/42/head"}, False),
+        ({"ref": "refs/tags/main"}, False),
+        ({"ref": "refs/heads/fr"}, False),
+        ({"ref": "refs/heads/fr-config"}, False),
+        ({"ref": "refs/heads/main-fork"}, False),
+        ({"deleted": True}, False),
+        ({"after": "0" * 40}, False),
+        ({"after": "abcd"}, False),
+        ({"after": "a" * 41}, False),
+        ({"after": "a" * 39 + "z"}, False),
+        ({"repository": {"id": 9}}, False),
+        ({"repository": {"full_name": "someone/kid-laptops"}}, False),
+        ({"repository": {"fork": True}}, False),
+        ({"repository": {"private": False}}, False),
+    ],
+)
+def test_signed_kid_main_admission(change: dict, admitted: bool) -> None:
+    event = {"ref": "refs/heads/main", "after": "a" * 40, "deleted": False, **change}
+    event["repository"] = {
+        "full_name": REPO_FULL_NAME, "id": 1204223597, "fork": False, "private": True,
+        **change.get("repository", {}),
+    }
+    assert _eval_cel(_trigger_filter(EL_GITHUB, "kid-laptops-main-ci"), event) is admitted
 
 
 def test_mirror_pushes_cannot_start_the_old_ci_pipeline() -> None:

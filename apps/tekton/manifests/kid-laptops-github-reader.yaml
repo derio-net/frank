@@ -1,0 +1,130 @@
+# Keep the homelab App key in tekton-pipelines. Only a short-lived, read-only
+# installation token for this one repository crosses the namespace boundary.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: kid-laptops-github-reader
+  namespace: tekton-pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+spec:
+  appID: "4403773"
+  installID: "149345112"
+  auth:
+    privateKey:
+      secretRef:
+        name: github-app-homelab-key
+        key: key
+  repositories: [kid-laptops]
+  permissions:
+    contents: read
+    metadata: read
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kid-laptops-github-reader
+  namespace: tekton-pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  # Installation tokens expire after one hour. Leave room for propagation,
+  # Tekton's five-minute result cache and the clone task to start.
+  refreshInterval: 30m
+  target:
+    name: kid-laptops-github-reader
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      mergePolicy: Replace
+      data:
+        token: '{{ if not .token }}{{ fail "missing installation token" }}{{ end }}{{ .token }}'
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: GithubAccessToken
+          name: kid-laptops-github-reader
+---
+# ESO requests a short-lived identity for the SecretStore. No PipelineRun or
+# TaskRun uses this account and none of their service accounts get this Role.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kid-laptops-reader-sync
+  namespace: kid-laptops-ci
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kid-laptops-reader-sync
+  namespace: tekton-pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [kid-laptops-github-reader]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kid-laptops-reader-sync
+  namespace: tekton-pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
+subjects:
+  - kind: ServiceAccount
+    name: kid-laptops-reader-sync
+    namespace: kid-laptops-ci
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kid-laptops-reader-sync
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: kid-laptops-reader-sync
+  namespace: kid-laptops-ci
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: tekton-pipelines
+      server:
+        url: https://kubernetes.default.svc
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: kid-laptops-reader-sync
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kid-laptops-github-reader
+  namespace: kid-laptops-ci
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 2m
+  secretStoreRef:
+    kind: SecretStore
+    name: kid-laptops-reader-sync
+  target:
+    name: kid-laptops-github-reader
+    creationPolicy: Owner
+    deletionPolicy: Delete
+  data:
+    - secretKey: token
+      remoteRef:
+        key: kid-laptops-github-reader
+        property: token

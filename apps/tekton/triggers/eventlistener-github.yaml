@@ -7,6 +7,39 @@ spec:
   serviceAccountName: tekton-triggers-sa
   namespaceSelector: {}
   triggers:
+    # Main CI reads GitHub directly. The independent mirror triggers still
+    # deliver product, PR and placement refs to Gitea for Actions.
+    - name: kid-laptops-main-ci
+      interceptors:
+        - name: github
+          ref: {name: github, kind: ClusterInterceptor}
+          params:
+            - name: secretRef
+              value:
+                secretName: derio-homelab-github-webhook-secret
+                secretKey: secret
+            - name: eventTypes
+              value: ["push"]
+        - name: cel
+          ref: {name: cel, kind: ClusterInterceptor}
+          params:
+            - name: filter
+              value: >-
+                body.repository.full_name == 'derio-homelab/kid-laptops' &&
+                body.repository.id == 1204223597.0 &&
+                body.repository.private && !body.repository.fork &&
+                !body.deleted &&
+                body.after.matches('^[0-9a-f]{40}$') &&
+                body.after != '0000000000000000000000000000000000000000' &&
+                body.ref == 'refs/heads/main'
+            - name: overlays
+              value:
+                - {key: short_sha, expression: "body.after.truncate(7)"}
+      bindings:
+        - {name: revision, value: "$(body.after)", kind: TriggerBinding}
+        - {name: short-sha, value: "$(extensions.short_sha)", kind: TriggerBinding}
+      template:
+        ref: kid-laptops-github-ci-template
     # ──────────────────────────────────────────────────────────────────
     # Per-repo CI triggers (Phase 4) — fire on PR opened/synchronized/
     # reopened. Each trigger calls the matching <repo>-ci Pipeline,
