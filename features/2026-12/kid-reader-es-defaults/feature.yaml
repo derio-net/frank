@@ -1,0 +1,18 @@
+fr_schema: 1
+branch: fix/kid-reader-es-defaults
+base: be80f755f12e0b79f8fbb74bad35380dc346d159
+heads:
+- 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+formerly:
+  features:
+  - fix__kid-reader-es-defaults
+  - debug-2026-12-19-fix-kid-reader-es-defaults
+  runs:
+    kid-reader-es-defaults: 2026-12-19-fix-kid-reader-es-defaults
+  debug:
+    fix-kid-reader-es-defaults: 2026-12-19-fix-kid-reader-es-defaults
+  merge_records:
+  - base: 5977e90b2be49cdaa92ad5b9ad2ad6b84245dbe2
+    heads:
+    - cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
+    merged: cff8bd1b0cc18f1d8a2ce5a8e749424fb2cb0f73
