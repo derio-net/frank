@@ -128,3 +128,8 @@ spec:
       remoteRef:
         key: kid-laptops-github-reader
         property: token
+        # ESO defaults, spelled out like the other ExternalSecrets here. Argo
+        # owns this list whole, so omitting them is permanent OutOfSync.
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None

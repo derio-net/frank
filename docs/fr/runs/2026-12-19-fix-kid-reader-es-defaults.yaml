@@ -1,0 +1,49 @@
+schema_version: 13
+run: 2026-12-19-fix-kid-reader-es-defaults
+workflow: fr-debugging@1
+branch: fix/kid-reader-es-defaults
+started: '2026-12-19T09:56:50+00:00'
+cursor: deliver
+steps:
+  debug:
+    state: done
+    at: '2026-12-19T10:02:09+00:00'
+    emitted:
+      debug: docs/fr/journals/debug/2026-12-19-fix-kid-reader-es-defaults.md
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-19T09:57:15+00:00'
+          returned: '2026-12-19T10:02:09+00:00'
+          outcome: done
+  review:
+    state: done
+    at: '2026-12-19T10:03:34+00:00'
+    units:
+      step/review:
+        attempts:
+        - dispatched: '2026-12-19T10:02:15+00:00'
+          returned: '2026-12-19T10:03:34+00:00'
+          outcome: done
+        evidence:
+          review: es-defaults-review
+          reviewer: EsDefaultsReview
+          findings: es-defaults-declared
+          unobserved: reviewer,reviewer-return
+  deliver:
+    state: done
+    at: '2026-12-19T10:18:53+00:00'
+    emitted:
+      pr: https://github.com/derio-net/frank/pull/1056
+    units:
+      step/deliver:
+        attempts:
+        - dispatched: '2026-12-19T10:03:41+00:00'
+          returned: '2026-12-19T10:18:22+00:00'
+          outcome: done
+        evidence:
+          tests: ci:0e3bd7df8a0af6a066f097bbea0d56e8237b93d3+be80f755f12e0b79f8fbb74bad35380dc346d159;tree=7af62cab56513a6ff0c8150c689952617ce89962cba8e2018d5fe73a6f9f07a9
+          docs: none
+          settle: fix/fix:clean/green@0e3bd7df8a0af6a066f097bbea0d56e8237b93d3
+fr_version: 9.5.0
+pr: https://github.com/derio-net/frank/pull/1056
