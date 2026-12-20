@@ -153,7 +153,7 @@ def test_dind_refuses_to_start_without_a_numeric_pod_mtu(tmp_path, mtu):
 
 def test_runner_config():
     config = _runner_config()
-    assert config["runner"]["capacity"] == 2
+    assert config["runner"]["capacity"] == 1
     labels = config["runner"]["labels"]
     assert any(
         label.startswith("ubuntu-latest:docker://") for label in labels

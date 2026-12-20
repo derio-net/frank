@@ -1,4 +1,8 @@
-"""Guard: runner memory limit 2Gi, pinned to pc-1, capacity 2 (frank#875, R18)."""
+"""Guard: runner memory limit 2Gi, pinned to pc-1 (frank#875, R18), capacity 1.
+
+Capacity was 2 under R18; it is 1 since 2026-12-20, because two concurrent
+Molecule jobs on the one DinD daemon timed out each other's container creation.
+"""
 
 from pathlib import Path
 
@@ -25,6 +29,6 @@ def test_runner_stays_on_pc1():
     assert spec["nodeSelector"] == {"kubernetes.io/hostname": "pc-1"}
 
 
-def test_runner_capacity_is_2():
+def test_runner_runs_one_job_at_a_time():
     cfg = yaml.safe_load((RUNNER_DIR / "files/config.yaml").read_text())
-    assert cfg["runner"]["capacity"] == 2
+    assert cfg["runner"]["capacity"] == 1
