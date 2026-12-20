@@ -132,7 +132,7 @@ container:
   options: "-e DOCKER_HOST=tcp://localhost:2375"
 ```
 
-Guarded by `scripts/tests/test_gitea_runner_app.py::test_job_containers_can_reach_the_docker_daemon`. **Trade-off:** with `capacity: 2` two concurrent docker-using jobs share one port namespace, so fixed published ports can collide — the shared daemon already collided on fixed container/network *names*, so this widens an existing hazard, not a new one. Drop capacity to 1 if it bites.
+Guarded by `scripts/tests/test_gitea_runner_app.py::test_job_containers_can_reach_the_docker_daemon`. **Trade-off:** with `capacity: 2` two concurrent docker-using jobs share one port namespace, so fixed published ports can collide — the shared daemon already collided on fixed container/network *names*, so this widens an existing hazard, not a new one. It bit: capacity is 1 since 2026-12-20 (see below).
 
 **Why this hid for so long:** of the 14 workflows across the 5 mirrors only `cnc-fr`/`cnc-frd`/`cnc-fru` use the docker CLI. The migration's "smoke-proven" evidence ran on `second-brain`, one of the two repos that don't — so the gap only surfaced when `CI_AUTHORITY=gitea` made Gitea the sole authority. Full prose: `docs/fr/debugging/2026-07-22--cicd--gitea-job-containers-cannot-reach-dind.md`.
 
@@ -214,7 +214,7 @@ kubectl -n gitea-runner exec deploy/act-runner -c dind -- sh -c 'docker rm -f pg
 
 `/var/lib/docker` is an emptyDir, so a runner pod restart also clears everything.
 
-**Durable remedies** (neither applied yet): workflow-side, use run-scoped names (`smoke-${{ github.run_id }}`) and clean up with `if: always()`; runner-side, prune orphans between jobs. `capacity: 1` would serialise both failure modes away at the cost of halving throughput.
+**Durable remedies:** workflow-side, use run-scoped names (`smoke-${{ github.run_id }}`) and clean up with `if: always()`; runner-side, prune orphans between jobs. **Applied 2026-12-20: `capacity: 1`**, which serialises both failure modes away at the cost of halving throughput. The trigger: kid-laptops' `security` Molecule scenario failed three runs in a row with `Error creating container: … Read timed out. (read timeout=60)`, each time while the heavy `desktop` scenario ran in the other slot on the same DinD daemon, and each failure left `security-fedora` in `Created`, which made the next run refuse with `Platform already exists`. Expect longer queue waits (the Layer 25 queue-wait alert) while a 13-shard Molecule run drains.
 
 ## Gitea Actions runner: registration is one-shot PVC state
 

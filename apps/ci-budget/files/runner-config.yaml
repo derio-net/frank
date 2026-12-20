@@ -10,7 +10,12 @@
 log:
   level: info
 runner:
-  capacity: 2
+  # One job at a time (2026-12-20). With capacity 2, a heavy Molecule
+  # scenario (kid-laptops desktop) slowed the shared DinD daemon enough that
+  # the other slot's `docker create` passed its 60 s read timeout, three runs
+  # in a row; fixed container names and cancelled jobs then left containers
+  # that broke later runs. Serialising trades throughput for that.
+  capacity: 1
   timeout: 45m
   fetch_timeout: 10s
   fetch_interval: 5s
@@ -45,11 +50,10 @@ container:
   #     bridge  daemon localhost:2375 FAIL   published port FAIL
   #     host    daemon localhost:2375 OK     published port OK
   #
-  # Trade-off: with capacity 2, two concurrent docker-using jobs now share
-  # one port namespace, so fixed published ports (cnc-fru's 8088) can
-  # collide. The shared daemon already made fixed container/network NAMES
-  # collide the same way, so this widens an existing hazard rather than
-  # introducing one. Drop capacity to 1 if it ever bites.
+  # Jobs share one port namespace, so fixed published ports (cnc-fru's 8088)
+  # would collide between concurrent jobs, as fixed container/network NAMES
+  # do on the shared daemon. capacity: 1 (above) runs one job at a time, so
+  # neither can collide today; raising it brings both hazards back.
   network: "host"
   options: "-e DOCKER_HOST=tcp://localhost:2375"
   force_pull: false

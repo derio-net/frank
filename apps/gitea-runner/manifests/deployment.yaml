@@ -65,7 +65,8 @@ spec:
               memory: 256Mi
             limits:
               # 30-day peak was 925 MB against the old 1Gi (frank#875); 2Gi
-              # leaves real headroom. Node and capacity: 2 are unchanged.
+              # leaves real headroom. Measured at capacity 2; capacity is 1
+              # since 2026-12-20 (files/config.yaml).
               memory: 2Gi
         - name: dind
           image: docker:28.3.2-dind
