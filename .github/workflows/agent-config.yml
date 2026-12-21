@@ -46,7 +46,7 @@ jobs:
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
       - name: Install fr data reader
         run: |
-          uv tool install --python 3.14 'git+https://github.com/derio-net/super-fr@458fbf54656eaf3ac070868161c0014f04d6c827#subdirectory=packages/fr'
+          uv tool install --python 3.14 'git+https://github.com/derio-net/super-fr@84cd97b917317e2b7738868fa4006a17c2c0976b#subdirectory=packages/fr'
           uv tool dir --bin >> "$GITHUB_PATH"
       - name: Validate shared agent configuration
         run: scripts/validate-agent-config.sh

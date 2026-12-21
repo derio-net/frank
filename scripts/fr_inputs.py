@@ -18,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ('.fr/plan-config.yaml', '.fr/profiles.yaml', '.fr/ops.yaml', '.fr/ci.yaml')
 ACCEPTANCE = 'docs/acceptance/features'
+# The reader calls fr internals, not a public API, so the hook and CI must run
+# the same release: keep this equal to the super-fr commit both workflows install.
+FR_VERSION = '10.1.1'
 
 
 def _git(*args: str) -> str:
@@ -56,8 +59,8 @@ def _placement() -> tuple[str, str] | None:
 
 
 def _reader(config_only: bool) -> dict:
-    if version('fr') != '10.0.0':
-        raise ValueError('Frank tripwires require fr 10.0.0')
+    if version('fr') != FR_VERSION:
+        raise ValueError(f'Frank tripwires require fr {FR_VERSION}, found {version("fr")}')
     from fr.acceptance.fold import fold, fold_of_space, fold_texts
     from fr.artifacts.clean_layout import clean_over
     from fr.artifacts.paths import QUIET, SnapshotSource, register_source
@@ -155,7 +158,7 @@ def _historical_paths(layout) -> dict[str, str]:
 def _run(config_only=False) -> dict:
     tool = shutil.which('fr')
     if not tool:
-        raise RuntimeError('install fr 10.0.0 with uv tool install to read Frank tripwire inputs')
+        raise RuntimeError(f'install fr {FR_VERSION} with uv tool install to read Frank tripwire inputs')
     python = Path(tool).resolve().with_name('python')
     output = subprocess.check_output(
         [str(python), '-I', str(Path(__file__).resolve()), '--config' if config_only else '--inputs'],
