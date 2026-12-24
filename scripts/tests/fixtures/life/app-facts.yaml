@@ -3,7 +3,7 @@ apps:
   frank/alert-agent:
     charts: []
     images:
-    - ghcr.io/derio-net/multi-agent-shell:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:396aead96784f4e7da8cca077386a5b622168dac0bdaebbae9b3cae7f15a4a0d
+    - ghcr.io/derio-net/multi-agent-shell:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:a3c53dfe3fc72ade10ce074f3d829262a43195b38815bb6c79706baca4716be1
     paths:
     - apps/alert-agent/**
     - apps/root/templates/alert-agent.yaml
@@ -244,7 +244,7 @@ apps:
     charts: []
     images:
     - ghcr.io/derio-net/cluster-update-fr:v0.1.1@sha256:17b4dbd584fea9f1712b1b348124f4f6a9acb862a87071a3dd4a8c662c79168d
-    - ghcr.io/derio-net/upgrade-session:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:70d1092f8f7ab773a84fd48bcee6a74437e7f130f9213b300cc36ccfef516fe4
+    - ghcr.io/derio-net/upgrade-session:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:8ddb57cc383974a48603a68ab19619eeee0301dcc71b0ec4b01546db9342deb0
     - tailscale/tailscale:v1.82.5
     paths:
     - apps/cluster-update-fr/manifests/**
@@ -265,7 +265,7 @@ apps:
     images:
     - ghcr.io/agentic-stoa/cnc-frd:0.18.0
     - ghcr.io/agentic-stoa/cnc-fru:0.7.5
-    - ghcr.io/derio-net/multi-agent-shell:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:396aead96784f4e7da8cca077386a5b622168dac0bdaebbae9b3cae7f15a4a0d
+    - ghcr.io/derio-net/multi-agent-shell:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:a3c53dfe3fc72ade10ce074f3d829262a43195b38815bb6c79706baca4716be1
     - postgres:16.15@sha256:1beaa3084eee2676f20a9cd9928f0bf2c5bf674f8e49f81017912183d377c61c
     paths:
     - apps/cnc-prod/manifests/**
@@ -310,7 +310,7 @@ apps:
     images:
     - ghcr.io/agentic-stoa/cnc-frd:0.18.0
     - ghcr.io/agentic-stoa/cnc-fru:0.7.5
-    - ghcr.io/derio-net/multi-agent-shell:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:396aead96784f4e7da8cca077386a5b622168dac0bdaebbae9b3cae7f15a4a0d
+    - ghcr.io/derio-net/multi-agent-shell:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:a3c53dfe3fc72ade10ce074f3d829262a43195b38815bb6c79706baca4716be1
     paths:
     - apps/cnc-staging/manifests/**
     - apps/root/templates/cnc-staging.yaml
@@ -552,8 +552,8 @@ apps:
     charts: []
     images:
     - docker.io/nousresearch/hermes-agent:v2026.7.7.2
-    - ghcr.io/derio-net/hermes-agent-shell-hindsight:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:4b9b760481e35f54b3488c1ddcfe2c59b39fcdfb73f6f4678d028c758fc2ed72
-    - ghcr.io/derio-net/hermes-agent-shell-ssh:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:193017ef3c9bdcb35f1f0962f9ce938996c728a7305adb5cdaa4715359cc3739
+    - ghcr.io/derio-net/hermes-agent-shell-hindsight:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:7e22b075e003ca51709b6c2acfaac10715ff1b24e0049d19fabb84b8411e20f2
+    - ghcr.io/derio-net/hermes-agent-shell-ssh:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:720ad47ae3fd208a9b3ebc6c7be9185b5b8be9cfd35ce04131501a3f9463e78e
     - pgvector/pgvector:0.8.6-pg18@sha256:691673308c99d2161ba298736f3147f1f22d79de2fb7ec93ae9b4afcab870b62
     paths:
     - apps/hermes-agent-shell/manifests/**
@@ -790,7 +790,7 @@ apps:
     charts: []
     images:
     - docker.io/n8nio/n8n:2.13.4
-    - ghcr.io/derio-net/multi-agent-shell:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:396aead96784f4e7da8cca077386a5b622168dac0bdaebbae9b3cae7f15a4a0d
+    - ghcr.io/derio-net/multi-agent-shell:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:a3c53dfe3fc72ade10ce074f3d829262a43195b38815bb6c79706baca4716be1
     paths:
     - apps/n8n-01/manifests/**
     - apps/root/templates/n8n-01.yaml
@@ -1016,6 +1016,7 @@ apps:
     - ghcr.io/tektoncd/triggers/eventlistenersink-7ad1faa98cddbcb0c24990303b220bb8:v0.34.0@sha256:6af463bd78b8ce864cc89f961a4c604db297c1a5c375dd038519483b3f85541d
     - ghcr.io/tektoncd/triggers/interceptors-3176d6a3f314c3655b30bfd36e421dd5:v0.34.0@sha256:b7858bddaa29c376c1f79f87c96ccdf9588f320a547950638f51e0c84303fd69
     - ghcr.io/tektoncd/triggers/webhook-dd1edc925ee1772a9f76e2c1bc291ef6:v0.34.0@sha256:71ef9c830240870c76496f1858abc350d08be93365fc8bea17853aa94f64adcd
+    - mcr.microsoft.com/playwright:v1.66.0-noble
     - mcr.microsoft.com/powershell:nanoserver@sha256:b6d5ff841b78bdf2dfed7550000fd4f3437385b8fa686ec0f010be24777654d6
     - node:22.23.3-alpine
     - python:3.13.18-slim
@@ -1339,7 +1340,7 @@ apps:
   hop/blog:
     charts: []
     images:
-    - ghcr.io/derio-net/blog:d9eca14d204e428a040ea1b7a5fcb23b35926313
+    - ghcr.io/derio-net/blog:1b2b32fe51fd4ff7ef62469556a7a0648f8043dc
     paths:
     - clusters/hop/apps/blog/manifests/**
     - clusters/hop/apps/root/templates/blog.yaml
