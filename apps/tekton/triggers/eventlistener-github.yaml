@@ -369,6 +369,33 @@ spec:
         - {name: ref-to,      value: $(extensions.ref_to), kind: TriggerBinding}
       template:
         ref: derio-homelab-pr-sync-template
+
+    # The fr merge queue tests each combination on fr-queue/** before it lands.
+    # kid-laptops CI runs on Gitea, so the mirror carries those branches too,
+    # under the same name; the repo's Gitea Actions workflows list them in
+    # `on.push.branches`. A combination is mirrored like a PR head.
+    - name: kid-laptops-queue-sync
+      interceptors:
+        - name: github
+          ref: {name: github, kind: ClusterInterceptor}
+          params:
+            - {name: secretRef, value: {secretName: derio-homelab-github-webhook-secret, secretKey: secret}}
+            - {name: eventTypes, value: [push]}
+        - name: cel
+          ref: {name: cel, kind: ClusterInterceptor}
+          params:
+            - name: filter
+              value: >-
+                body.repository.full_name == 'derio-homelab/kid-laptops'
+                && body.ref.startsWith('refs/heads/fr-queue/')
+                && !body.deleted
+      bindings:
+        - {name: github-repo, value: derio-homelab/kid-laptops, kind: TriggerBinding}
+        - {name: gitea-repo,  value: derio-homelab/kid-laptops, kind: TriggerBinding}
+        - {name: sha,         value: $(body.after), kind: TriggerBinding}
+        - {name: ref-to,      value: $(body.ref), kind: TriggerBinding}
+      template:
+        ref: derio-homelab-pr-sync-template
     # ──────────────────────────────────────────────────────────────────
     # derio-net github-preferred mirrors (2026-10-18, frank#875): willikins,
     # presentation-craft, runs-fr (herdr-vertical-tabs offboarded
