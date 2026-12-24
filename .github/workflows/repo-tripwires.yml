@@ -32,7 +32,8 @@ name: Repo Tripwires
 on:
   pull_request:
   push:
-    branches: [main]
+    # fr-queue/**: the merge queue tests each combination there before it lands
+    branches: [main, 'fr-queue/**']
   workflow_dispatch:
 
 permissions:
