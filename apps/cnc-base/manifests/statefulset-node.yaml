@@ -25,7 +25,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: node
-          image: ghcr.io/derio-net/multi-agent-shell:dbdf5f69f39a8cfaf729f732e56a725f98c311ce@sha256:396aead96784f4e7da8cca077386a5b622168dac0bdaebbae9b3cae7f15a4a0d
+          image: ghcr.io/derio-net/multi-agent-shell:873860b6449a3efeb47e02db9e8a44f935dd98a1@sha256:a3c53dfe3fc72ade10ce074f3d829262a43195b38815bb6c79706baca4716be1
           imagePullPolicy: IfNotPresent
           env:
             - name: AGENT_SESSION_SERVE
