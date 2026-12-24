@@ -154,7 +154,7 @@ webhooks:
     target: derio-homelab/kid-laptops
     listener: github-listener
     events: [push, pull_request]
-    serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-placement-sync, kid-laptops-main-ci]
+    serves: [derio-homelab-main-sync, derio-homelab-pr-sync, kid-laptops-queue-sync, kid-laptops-placement-sync, kid-laptops-main-ci]
     note: >-
       push + pull_request (frank#952): PR heads mirror to Gitea as sync-pr-<N>,
       same-repo PRs only, so Gitea Actions can run on them. The mirror has
