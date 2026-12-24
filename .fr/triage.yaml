@@ -1,0 +1,5 @@
+# Merge queue for the fr Wave Driver. Read from the fr-config branch.
+merge_method: merge   # landing by push needs a merge commit
+queue:
+  ci: push            # CI runs on fr-queue/** (see .github/workflows)
+  land: push
