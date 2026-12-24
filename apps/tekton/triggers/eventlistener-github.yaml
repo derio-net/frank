@@ -45,6 +45,12 @@ spec:
     # reopened. Each trigger calls the matching <repo>-ci Pipeline,
     # which inlines pull-and-push (GitHub→Gitea) + repo-specific test
     # body + dual-status finally (github + gitea).
+    #
+    # content-factory and the three CNC triggers below also fire on a push to
+    # fr-queue/**: the fr merge queue tests each combination there before it
+    # lands, so the combination needs the same mirror + tekton/ci as a PR. The
+    # mirror keeps the branch name, which the repo's Gitea Actions workflows
+    # list in `on.push.branches`.
     # ──────────────────────────────────────────────────────────────────
     - name: agentic-stoa-hum-pr
       interceptors:
@@ -94,18 +100,20 @@ spec:
                 secretName: stoa-github-webhook-secret
                 secretKey: secret
             - name: eventTypes
-              value: ["pull_request"]
+              value: ["pull_request", "push"]
         - name: cel
           ref: {name: cel, kind: ClusterInterceptor}
           params:
             - name: filter
               value: >-
                 body.repository.full_name == 'agentic-stoa/content-factory' &&
-                body.action in ['opened', 'synchronize', 'reopened']
+                (has(body.pull_request)
+                ? body.action in ['opened', 'synchronize', 'reopened']
+                : body.ref.startsWith('refs/heads/fr-queue/') && !body.deleted)
             - name: overlays
               value:
-                - {key: sha, expression: "body.pull_request.head.sha"}
-                - {key: ref_to, expression: "'refs/heads/sync-pr-' + string(body.pull_request.number)"}
+                - {key: sha, expression: "has(body.pull_request) ? body.pull_request.head.sha : body.after"}
+                - {key: ref_to, expression: "has(body.pull_request) ? 'refs/heads/sync-pr-' + string(body.pull_request.number) : body.ref"}
       bindings:
         - {name: github-repo, value: "agentic-stoa/content-factory", kind: TriggerBinding}
         - {name: gitea-repo,  value: "agentic-stoa/content-factory", kind: TriggerBinding}
@@ -434,16 +442,20 @@ spec:
           ref: {name: github, kind: ClusterInterceptor}
           params:
             - {name: secretRef, value: {secretName: stoa-github-webhook-secret, secretKey: secret}}
-            - {name: eventTypes, value: [pull_request]}
+            - {name: eventTypes, value: [pull_request, push]}
         - name: cel
           ref: {name: cel, kind: ClusterInterceptor}
           params:
             - name: filter
-              value: body.repository.full_name == 'agentic-stoa/cnc-fr' && body.action in ['opened', 'synchronize', 'reopened']
+              value: >-
+                body.repository.full_name == 'agentic-stoa/cnc-fr' &&
+                (has(body.pull_request)
+                ? body.action in ['opened', 'synchronize', 'reopened']
+                : body.ref.startsWith('refs/heads/fr-queue/') && !body.deleted)
             - name: overlays
               value:
-                - {key: sha, expression: "body.pull_request.head.sha"}
-                - {key: ref_to, expression: "'refs/heads/sync-pr-' + string(body.pull_request.number)"}
+                - {key: sha, expression: "has(body.pull_request) ? body.pull_request.head.sha : body.after"}
+                - {key: ref_to, expression: "has(body.pull_request) ? 'refs/heads/sync-pr-' + string(body.pull_request.number) : body.ref"}
       bindings:
         - {name: github-repo, value: agentic-stoa/cnc-fr, kind: TriggerBinding}
         - {name: gitea-repo, value: agentic-stoa/cnc-fr, kind: TriggerBinding}
@@ -462,16 +474,20 @@ spec:
           ref: {name: github, kind: ClusterInterceptor}
           params:
             - {name: secretRef, value: {secretName: stoa-github-webhook-secret, secretKey: secret}}
-            - {name: eventTypes, value: [pull_request]}
+            - {name: eventTypes, value: [pull_request, push]}
         - name: cel
           ref: {name: cel, kind: ClusterInterceptor}
           params:
             - name: filter
-              value: body.repository.full_name == 'agentic-stoa/cnc-frd' && body.action in ['opened', 'synchronize', 'reopened']
+              value: >-
+                body.repository.full_name == 'agentic-stoa/cnc-frd' &&
+                (has(body.pull_request)
+                ? body.action in ['opened', 'synchronize', 'reopened']
+                : body.ref.startsWith('refs/heads/fr-queue/') && !body.deleted)
             - name: overlays
               value:
-                - {key: sha, expression: "body.pull_request.head.sha"}
-                - {key: ref_to, expression: "'refs/heads/sync-pr-' + string(body.pull_request.number)"}
+                - {key: sha, expression: "has(body.pull_request) ? body.pull_request.head.sha : body.after"}
+                - {key: ref_to, expression: "has(body.pull_request) ? 'refs/heads/sync-pr-' + string(body.pull_request.number) : body.ref"}
       bindings:
         - {name: github-repo, value: agentic-stoa/cnc-frd, kind: TriggerBinding}
         - {name: gitea-repo, value: agentic-stoa/cnc-frd, kind: TriggerBinding}
@@ -488,16 +504,20 @@ spec:
           ref: {name: github, kind: ClusterInterceptor}
           params:
             - {name: secretRef, value: {secretName: stoa-github-webhook-secret, secretKey: secret}}
-            - {name: eventTypes, value: [pull_request]}
+            - {name: eventTypes, value: [pull_request, push]}
         - name: cel
           ref: {name: cel, kind: ClusterInterceptor}
           params:
             - name: filter
-              value: body.repository.full_name == 'agentic-stoa/cnc-fru' && body.action in ['opened', 'synchronize', 'reopened']
+              value: >-
+                body.repository.full_name == 'agentic-stoa/cnc-fru' &&
+                (has(body.pull_request)
+                ? body.action in ['opened', 'synchronize', 'reopened']
+                : body.ref.startsWith('refs/heads/fr-queue/') && !body.deleted)
             - name: overlays
               value:
-                - {key: sha, expression: "body.pull_request.head.sha"}
-                - {key: ref_to, expression: "'refs/heads/sync-pr-' + string(body.pull_request.number)"}
+                - {key: sha, expression: "has(body.pull_request) ? body.pull_request.head.sha : body.after"}
+                - {key: ref_to, expression: "has(body.pull_request) ? 'refs/heads/sync-pr-' + string(body.pull_request.number) : body.ref"}
       bindings:
         - {name: github-repo, value: agentic-stoa/cnc-fru, kind: TriggerBinding}
         - {name: gitea-repo, value: agentic-stoa/cnc-fru, kind: TriggerBinding}

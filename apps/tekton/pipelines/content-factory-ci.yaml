@@ -81,6 +81,9 @@ spec:
               cd "$(workspaces.source.path)"
               git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/$(params.github-repo).git" repo
               cd repo
+              # The test task runs in this checkout: without it, it tests the
+              # default branch instead of the commit tekton/ci is posted on.
+              git checkout --detach "$(params.sha)"
               REPO_NAME="$(echo "$(params.gitea-repo)" | awk -F/ '{print $NF}')"
               ORG_NAME="$(echo "$(params.gitea-repo)" | awk -F/ '{print $1}')"
               git remote remove gitea 2>/dev/null || true
