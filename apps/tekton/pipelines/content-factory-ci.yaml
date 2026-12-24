@@ -108,7 +108,9 @@ spec:
           - {name: source}
         steps:
           - name: pytest
-            image: python:3.13.18-slim
+            # Not -slim: requirements.txt has a git+https dependency (and the
+            # tests run git), and -slim ships no git.
+            image: python:3.13.18
             workingDir: $(workspaces.source.path)/repo
             securityContext:
               allowPrivilegeEscalation: false
