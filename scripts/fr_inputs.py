@@ -20,7 +20,7 @@ CONFIG = ('.fr/plan-config.yaml', '.fr/profiles.yaml', '.fr/ops.yaml', '.fr/ci.y
 ACCEPTANCE = 'docs/acceptance/features'
 # The reader calls fr internals, not a public API, so the hook and CI must run
 # the same release: keep this equal to the super-fr commit both workflows install.
-FR_VERSION = '10.1.1'
+FR_VERSION = '11.7.2'
 
 
 def _git(*args: str) -> str:
