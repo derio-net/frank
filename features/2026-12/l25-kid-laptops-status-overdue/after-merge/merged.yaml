@@ -4,3 +4,11 @@
 - merged: 0883dce3ca846f9c7e592832465d8b304fccd9a1
   head: 0883dce3ca846f9c7e592832465d8b304fccd9a1
   moved: true
+- merged: 0883dce3ca846f9c7e592832465d8b304fccd9a1
+  head: 0883dce3ca846f9c7e592832465d8b304fccd9a1
+- merged_before_deliver:
+    feature: 2026-12-l25-kid-laptops-status-overdue
+    branch: fix/l25-kid-laptops-status-overdue
+    landing: 0883dce3ca846f9c7e592832465d8b304fccd9a1
+    run: 2026-12-14-fix-l25-kid-laptops-status-overdue
+    cursor_sha256: d6ec1252c00e7d98708569effc6b809db85b1542e2dc4b773f17737279b05a7e
