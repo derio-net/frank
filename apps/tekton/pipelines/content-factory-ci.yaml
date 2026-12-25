@@ -121,7 +121,9 @@ spec:
               capabilities: {drop: ["ALL"]}
               seccompProfile: {type: RuntimeDefault}
             env:
-              - {name: HOME, value: /tekton/home}
+              # Not /tekton/home: it is world-writable, and HyperFrames refuses to
+              # run code from below a directory another user can change.
+              - {name: HOME, value: /tmp/home}
               - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
               - {name: HYPERFRAMES_NO_TELEMETRY, value: "1"}
               - {name: DO_NOT_TRACK, value: "1"}
@@ -133,6 +135,7 @@ spec:
             script: |
               #!/bin/bash
               set -euo pipefail
+              mkdir -m 700 "$HOME"
               # We run as UID 65534, so no apt-get: pinned binaries go to HOME/bin.
               mkdir -p "$HOME/bin" "$HOME/dl"
               export PATH="$HOME/bin:$PATH"
