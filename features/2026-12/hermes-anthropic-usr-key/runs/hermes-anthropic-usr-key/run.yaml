@@ -6,7 +6,52 @@ started: '2026-12-25T11:58:59+00:00'
 cursor: debug
 steps:
   debug:
-    state: pending
+    state: running
+    at: '2026-12-25T12:01:35+00:00'
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-25T12:01:35+00:00'
+          ticket:
+            id: 524334bc4828f08be7212bbcae1a63156cc62ddb5f48128dbcfe6796ba97d3c6
+            number: 1
+            contract: 452d73ab08f15dbf7c07afb5d0de35aee29a3849e4fde7a16fc8f0ea961a16bf
+            space: quiet
+            repo: 5f61a3b469c4ddea57b481efe55e85db80055fb16794679489ec63c34431836d
+            feature: 2026-12-hermes-anthropic-usr-key
+            station: developer
+            terms:
+              step: debug
+              kind: agent
+              agent: null
+              tier: null
+              skills:
+              - super-fr:fr-debugging
+              requires:
+              - git
+              - tests
+              - scm
+              gate: null
+              coordinator: null
+              prerequisites: []
+              emits:
+              - debug
+              - journal:debug
+              - followup
+              evidence: []
+              executor: driver
+              station_defaulted: false
+            references: {}
+            effect: agent
+            inputs: {}
+            product_head: 4dcc9f4a2cdad44d3f1b4a8b1e8993b929785597
+            code_tree: bd02be533d68494de7a3a7fd68e1092a27f0d95d808c6fd6068f5a8175c0974e
+            changes: []
+            predecessor: a15cf64937421423ba773a239234054944d8a927e06d10d01aa1de25e0a5c100
+            revision: e769def6baa7e349037b39eb734c3a729ed18d17d3fcc15fefd1a448224bdf9f
+            transitions: []
+          harness: omp
+          session: 01a28fce-7d42-74d1-a39a-f936d0d78e3e
   review:
     state: pending
   deliver:
