@@ -30,3 +30,8 @@ apps/authentik/values.yaml server.env sets PROMETHEUS_MULTIPROC_DIR=/authentik-p
 ### 0f1e892de9de · review · Self-review: no blocking findings
 
 Checked: emptyDir is mode 0777 so the non-root authentik user can write it (ak's chown branch only runs as root); a disk emptyDir survives container restarts like the tmpfs did, but sizeLimit now converts exhaustion into an eviction; 1Gi at ~1MB/day is ~3 years, far longer than pods live between chart bumps. Not fixed here (out of scope): the upstream PID-keyed leak in authentik's gunicorn.conf.py (preload_app metrics bypass the worker_id ValueClass) — candidate for a goauthentik issue. Post-merge check: new server pods must show PROMETHEUS_MULTIPROC_DIR in /proc/1/environ, files under /authentik-prometheus, /dev/shm near-empty.
+
+<!-- fr:journal kind=finding scope=debug id=aa22a848286d created=2026-12-25T11:46:07+00:00 state=refuted -->
+### aa22a848286d · finding [refuted] · Upstream fix exists: goauthentik#25883, not backported to 2026.2
+
+Refutes the review entry's 'candidate for a goauthentik issue': the leak is already fixed upstream. #25883 (merged 2026-09-09, tracked in #22856/#25876) installs the worker-id MultiProcessValue before preload_app loads Django. Verified by reading lifecycle/gunicorn.conf.py at each release tag: absent in 2026.2.7 (Frank's line, never backported) and 2026.5.6/2026.8.1; present from 2026.5.7, 2026.8.2 and 2026.11.0-rc2. Remedy for Frank = this emptyDir now, upgrade to 2026.5.7+/2026.8.2+ later; keep the emptyDir as a backstop.
