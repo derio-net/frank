@@ -110,10 +110,10 @@ jobs:
         with:
           enable-cache: true
 
-      # fr 10 needs Python >=3.14. Keep its reader out of the 3.12 test environment.
+      # fr needs Python >=3.14. Keep its reader out of the 3.12 test environment.
       - name: Install fr data reader
         run: |
-          uv tool install --python 3.14 'git+https://github.com/derio-net/super-fr@84cd97b917317e2b7738868fa4006a17c2c0976b#subdirectory=packages/fr'
+          uv tool install --python 3.14 'git+https://github.com/derio-net/super-fr@ea4aed0d0f7035668544abe6b234222ba7eca5ae#subdirectory=packages/fr'
           uv tool dir --bin >> "$GITHUB_PATH"
 
       - name: Sync python deps
