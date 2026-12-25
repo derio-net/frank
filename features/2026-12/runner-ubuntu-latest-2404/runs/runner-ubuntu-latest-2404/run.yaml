@@ -6,7 +6,52 @@ started: '2026-12-25T11:45:59+00:00'
 cursor: debug
 steps:
   debug:
-    state: pending
+    state: running
+    at: '2026-12-25T12:00:23+00:00'
+    units:
+      step/debug:
+        attempts:
+        - dispatched: '2026-12-25T12:00:23+00:00'
+          ticket:
+            id: 5ca67bb818eb1deca634520e8f1f27d1726e7878fbb65c79e59668d74c03827c
+            number: 1
+            contract: 452d73ab08f15dbf7c07afb5d0de35aee29a3849e4fde7a16fc8f0ea961a16bf
+            space: quiet
+            repo: 5f61a3b469c4ddea57b481efe55e85db80055fb16794679489ec63c34431836d
+            feature: 2026-12-runner-ubuntu-latest-2404
+            station: developer
+            terms:
+              step: debug
+              kind: agent
+              agent: null
+              tier: null
+              skills:
+              - super-fr:fr-debugging
+              requires:
+              - git
+              - tests
+              - scm
+              gate: null
+              coordinator: null
+              prerequisites: []
+              emits:
+              - debug
+              - journal:debug
+              - followup
+              evidence: []
+              executor: driver
+              station_defaulted: false
+            references: {}
+            effect: agent
+            inputs: {}
+            product_head: 4dcc9f4a2cdad44d3f1b4a8b1e8993b929785597
+            code_tree: bd02be533d68494de7a3a7fd68e1092a27f0d95d808c6fd6068f5a8175c0974e
+            changes: []
+            predecessor: 47f5e1f41ce6b8394a3e4c2c888d2ef30c768ca10575eca2a7615f2af25c8bec
+            revision: bdc8dfb1b5691e03870817fe49d116f07d229130cbd43c5489f6823c3d8665f4
+            transitions: []
+          harness: omp
+          session: 01a28fce-7d42-74d1-a39a-f936d0d78e3e
   review:
     state: pending
   deliver:
