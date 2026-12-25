@@ -9,8 +9,10 @@ ESO-delivered registration token.
 Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
 
+import subprocess
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -96,11 +98,62 @@ def test_deployment_shape():
     # empty TLS certdir = plain-TCP daemon on localhost; without this dind
     # silently generates certs and listens on 2376, and the runner hangs
     assert dind_env["DOCKER_TLS_CERTDIR"] == ""
+    # The existing daemon flag stays; the start command adds only the MTU
+    # flags (exercised by test_nested_docker_networks_use_the_pod_mtu).
+    assert dind["image"] == "docker:28.3.2-dind"
+    assert dind["command"][:2] == ["sh", "-c"]
+    assert "--host=tcp://0.0.0.0:2375" in dind["command"][2]
+    assert "args" not in dind
+
+
+def _dind_start(tmp_path, mtu):
+    """Run the DinD start command with stubbed cat and dockerd-entrypoint."""
+    deploy = next(d for d in _load("deployment.yaml") if d["kind"] == "Deployment")
+    dind = next(c for c in deploy["spec"]["template"]["spec"]["containers"] if c["name"] == "dind")
+    assert "args" not in dind, "args would be appended after the script"
+    shell, flag, script = dind["command"]
+    assert (shell, flag) == ("sh", "-c")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "cat").write_text(
+        '#!/bin/sh\n[ "$1" = /sys/class/net/eth0/mtu ] || exit 9\nprintf "%s\\n" "$STUB_MTU"\n'
+    )
+    (bin_dir / "dockerd-entrypoint.sh").write_text(
+        '#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done\n'
+    )
+    for stub in bin_dir.iterdir():
+        stub.chmod(0o755)
+    return subprocess.run(
+        [shell, flag, script],
+        env={"PATH": f"{bin_dir}:/usr/bin:/bin", "STUB_MTU": mtu},
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+
+@pytest.mark.parametrize("mtu", ["1280", "1450", "9000"])
+def test_nested_docker_networks_use_the_pod_mtu(tmp_path, mtu):
+    """docker0 and new bridges must not exceed the pod MTU (TLS black hole)."""
+    result = _dind_start(tmp_path, mtu)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [
+        "--host=tcp://0.0.0.0:2375",
+        f"--mtu={mtu}",
+        f"--default-network-opt=bridge=com.docker.network.driver.mtu={mtu}",
+    ]
+
+
+@pytest.mark.parametrize("mtu", ["", "abc", "1280 --debug", "0", "1279", "9001", "01500"])
+def test_dind_refuses_to_start_without_a_numeric_pod_mtu(tmp_path, mtu):
+    result = _dind_start(tmp_path, mtu)
+    assert result.returncode != 0
+    assert result.stdout == ""
 
 
 def test_runner_config():
     config = _runner_config()
-    assert config["runner"]["capacity"] == 2
+    assert config["runner"]["capacity"] == 1
     labels = config["runner"]["labels"]
     assert any(
         label.startswith("ubuntu-latest:docker://") for label in labels

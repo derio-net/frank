@@ -2371,13 +2371,13 @@ operations:
   app: gitea
   plan: 2026-07-26-cicd-kid-laptops-tekton-ci
   when: After the frank PR merges
-  why_manual: Gitea orgs and repos are not GitOps-managed on Frank; they are created via the admin API. PUBLIC visibility is a deliberate operator-owned trade-off — Tekton's git resolver in URL mode cannot authenticate and the kid-laptops contract pins that mode. Gitea is LAN-only (no ingress, no public DNS), but a repo that is private on GitHub becomes LAN-readable.
+  why_manual: The operator manages Gitea repository identity and visibility. Keep the mirror private. Never recreate an existing mirror or change its visibility to repair CI.
   commands:
   - Create org derio-homelab in Gitea (http://192.168.55.209:3000).
-  - "Create repo kid-laptops under it: PUBLIC, empty (no auto-init) so the first mirror push is not a non-fast-forward."
+  - "For a new installation only, create kid-laptops private and empty. Review the mirror identity before enabling sync."
   - Grant the Gitea push bot (owner of stoa-bot-ssh-key) write access to the repo.
   verify:
-  - "curl -s http://192.168.55.209:3000/api/v1/repos/derio-homelab/kid-laptops | jq '.private'   # false"
+  - "Use the authenticated Gitea repository view to verify the approved ID, full name and private visibility."
   status: pending
 - id: cicd-kid-laptops-github-webhook
   layer: cicd
@@ -2395,13 +2395,13 @@ operations:
   layer: cicd
   app: gitea
   plan: 2026-07-26-cicd-kid-laptops-tekton-ci
-  when: After the Gitea repo exists
-  why_manual: Gitea webhooks are per-repo and created via the API, not GitOps. THIS IS THE STEP MOST LIKELY TO BE SKIPPED — adding a trigger to gitea-listener provisions nothing that delivers to it, and the failure mode is a mirror that syncs perfectly, ArgoCD green, and no PipelineRun ever created, which reads as a broken pipeline rather than a missing webhook.
+  when: Retired by frank#1049. Do not recreate the unsigned Gitea push webhook.
+  why_manual: The original second hop sent mirrored main pushes to el-gitea-listener. The operator owns this webhook, not GitOps. Its retirement does not change Gitea Actions.
   commands:
-  - "curl -u \"$GITEA_ADMIN\" -X POST http://192.168.55.209:3000/api/v1/repos/derio-homelab/kid-laptops/hooks -H 'Content-Type: application/json' -d '{\"type\":\"gitea\",\"active\":true,\"events\":[\"push\"],\"config\":{\"url\":\"http://el-gitea-listener.tekton-pipelines.svc.cluster.local:8080\",\"content_type\":\"json\"}}'"
-  - "No secret — the kid-laptops-push trigger validates with the cel interceptor only."
+  - Confirm the approved private mirror ID, full repository name, and original webhook ID, push event and listener destination. Stop on mismatch.
+  - Disable the old push hook without deleting it. Keep the GitHub webhook and Actions status bridge.
   verify:
-  - "curl -s -u \"$GITEA_ADMIN\" http://192.168.55.209:3000/api/v1/repos/derio-homelab/kid-laptops/hooks | jq 'length'   # 1"
+  - Confirm the old delivery is inactive and neither listener uses kid-laptops-push-binding or kid-laptops-ci-template. Check for unfinished runs before switching CI sources.
   status: pending
 - id: cicd-kid-laptops-github-webhook-pull-request
   layer: cicd

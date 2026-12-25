@@ -32,13 +32,13 @@ import re
 import tomllib
 
 import pytest
+import yaml
 
-yaml = pytest.importorskip("yaml")
+from scripts.fr_inputs import config_text
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"
 LOCK = ROOT / "uv.lock"
-PROFILES = ROOT / ".fr" / "profiles.yaml"
 DEVCONTAINER = ROOT / ".devcontainer" / "dev" / "devcontainer.json"
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 
@@ -93,9 +93,7 @@ def test_devcontainer_installs_the_declared_deps() -> None:
 
 
 def test_profile_prescribes_a_command_that_can_actually_run() -> None:
-    purpose = yaml.safe_load(PROFILES.read_text(encoding="utf-8"))["profiles"]["dev"]["purpose"]
-    if "pytest" not in purpose:
-        pytest.skip("dev profile no longer prescribes pytest")
+    purpose = yaml.safe_load(config_text("profiles.yaml"))["profiles"]["dev"]["purpose"]
     assert "uv run pytest" in purpose, (
         "The dev profile documents a bare `pytest scripts/tests/`, but the "
         "container installs pytest into the project venv, where it is reachable "

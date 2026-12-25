@@ -22,6 +22,10 @@ from pathlib import Path
 
 import pytest
 
+from scripts.fr_inputs import config_text, text
+
+MIRROR_PLAN = "2026-11-15--cicd--kid-laptops-mirror-pr-heads"
+
 SCRIPT = Path(__file__).resolve().parents[1] / "github_app_token.py"
 
 
@@ -147,8 +151,7 @@ def test_ops_identities_use_the_minting_script_and_ops_need_them() -> None:
     passed-through PAT."""
     import yaml
 
-    repo = SCRIPT.parents[1]
-    cfg = yaml.safe_load((repo / ".fr/ops.yaml").read_text())
+    cfg = yaml.safe_load(config_text("ops.yaml"))
     assert "GH_TOKEN" not in (cfg.get("env_passthrough") or []), "no repo-wide GH_TOKEN passthrough"
     ids = cfg["identities"]
     hooks = ids["homelab-kid-laptops-hooks"]["env"]["GH_TOKEN"]["from"]
@@ -158,8 +161,7 @@ def test_ops_identities_use_the_minting_script_and_ops_need_them() -> None:
         assert "--key-secret tekton-pipelines/github-app-homelab-key" in cmd
     assert "--perm repository_hooks=write" in hooks and "statuses" not in hooks
     assert "--perm statuses=read" in status and "repository_hooks" not in status
-    ops = {o["id"]: o for o in yaml.safe_load(
-        (repo / "docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
+    ops = {o["id"]: o for o in yaml.safe_load(text("plan", MIRROR_PLAN, "ops.yaml"))["ops"]}
     assert ops["webhook-pull-request"]["identities"] == ["homelab-kid-laptops-hooks"]
     assert ops["molecule-on-pr-head"]["identities"] == ["homelab-kid-laptops-statuses"]
     assert "app-webhooks-permission" in ops["webhook-pull-request"]["needs"]
@@ -173,9 +175,7 @@ def test_the_webhooks_grant_is_temporary_and_its_revocation_is_proven() -> None:
     failing hooks mint is not just an unreadable key)."""
     import yaml
 
-    repo = SCRIPT.parents[1]
-    ops = {o["id"]: o for o in yaml.safe_load(
-        (repo / "docs/fr/plans/2026-11-15--cicd--kid-laptops-mirror-pr-heads/ops.yaml").read_text())["ops"]}
+    ops = {o["id"]: o for o in yaml.safe_load(text("plan", MIRROR_PLAN, "ops.yaml"))["ops"]}
     grant, revoke = ops["app-webhooks-permission"], ops["app-webhooks-permission-revoke"]
     assert "app-webhooks-permission-revoke" in str(grant["undo"])
     assert revoke["phase"] == "post-merge"

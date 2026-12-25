@@ -32,7 +32,8 @@ name: Repo Tripwires
 on:
   pull_request:
   push:
-    branches: [main]
+    # fr-queue/**: the merge queue tests each combination there before it lands
+    branches: [main, 'fr-queue/**']
   workflow_dispatch:
 
 permissions:
@@ -57,6 +58,7 @@ jobs:
           # verdict, which makes this line load-bearing: remove it and the job
           # fails loudly instead of silently checking nothing.
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
         with:
@@ -107,6 +109,12 @@ jobs:
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           enable-cache: true
+
+      # fr 10 needs Python >=3.14. Keep its reader out of the 3.12 test environment.
+      - name: Install fr data reader
+        run: |
+          uv tool install --python 3.14 'git+https://github.com/derio-net/super-fr@84cd97b917317e2b7738868fa4006a17c2c0976b#subdirectory=packages/fr'
+          uv tool dir --bin >> "$GITHUB_PATH"
 
       - name: Sync python deps
         run: |

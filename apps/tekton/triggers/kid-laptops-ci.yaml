@@ -5,34 +5,18 @@
 # example ever drifts from their pipeline. This file is the other end of it;
 # scripts/tests/test_kid_laptops_pipelinerun_contract.py fails if THIS drifts.
 #
-# Fired by the `kid-laptops-push` trigger on gitea-listener (second hop — see
-# eventlistener.yaml).
----
-apiVersion: triggers.tekton.dev/v1beta1
-kind: TriggerBinding
-metadata:
-  name: kid-laptops-push-binding
-  namespace: tekton-pipelines
-spec:
-  params:
-    - name: repo-url
-      value: $(body.repository.clone_url)
-    # body.after is the pushed SHA. Binding a branch name here instead would
-    # let the resolver fetch a pipeline from a commit other than the one under
-    # test — the exact drift the git resolver exists to prevent.
-    - name: revision
-      value: $(body.after)
-    - name: short-sha
-      value: $(extensions.short_sha)
+# Only the signed GitHub main trigger references this new name. During
+# rollout the old Gitea listener must never find a credentialed template.
 ---
 apiVersion: triggers.tekton.dev/v1beta1
 kind: TriggerTemplate
 metadata:
-  name: kid-laptops-ci-template
+  name: kid-laptops-github-ci-template
   namespace: tekton-pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   params:
-    - name: repo-url
     - name: revision
     - name: short-sha
   resourcetemplates:
@@ -56,14 +40,18 @@ spec:
           resolver: git
           params:
             - name: url
-              value: $(tt.params.repo-url)
+              value: https://github.com/derio-homelab/kid-laptops.git
+            - name: gitToken
+              value: kid-laptops-github-reader
+            - name: gitTokenKey
+              value: token
             - name: revision
               value: $(tt.params.revision)
             - name: pathInRepo
               value: ci/tekton/pipeline.yaml
         params:
           - name: repo-url
-            value: $(tt.params.repo-url)
+            value: https://github.com/derio-homelab/kid-laptops.git
           - name: revision
             value: $(tt.params.revision)
           # MUST be unique per run: two concurrent runs sharing a run-id create

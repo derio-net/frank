@@ -153,7 +153,7 @@ ap_gitea_semantics() {
   gt POST "/repos/$org/$repo/contents/src/probe.txt" "$(jq -n --arg c "$(printf 'probe\n' | base64)" '{content:$c,message:"touch src",branch:"main"}')" >/dev/null
   sleep 5
   gt POST "/repos/$org/$repo/branches" '{"new_branch_name":"sync-rerun-probe","old_branch_name":"main"}' >/dev/null
-  echo "waiting up to 15 min for the runner (capacity 2, shared)…"
+  echo "waiting up to 15 min for the runner (capacity 1, shared)…"
   local i js res_repo res_branch res_paths
   for i in $(seq 1 90); do
     js=$(gt GET "/repos/$org/$repo/actions/tasks?limit=50")

@@ -181,8 +181,11 @@ class GiteaClient:
         """Instance runners (read:admin). None when this Gitea has no such endpoint."""
         return self._admin_pages("/admin/actions/runners", "runners", allow=(404,))
 
-    def list_admin_waiting_jobs(self):
-        return self._admin_pages("/admin/actions/jobs?status=waiting", "jobs")
+    def list_admin_queued_jobs(self):
+        """Jobs waiting for a runner. The filter speaks GitHub: `queued` is
+        Gitea's StatusWaiting; `waiting` would be StatusBlocked, a job still
+        waiting on its `needs`, which says nothing about the runner."""
+        return self._admin_pages("/admin/actions/jobs?status=queued", "jobs")
 
     def delete_branch(self, org, repo, name):
         self._call("DELETE", f"/repos/{org}/{repo}/branches/{urllib.parse.quote(name, safe='')}", allow=(404,))

@@ -37,7 +37,6 @@ for path in \
   CLAUDE.md \
   GEMINI.md \
   docs/layers.yaml \
-  .fr/plan-config.yaml \
   docs/runbooks/manual-operations.yaml \
   agents/rules/frank-argocd.md \
   agents/rules/frank-commands.md \
@@ -59,6 +58,8 @@ for path in \
   agents/reviewers/k8s-manifest-reviewer.md; do
   require_file "$path"
 done
+
+python3 scripts/fr_inputs.py || fail "cannot read required .fr/plan-config.yaml"
 
 require_grep 'canonical entry point for all AI agents' AGENTS.md \
   "AGENTS.md must declare itself as the canonical agent entrypoint"

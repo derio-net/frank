@@ -26,6 +26,12 @@ Tekton `github` ClusterInterceptor silently drops Gitea webhooks because Gitea s
 
 The `docker:dind` sidecar in `apps/gitea-runner` defaults to generating TLS certs and listening on **2376** when `DOCKER_TLS_CERTDIR` is unset. act_runner is pointed at plain-TCP `tcp://localhost:2375`, so the pair comes up "Running" while every job hangs waiting for a docker daemon that is listening one port over, TLS-only. Set `DOCKER_TLS_CERTDIR: ""` and pass `--host=tcp://0.0.0.0:2375` explicitly (guarded by `scripts/tests/test_gitea_runner_app.py`).
 
+## Gitea Actions runner: nested Docker networks must use the pod MTU
+
+Cilium gives the runner pod's `eth0` an MTU of 1280, but `dockerd` defaults `docker0` and every new bridge to 1500. Containers on those bridges (Molecule platforms, `docker run` without `--network host`) advertise MSS 1460. Larger server segments do not reach the pod, so TCP connects and TLS stalls until the client times out: `curl` returns `000` with `time_connect` set and `time_appconnect` 0, and `git clone` or GPG fetches time out. Small HTTP replies succeed. Some servers learn a smaller path MTU, so the first connection fails and an immediate retry succeeds; others, such as `packages.microsoft.com`, fail every time. Jobs themselves use `network: host` and were never affected.
+
+The DinD start command reads `/sys/class/net/eth0/mtu` and passes it as `--mtu` (default bridge) and `--default-network-opt=bridge=com.docker.network.driver.mtu=<mtu>` (new bridges). It refuses to start on an unreadable value or one outside 1280–9000 (guarded by `scripts/tests/test_gitea_runner_app.py`). A network that sets its own MTU above the pod MTU still fails. To verify after a rollout, compare `docker0` and a new bridge MTU with `eth0`, then repeat a TLS request from `--network bridge`.
+
 ## Status bridge: Gitea's state vocabulary is a SUPERSET of GitHub's
 
 GitHub's commit-status API accepts exactly `pending | success | error | failure`. Gitea's `CommitStatusState` **also** has `skipped` and `warning`. The `stoa-status-bridge` originally forwarded `body.state` verbatim on the documented assumption that the vocabularies were identical — they are not.
@@ -126,7 +132,7 @@ container:
   options: "-e DOCKER_HOST=tcp://localhost:2375"
 ```
 
-Guarded by `scripts/tests/test_gitea_runner_app.py::test_job_containers_can_reach_the_docker_daemon`. **Trade-off:** with `capacity: 2` two concurrent docker-using jobs share one port namespace, so fixed published ports can collide — the shared daemon already collided on fixed container/network *names*, so this widens an existing hazard, not a new one. Drop capacity to 1 if it bites.
+Guarded by `scripts/tests/test_gitea_runner_app.py::test_job_containers_can_reach_the_docker_daemon`. **Trade-off:** with `capacity: 2` two concurrent docker-using jobs share one port namespace, so fixed published ports can collide — the shared daemon already collided on fixed container/network *names*, so this widens an existing hazard, not a new one. It bit: capacity is 1 since 2026-12-20 (see below).
 
 **Why this hid for so long:** of the 14 workflows across the 5 mirrors only `cnc-fr`/`cnc-frd`/`cnc-fru` use the docker CLI. The migration's "smoke-proven" evidence ran on `second-brain`, one of the two repos that don't — so the gap only surfaced when `CI_AUTHORITY=gitea` made Gitea the sole authority. Full prose: `docs/fr/debugging/2026-07-22--cicd--gitea-job-containers-cannot-reach-dind.md`.
 
@@ -208,7 +214,7 @@ kubectl -n gitea-runner exec deploy/act-runner -c dind -- sh -c 'docker rm -f pg
 
 `/var/lib/docker` is an emptyDir, so a runner pod restart also clears everything.
 
-**Durable remedies** (neither applied yet): workflow-side, use run-scoped names (`smoke-${{ github.run_id }}`) and clean up with `if: always()`; runner-side, prune orphans between jobs. `capacity: 1` would serialise both failure modes away at the cost of halving throughput.
+**Durable remedies:** workflow-side, use run-scoped names (`smoke-${{ github.run_id }}`) and clean up with `if: always()`; runner-side, prune orphans between jobs. **Applied 2026-12-20: `capacity: 1`**, which serialises both failure modes away at the cost of halving throughput. The trigger: kid-laptops' `security` Molecule scenario failed three runs in a row with `Error creating container: … Read timed out. (read timeout=60)`, each time while the heavy `desktop` scenario ran in the other slot on the same DinD daemon, and each failure left `security-fedora` in `Created`, which made the next run refuse with `Platform already exists`. Expect longer queue waits (the Layer 25 queue-wait alert) while a 13-shard Molecule run drains.
 
 ## Gitea Actions runner: registration is one-shot PVC state
 
@@ -368,21 +374,38 @@ $ kubectl -n tekton-pipelines-resolvers get cm resolvers-feature-flags -o jsonpa
  "enable-git-resolver":"true","enable-hub-resolver":"true"}
 ```
 
-**The real constraint, once you know it works.** The git resolver has two
-modes, and only one of them can authenticate:
+**Private checkouts.** Keep the `derio-homelab/kid-laptops` mirror private.
+The old Gitea push listener depended on anonymous resolution and is retired.
+Receiving a push or passing a mirror delivery check does not prove that the
+Pipeline and its Tasks can read the repository. Never attach credentials to
+a URL from a webhook. Tekton v1.6 supports a namespaced `gitToken` and
+`gitTokenKey` in URL mode; use a fixed, trusted HTTPS origin and a reader
+limited to the one repository. No global resolver change is needed.
 
-- **URL mode** (`url` + `revision` + `pathInRepo`) does a plain anonymous
-  clone. There is no token parameter. Embedding credentials in the URL is the
-  only option, and a TriggerTemplate cannot inject a Secret into a param value.
-- **SCM-API mode** (`org` + `repo` + `pathInRepo` + `token`) authenticates, but
-  `scm-type` and `server-url` are **global** in `git-resolver-config` — changing
-  them affects every resolver consumer on the cluster.
+Before provisioning a reader, verify the live Gitea listener no longer names
+the old binding or template and no old runs remain in flight in `kid-laptops-ci`.
+Argo CD may report the unused objects as requiring pruning. Check the actual
+listener rollout and affected resources; do not enable automatic pruning.
 
-So a pipeline resolved from a private Gitea repo in URL mode cannot work. For
-`derio-homelab/kid-laptops` the mirror repo is created **public inside Gitea**
-(LAN-only, no ingress, no public DNS) rather than switching a cluster-global
-setting for one consumer. The trade-off is real and deliberate: a repo private
-on GitHub is readable by anything on the LAN that can reach Gitea.
+`kid-laptops-main-ci` on `github-listener` now runs independently of the
+private Gitea mirror. Only the signed GitHub main push supplies the revision.
+The GitHub URL is fixed. The Pipeline, its Tasks and checkout must all use
+that revision and the repository-only `kid-laptops-github-reader`. Gitea
+Actions and its status bridge still decide PR checks.
+
+For rotation, check the `Ready` conditions and `status.refreshTime` of
+`kid-laptops-github-reader` in `tekton-pipelines` (30-minute mint) and
+`kid-laptops-ci` (2-minute copy). Check `kid-laptops-reader-sync` SecretStore
+readiness in `kid-laptops-ci`. A successful mirror job does not test this
+reader. Verify resolution and clone at a fresh signed main SHA after both
+refresh times advance. Tekton v1.6 reads the named `gitToken` on uncached
+resolution; an existing SHA can reuse a resolved result for five minutes.
+A failed mint can leave an earlier unexpired token usable, so do not sign off
+on rotation from a successful clone alone. Compare the resolved revision and
+checkout result to the signed SHA without printing Secrets.
+If delivery needs repeating, freeze main and compare the original main
+push's `after` with the current GitHub head immediately before redelivery.
+Do not replay superseded events: the same hook also starts the mirror.
 
 ## The generic gitea-push trigger is an exclusion list, so new triggers double-fire (2026-07-26)
 

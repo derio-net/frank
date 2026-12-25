@@ -61,6 +61,8 @@ import pathlib
 import re
 import subprocess
 
+from scripts import fr_inputs
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 METRIC = "ovms_requests_success"
@@ -109,14 +111,26 @@ def _tracked_doc_files() -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
+def _documents():
+    for path in _tracked_doc_files():
+        if not path.startswith(_EXEMPT_PREFIXES):
+            yield path, (REPO / path).read_text(encoding="utf-8", errors="ignore")
+
+    for path, text in fr_inputs.metadata_docs_containing(METRIC):
+        paths = fr_inputs.inputs()["paths"]
+        slug = "2026-09-19--infer--ovms-pool-watchdog-activity-signal"
+        if path in {paths[f"{kind}/{slug}"] for kind in ("spec", "journal-specs", "journal-plans")}:
+            continue
+        if path.startswith(paths[f"plan/{slug}"] + "/"):
+            continue
+        yield path, text
+
+
 def _recommendations() -> list[tuple[str, str]]:
     """(path, matched snippet) for every tracked doc file that recommends
     `ovms_requests_success`, outside the whole-file exemptions."""
     hits: list[tuple[str, str]] = []
-    for rel_path in _tracked_doc_files():
-        if any(rel_path.startswith(prefix) for prefix in _EXEMPT_PREFIXES):
-            continue
-        text = (REPO / rel_path).read_text(encoding="utf-8", errors="ignore")
+    for rel_path, text in _documents():
         if METRIC not in text:
             continue
         match = _PROMQL_FORM.search(text) or _ADVISORY_TO_METRIC.search(text)

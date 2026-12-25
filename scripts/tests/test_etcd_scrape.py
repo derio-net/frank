@@ -37,6 +37,8 @@ from urllib.parse import urlparse
 
 import yaml
 
+from scripts import fr_inputs
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 CONFIGPATCH = (
@@ -1332,30 +1334,7 @@ PATCH_README = REPO / "patches" / "phase08-obs" / "README.md"
 PLAN_SLUG = "2026-08-03--obs--etcd-scrape-control-plane"
 PLAN_PHASE_FILE = "05.yaml"
 
-# The plan moves once its work lands: `docs/fr/plans/` while active,
-# `docs/fr/implemented/plans/` afterwards. Hardcoding the active path
-# would turn this guard RED on the archival commit — a failure with nothing
-# wrong behind it, which is the fastest way to get a guard deleted.
-_PLAN_ROOTS = (
-    REPO / "docs" / "fr" / "plans",
-    REPO / "docs" / "fr" / "implemented" / "plans",
-    REPO / "docs" / "fr" / "archived-plans",
-)
-
-
-def _plan_phase_5() -> pathlib.Path:
-    candidates = [root / PLAN_SLUG / PLAN_PHASE_FILE for root in _PLAN_ROOTS]
-    for candidate in candidates:
-        if candidate.exists():
-            return candidate
-    raise AssertionError(
-        f"could not find {PLAN_SLUG}/{PLAN_PHASE_FILE} under any of "
-        f"{[str(p.relative_to(REPO)) for p in _PLAN_ROOTS]}. That phase file "
-        "carries the `# manual-operation` block /sync-runbook reads, so it is "
-        "not optional to this guard — if the plan moved somewhere new, add the "
-        "root here rather than deleting the check."
-    )
-
+PHASE_LABEL = f"{PLAN_SLUG}/{PLAN_PHASE_FILE}"
 MANUAL_OP_ID = "obs-etcd-metrics-listener-apply"
 
 # The fields `agents/rules/repo-manual-ops.md` requires of every block.
@@ -1400,8 +1379,7 @@ def _plan_manual_op_block() -> str:
     compare the indentation rather than the content, and would pass or fail for
     reasons that have nothing to do with the operation.
     """
-    plan_phase_5 = _plan_phase_5()
-    document = yaml.safe_load(plan_phase_5.read_text(encoding="utf-8"))
+    document = yaml.safe_load(fr_inputs.text("plan", PLAN_SLUG, PLAN_PHASE_FILE))
     texts = [
         step.get("text") or ""
         for task in document.get("tasks") or []
@@ -1421,7 +1399,7 @@ def _plan_manual_op_block() -> str:
     ]
     assert len(matching) == 1, (
         f"expected exactly one `# manual-operation` block with id "
-        f"{LISTENER_APPLY_OP_ID} in {plan_phase_5.relative_to(REPO)}, found "
+        f"{LISTENER_APPLY_OP_ID} in {PHASE_LABEL}, found "
         f"{len(matching)}. `/sync-runbook` reads the plan, so the plan is where "
         "the runbook entry comes from, and two copies of the same id would sync "
         "whichever it meets last."
@@ -1484,7 +1462,7 @@ def test_the_two_copies_of_the_manual_operation_agree():
     assert readme_block == plan_block, (
         "the `# manual-operation` block has DRIFTED between its two homes:\n"
         f"  {PATCH_README.relative_to(REPO)}  (what an operator reads)\n"
-        f"  {_plan_phase_5().relative_to(REPO)}  (what /sync-runbook reads)\n"
+        f"  {PHASE_LABEL}  (what /sync-runbook reads)\n"
         "Both must carry the block verbatim. /sync-runbook scans only "
         "docs/fr/plans/, so the plan copy is the one that reaches "
         "docs/runbooks/manual-operations.yaml — meaning a fix applied only to "
@@ -1530,7 +1508,7 @@ def test_the_manual_operation_reached_the_central_runbook():
         f"{MANUAL_OP_ID!r} is not in "
         f"{MANUAL_OPS_RUNBOOK.relative_to(REPO)}. The block exists in "
         f"{PATCH_README.relative_to(REPO)} and in "
-        f"{_plan_phase_5().relative_to(REPO)}, and those two agree — but the "
+        f"{PHASE_LABEL}, and those two agree — but the "
         "sync that is the whole reason for the duplication never ran. Run "
         "`/sync-runbook`. Two copies that agree with each other and not with "
         "the registry they feed is the empty-Endpoints failure in documentation "
@@ -1584,19 +1562,6 @@ def test_the_manual_operation_reached_the_central_runbook():
 # is anchored to the manifest fact that makes the prose necessary.
 # ---------------------------------------------------------------------------
 
-DESIGN_SPEC = (
-    REPO
-    / "docs"
-    / "fr"
-    / "specs"
-    / "2026-08-03--obs--etcd-scrape-control-plane-design.md"
-)
-
-_SPEC_ROOTS = (
-    REPO / "docs" / "fr" / "specs",
-    REPO / "docs" / "fr" / "implemented" / "specs",
-)
-
 PLAN_PROSE_FILE = "_prose.md"
 
 # The affirmative claim that was wrong. Case-sensitive on the capitalised form
@@ -1613,30 +1578,6 @@ _REVERTED_ORDERING_CLAIMS = (
 # reader has no way to evaluate and therefore no reason to keep.
 _PRE_MERGE = re.compile(r"pre-?merge", re.IGNORECASE)
 _SYNTHESISED = re.compile(r"synthesis", re.IGNORECASE)
-
-
-def _spec_path() -> pathlib.Path:
-    for root in _SPEC_ROOTS:
-        candidate = root / DESIGN_SPEC.name
-        if candidate.exists():
-            return candidate
-    raise AssertionError(
-        f"could not find {DESIGN_SPEC.name} under "
-        f"{[str(p.relative_to(REPO)) for p in _SPEC_ROOTS]} — the design spec is "
-        "the ordering authority; if it moved, add the root here rather than "
-        "deleting the check"
-    )
-
-
-def _plan_prose() -> pathlib.Path:
-    for root in _PLAN_ROOTS:
-        candidate = root / PLAN_SLUG / PLAN_PROSE_FILE
-        if candidate.exists():
-            return candidate
-    raise AssertionError(
-        f"could not find {PLAN_SLUG}/{PLAN_PROSE_FILE} under "
-        f"{[str(p.relative_to(REPO)) for p in _PLAN_ROOTS]}"
-    )
 
 
 def _paging_rules_built_on_up() -> dict[str, str]:
@@ -1684,17 +1625,17 @@ def test_the_ordering_claim_is_not_reverted():
         "the member-down signal is gone."
     )
 
-    documents = {
-        _spec_path(): "the design authority",
-        PATCH_README: "what an operator reads next to the patch",
-        CONFIGPATCH: "the file being applied",
-        _plan_prose(): "the plan's narrative",
-        _plan_phase_5(): "the phase the operator executes",
-    }
+    documents = [
+        (f"{PLAN_SLUG}-design.md", "the design authority", fr_inputs.text("spec", PLAN_SLUG)),
+        (PATCH_README.relative_to(REPO), "what an operator reads next to the patch", PATCH_README.read_text()),
+        (CONFIGPATCH.relative_to(REPO), "the file being applied", CONFIGPATCH.read_text()),
+        (f"{PLAN_SLUG}/{PLAN_PROSE_FILE}", "the plan's narrative",
+         fr_inputs.text("plan", PLAN_SLUG, PLAN_PROSE_FILE)),
+        (PHASE_LABEL, "the phase the operator executes", fr_inputs.text("plan", PLAN_SLUG, PLAN_PHASE_FILE)),
+    ]
 
     faults: dict[str, list[str]] = {}
-    for path, role in documents.items():
-        text = path.read_text(encoding="utf-8")
+    for path, role, text in documents:
         problems: list[str] = []
 
         reverted = [claim for claim in _REVERTED_ORDERING_CLAIMS if claim in text]
@@ -1717,7 +1658,7 @@ def test_the_ordering_claim_is_not_reverted():
                 "reasoned away once"
             )
         if problems:
-            faults[f"{path.relative_to(REPO)} ({role})"] = problems
+            faults[f"{path} ({role})"] = problems
 
     assert not faults, (
         "the etcd ordering documentation has reverted or lost its reasoning.\n"

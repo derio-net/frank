@@ -7,11 +7,8 @@ TriggerTemplate actually generates.
 
 Two failure modes worth locking:
 
-  - **Double-firing.** `gitea-listener`'s catch-all `gitea-push` trigger
-    excludes only `agentic-stoa/`. A kid-laptops push therefore matches BOTH it
-    and the dedicated trigger, creating two PipelineRuns per push — the second
-    being the generic `gitea-ci` pipeline, which fails. The failing run looks
-    unrelated to kid-laptops, so the cause is not obvious from the symptom.
+  - **Double-firing.** A main push is mirrored as well as tested. Gitea must
+    not start a second PipelineRun or supply the authenticated source URL.
 
   - **run-id collisions.** The request is explicit that two concurrent runs
     sharing a run-id create and destroy each other's VM. Tekton documents
@@ -41,8 +38,8 @@ def _one(path: Path, kind: str) -> dict:
     return matches[0]
 
 
-def _trigger(name: str) -> dict:
-    els = [d for d in _docs(EL_GITEA) if d.get("kind") == "EventListener"]
+def _trigger(name: str, listener: Path = EL_GITEA) -> dict:
+    els = [d for d in _docs(listener) if d.get("kind") == "EventListener"]
     triggers = [t for el in els for t in el["spec"]["triggers"]]
     matching = [t for t in triggers if t.get("name") == name]
     assert matching, f"no trigger named {name} on gitea-listener"
@@ -59,12 +56,25 @@ def test_generic_gitea_push_excludes_every_dedicated_repo_prefix() -> None:
         )
 
 
-def test_kid_laptops_push_trigger_targets_only_that_repo() -> None:
-    trigger = _trigger("kid-laptops-push")
-    cel = trigger["interceptors"][0]["params"]
-    cel_filter = next(p for p in cel if p["name"] == "filter")["value"]
-    assert "derio-homelab/kid-laptops" in cel_filter
-    assert "X-Gitea-Event" in cel_filter and "push" in cel_filter
+def test_only_signed_github_pushes_can_select_the_revision() -> None:
+    template = _one(CI_TRIGGERS, "TriggerTemplate")["metadata"]["name"]
+    # Don't reuse a name still referenced by an older listener during rollout.
+    assert template != "kid-laptops-ci-template"
+    for trigger in _one(EL_GITEA, "EventListener")["spec"]["triggers"]:
+        assert trigger["template"].get("ref") not in {template, "kid-laptops-ci-template"}
+    trigger = _trigger("kid-laptops-main-ci", EL_GITEA.with_name("eventlistener-github.yaml"))
+    assert trigger["template"]["ref"] == template
+    signature, guard = trigger["interceptors"]
+    assert signature["ref"]["name"] == "github"
+    assert {p["name"]: p["value"] for p in signature["params"]} == {
+        "secretRef": {"secretName": "derio-homelab-github-webhook-secret", "secretKey": "secret"},
+        "eventTypes": ["push"],
+    }
+    assert {b["name"]: b["value"] for b in trigger["bindings"]} == {
+        "revision": "$(body.after)", "short-sha": "$(extensions.short_sha)",
+    }
+    assert guard["ref"]["name"] == "cel"
+    cel = guard["params"]
 
     overlays = next(p for p in cel if p["name"] == "overlays")["value"]
     by_key = {o["key"]: o["expression"] for o in overlays}
@@ -72,7 +82,7 @@ def test_kid_laptops_push_trigger_targets_only_that_repo() -> None:
     # truncate() is a Tekton CEL interceptor builtin; substring() comes from a
     # cel-go extension whose availability here is undocumented. A missing CEL
     # function fails at event time — the webhook 202s and nothing is created.
-    assert "truncate(" in by_key["short_sha"], by_key["short_sha"]
+    assert by_key["short_sha"] == "body.after.truncate(7)"
     assert "substring(" not in by_key["short_sha"], by_key["short_sha"]
 
 
@@ -92,20 +102,20 @@ def test_pipelinerun_matches_the_kid_laptops_contract() -> None:
     assert resolver["resolver"] == "git", "the pipeline must be fetched at the tested commit"
     resolver_params = {p["name"]: p["value"] for p in resolver["params"]}
     assert resolver_params["pathInRepo"] == "ci/tekton/pipeline.yaml"
-    assert "$(tt.params.revision)" in resolver_params["revision"], (
+    assert resolver_params["url"] == "https://github.com/derio-homelab/kid-laptops.git"
+    assert resolver_params["gitToken"] == "kid-laptops-github-reader"
+    assert resolver_params["gitTokenKey"] == "token"
+    assert "$(tt.params.revision)" == resolver_params["revision"], (
         "the resolver must fetch the pipeline at the pushed SHA, not at a branch"
     )
 
     params = {p["name"]: p["value"] for p in run["spec"]["params"]}
     assert {"repo-url", "revision", "run-id"} <= set(params)
     assert params["revision"] == "$(tt.params.revision)"
+    assert params["repo-url"] == resolver_params["url"]
 
     run_id = params["run-id"]
-    assert "$(uid)" in run_id, "run-id must include Tekton's per-event random postfix"
-    assert "$(tt.params.short-sha)" in run_id, (
-        "run-id must also carry the short SHA: $(uid) is documented as random, "
-        "not unique, and a collision destroys another run's VM"
-    )
+    assert run_id == "$(tt.params.short-sha)-$(uid)"
 
     workspaces = {w["name"]: w for w in run["spec"]["workspaces"]}
     assert "source" in workspaces
@@ -117,3 +127,19 @@ def test_pipelinerun_matches_the_kid_laptops_contract() -> None:
         "molecule-base": "kid-laptops-ci-kubevirt",
         "molecule-teardown": "kid-laptops-ci-kubevirt",
     }, f"the SA must be bound per-task so clone and lint stay unprivileged: {specs}"
+
+
+def test_only_signed_listener_can_select_a_kid_pipeline() -> None:
+    """Block parallel templates or bindings that restore the old route."""
+    for path in EL_GITEA.parent.glob("*.yaml"):
+        for doc in _docs(path):
+            if doc["kind"] == "TriggerBinding":
+                assert doc["metadata"]["name"] != "kid-laptops-push-binding"
+            if doc["kind"] != "TriggerTemplate":
+                continue
+            assert doc["metadata"]["name"] != "kid-laptops-ci-template"
+            if doc["metadata"]["name"] == "kid-laptops-github-ci-template":
+                assert path == CI_TRIGGERS
+                continue
+            for run in doc["spec"]["resourcetemplates"]:
+                assert run["metadata"].get("namespace") != "kid-laptops-ci", path
