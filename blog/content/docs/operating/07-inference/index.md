@@ -129,6 +129,21 @@ kubectl get configmap -n litellm litellm-config -o yaml | grep -A 5 'model_name'
 
 The cluster no longer routes to OpenRouter free models (commit `46f19ca2`). The policy is local Ollama or a paid frontier key only. If your config still lists `openrouter/*:free` models, remove them.
 
+### Test LiteLLM embeddings
+
+Use a virtual key allowed to call `qwen3-embedding:0.6b`. After a config change, check both manual canary pauses: until the rollout finishes, a request can still land on the previous model list. With the Ollama group active, test two independent inputs:
+
+```bash
+curl -fsS https://litellm-api.cluster.derio.net/v1/embeddings \
+  -H "Authorization: Bearer $LITELLM_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-embedding:0.6b","input":["fruit trees","train times"]}' |
+  jq -e '(.data | length) == 2 and [.data[].index] == [0,1] and
+    all(.data[]; (.embedding | length) == 1024) and
+    .data[0].embedding != .data[1].embedding'
+```
+
+In Smart Second Brain, refresh the custom provider at `https://litellm-api.cluster.derio.net/v1`, then select `qwen3-embedding:0.6b` under **Search → Embedding indexes**. This uses the Ollama GPU slot, not the separate retrieval service below.
+
 ### Retrieval Endpoints (embeddings + rerank)
 
 The retrieval pair runs separately from Ollama, on a mini's Arc iGPU, and is
@@ -303,7 +318,7 @@ curl -s http://192.168.55.206:4000/v1/models \
 kubectl exec -n ollama deploy/ollama -- ollama list
 ```
 
-A second gotcha: we switched the local routing prefix from `ollama/` to `ollama_chat/` (commit `8277c154`) to get native stream-safe tool calling. If existing consumers are still sending `ollama/model` they'll get 404s — update them to `ollama_chat/model`.
+Chat routes use `ollama_chat/` for native stream-safe tool calling (commit `8277c154`). The embedding route uses `ollama/` instead. Clients send the bare LiteLLM alias in both cases.
 
 ### LiteLLM Routing Errors
 

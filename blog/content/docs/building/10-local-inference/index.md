@@ -32,7 +32,7 @@ flowchart TD
   end
   subgraph Local[Local — gpu-1]
     Ollama[Ollama<br/>RTX 5070 Ti, 16GB]
-    Models[mistral-small3.2:24b<br/>gemma4:12b<br/>qwen3.6:35b-a3b<br/>qwen2.5-coder:14b-instruct-q6_K<br/>qwen3:14b<br/>qwen2.5vl:7b]
+    Models[mistral-small3.2:24b<br/>gemma4:12b<br/>qwen3.6:35b-a3b<br/>qwen2.5-coder:14b-instruct-q6_K<br/>qwen3:14b<br/>qwen2.5vl:7b<br/>qwen3-embedding:0.6b]
   end
 
   AGI -->|OpenAI-compatible| Router
@@ -49,7 +49,7 @@ Ollama alone handles local models well. But the moment you want cloud fallback, 
 
 ## Local Models: What Fits in 16GB
 
-The RTX 5070 Ti has 16GB of {{< abbr "GDDR7" >}}. That is the hard constraint. Six base models, each chosen to fit alongside its {{< abbr "KV" >}} cache:
+The RTX 5070 Ti has 16GB of {{< abbr "GDDR7" >}}. That is the hard constraint. These are the six base chat models:
 
 | Alias | Tag | Quant | {{< abbr "VRAM" >}} | Context | Best For |
 |-------|-----|-------|------|---------|----------|
@@ -65,6 +65,12 @@ Those six models, plus two derived tags, carry twelve aliases. The extras are no
 `qwen36-a3b` is the one model that does not fit. At Q4_K_M it is ~24GB on disk, so Ollama offloads inactive experts to gpu-1's 128GB of host RAM. Measured at `num_ctx=4096`: a 41% CPU / 59% GPU split, ~20 tok/s generation. Mixture-of-experts routing keeps that usable because only ~3B weights are active per token; a dense 35B at the same split would be far slower.
 
 Only one model stays loaded at a time (`OLLAMA_MAX_LOADED_MODELS=1`). The default is kept warm for 24 hours (`OLLAMA_KEEP_ALIVE=24h`). Switching takes ~5 seconds — Ollama unloads one and loads the other from the Longhorn {{< abbr "PVC" >}}.
+
+### Embeddings for semantic search
+
+Obsidian's Smart Second Brain sends note chunks to `/v1/embeddings` as `qwen3-embedding:0.6b`. LiteLLM routes this alias through `ollama/`, not the `ollama_chat/` provider used for conversation. The chart creates a 16k tag from the small base model, fetching the weights only if absent. The context limit matches the shared GPU budget.
+
+Indexing replaces the resident chat model. Ollama loads one model at a time, so let the first vault index finish before starting a chat. With speech running, use `gemma-12b-64k-nothin` for chat: the 35B 64k tag exceeds the shared budget.
 
 ### Why Two Multimodal Models
 
@@ -259,7 +265,7 @@ qwen2.5-coder:14b-instruct-q6_K    8c4e48ce02e2    12 GB     2 months ago
 mistral-small3.2:24b               5a408ab55df5    15 GB     2 months ago
 ```
 
-Eight tags, matching the six base models plus the two derived 64k tags. Every `model:` value in `proxy_config` must appear in this list. If an alias names a tag that is missing, the fix is a pull or a config correction — not a gateway restart.
+That snapshot covers the eight chat tags. For embeddings, also expect `qwen3-embedding:0.6b` and its derived `qwen3-embedding:0.6b-16k` tag. Check the backend tag for each alias, not just the name LiteLLM advertises. Restarting the gateway cannot fix missing weights.
 
 ## What Is Running
 

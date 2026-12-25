@@ -7,6 +7,8 @@ ollama:
   # Only one model is loaded at a time (OLLAMA_MAX_LOADED_MODELS=1).
   allowlist:
     - {name: "gemma4:12b-64k", num_ctx: 65536, vram_gb: 9.7, estimate: false}
+    # 0.6B weights plus 16k context and runtime workspace, instead of Gemma.
+    - {name: "qwen3-embedding:0.6b-16k", num_ctx: 16384, vram_gb: 3.0, estimate: true}
   # Tags the Ollama chart can load but that must NOT be loaded while speech is up
   # (hybrid CPU/GPU offload, ~24 GB total: it would take the whole card).
   excluded_while_speech_up:

@@ -44,6 +44,12 @@ ollama:
         template: |
           FROM qwen3.6:35b-a3b
           PARAMETER num_ctx 65536
+      # Fetch the base on first create, then reuse the PVC. Pin the context
+      # so the speech VRAM budget doesn't depend on the server default.
+      - name: qwen3-embedding:0.6b-16k
+        template: |
+          FROM qwen3-embedding:0.6b
+          PARAMETER num_ctx 16384
     clean: false
 
 extraEnv:

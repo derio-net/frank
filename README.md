@@ -52,7 +52,7 @@ Enterprise-grade Kubernetes cluster on Talos Linux across heterogeneous hardware
 | Secrets | Infisical + External Secrets Operator | Self-hosted secret store, ExternalSecret → K8s Secret sync |
 | RGB | OpenRGB | GitOps-managed LED control on gpu-1 via USB HID (IT5701 V3.5.14.0 firmware lock under investigation) |
 | Local Inference | Ollama | LLM serving on gpu-1's RTX 5070 Ti 16GB — multimodal (Gemma 4 12B, Qwen2.5-VL 7B), general (Mistral Small 3.2 24B, Qwen3 14B), code (Qwen2.5-Coder 14B), MoE flagship (Qwen3.6 35B-A3B, CPU-offloaded experts) |
-| API Gateway | LiteLLM | Unified OpenAI-compatible proxy routing to local Ollama models (local-only since 2026-06-04; 12 aliases incl. 64k-context + no-think variants), amd64-pinned pods + migrations Job |
+| API Gateway | LiteLLM | OpenAI-compatible proxy for 12 local chat aliases (including 64k and no-think variants) and `qwen3-embedding:0.6b` at `/v1/embeddings`, amd64-pinned pods + migrations Job |
 | Identity & Auth | Authentik | Self-hosted IdP — OIDC SSO for ArgoCD, Grafana; forward-auth proxy for cluster UIs |
 | Multi-tenancy | vCluster | Virtual K8s clusters inside Frank — disposable sandboxes via ArgoCD |
 | Agent Orchestrator | Paperclip | Company-model AI agents — org charts, budgets, delegation chains. Pure upstream pod since the 2026-10 fresh start (agent CLIs bundled upstream; no shell sidecar, no LiteLLM agents) |
