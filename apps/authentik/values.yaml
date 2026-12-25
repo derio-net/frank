@@ -58,7 +58,9 @@ server:
   # (~1MB/day). /dev/shm is the pod sandbox's 64M tmpfs: after ~64 days it fills,
   # mmap writes SIGBUS, gunicorn never starts again, and container restarts can't
   # clear it. A disk-backed emptyDir with a sizeLimit turns "full" into a clean
-  # eviction instead. Guard: scripts/tests/test_authentik_prometheus_multiproc_dir.py.
+  # eviction instead. Fixed upstream in goauthentik#25883 (2026.5.7 / 2026.8.2+),
+  # not backported to 2026.2 — keep this after upgrading, as a backstop.
+  # Guard: scripts/tests/test_authentik_prometheus_multiproc_dir.py.
   env:
     - name: PROMETHEUS_MULTIPROC_DIR
       value: /authentik-prometheus

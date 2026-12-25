@@ -72,4 +72,6 @@ managed separately and must survive host changes.
 
 **Recover.** Delete the failing pod, so the new sandbox gets an empty `/dev/shm`. Then delete its sibling once the replacement is Ready, because both pods were created together and are on the same clock.
 
+**Upstream.** Fixed in goauthentik/authentik#25883 (merged 2026-09-09, "register server prometheus metrics with the worker ID instead of the PID"; tracked in #22856 and #25876). It was backported to **2026.5.7** and **2026.8.2**, but **not to 2026.2**, which Frank runs (2026.2.7 is the last 2026.2 release and lacks it). The leak is therefore permanent on this line until the chart moves to 2026.5.7+ / 2026.8.2+. Keep the `emptyDir` below even after the upgrade as a backstop.
+
 **Fix.** `server.env` sets `PROMETHEUS_MULTIPROC_DIR=/authentik-prometheus`, a **disk-backed** `emptyDir` with `sizeLimit: 1Gi`. That is about three years of growth at the measured rate. If the directory ever reaches the limit, the kubelet evicts the pod (a clean reset) instead of leaving it SIGBUS-looping forever. Never use `medium: Memory` here, because that recreates the original failure. Guard: `scripts/tests/test_authentik_prometheus_multiproc_dir.py`. Debug journal: `docs/superpowers/journals/debug/2026-11-26-authentik-shm-sigbus.md`.
