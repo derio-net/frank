@@ -5,6 +5,7 @@
 ### Task 1: Create Ollama ArgoCD app
 
 - P1.T1.S1: Create values file
+  - Deviation: create a 16k Qwen3 embedding tag on the model PVC and budget it alongside speech, without raising the one-model limit.
 
 - P1.T1.S2: Create Application CR
 
@@ -19,6 +20,7 @@
 ### Task 3: Create LiteLLM ArgoCD apps
 
 - P1.T3.S1: Create values file
+  - Deviation: serve `qwen3-embedding:0.6b` through the Ollama embedding provider, separately from chat.
 
 - P1.T3.S2: Create LiteLLM Application CR (Helm chart)
 
@@ -73,3 +75,7 @@
 - P1.T8.S1: Add to Services table
 
 - P1.T8.S2: Commit
+
+## Deployment Deviations
+
+- Obsidian needs vectors, not chat completions. Tasks 1 and 3 now provision and route Qwen3 Embedding 0.6B. For Task 7, check that two different inputs return distinct 1024-dimensional vectors in order through `/v1/embeddings` after both LiteLLM canary promotions.

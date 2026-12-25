@@ -253,6 +253,15 @@ proxy_config:
         extra_body:
           think: false
 
+    # Smart Second Brain uses the model ID to select its query instructions.
+    # Embeddings use the native Ollama embedding provider, not ollama_chat.
+    - model_name: qwen3-embedding:0.6b
+      litellm_params:
+        model: ollama/qwen3-embedding:0.6b-16k
+        api_base: http://ollama.ollama.svc.cluster.local:11434
+      model_info:
+        mode: embedding
+
   litellm_settings:
     default_model: mistral-small-24b
     # Drop request params the target provider doesn't support instead of
