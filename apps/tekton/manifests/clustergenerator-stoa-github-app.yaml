@@ -13,8 +13,7 @@
 # Secret (github-app-stoa-key) lives in tekton-pipelines.
 #
 # The minted token inherits the App's install scope: contents/issues/PRs/
-# workflows + (once added) commit statuses, on hum/content-factory/stoa-blog/
-# companies. github-status posting REQUIRES `statuses:write` on the App.
+# workflows + (once added) commit statuses, on every repo of the org. github-status posting REQUIRES `statuses:write` on the App.
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: ClusterGenerator
 metadata:

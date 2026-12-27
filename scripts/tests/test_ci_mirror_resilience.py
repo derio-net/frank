@@ -101,7 +101,7 @@ def _pr_sync_repos() -> list[str]:
     """Repos with a PR trigger that writes sync-pr-<N> to the Gitea mirror.
 
     Every such trigger mirrors the PR head first (github-pull-sync, cnc-ci's
-    `mirror` task, the hum/content-factory/stoa-blog `pull-and-push` task), so
+    `mirror` task, the hum/stoa-blog `pull-and-push` task), so
     sync-pr-<N> == PR head is the mirror's intended state for all of them. The
     reconciler restores that ref. It re-fires Gitea Actions but cannot re-run a
     Tekton CI body, which the docs say explicitly.
@@ -199,8 +199,7 @@ def test_reconciler_covers_exactly_the_repos_the_triggers_serve() -> None:
     )
     # The derivation must not silently collapse: these write sync-pr-N today.
     assert _pr_sync_repos() == sorted(
-        [f"agentic-stoa/{r}" for r in ("cnc-fr", "cnc-frd", "cnc-fru", "content-factory",
-                                       "hermes-brain", "hum", "second-brain", "stoa-blog")]
+        [f"agentic-stoa/{r}" for r in ("cnc-fr", "cnc-frd", "cnc-fru", "hermes-brain", "hum", "second-brain", "stoa-blog")]
         + [f"derio-homelab/{r}" for r in ("proxmox-cluster", "omada-controller", "homelab",
                                           "ansible-pihole", "kid-laptops")]
         + [f"derio-net/{r}" for r in ("willikins", "presentation-craft",

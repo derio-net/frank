@@ -412,10 +412,10 @@ spec:
                   value: "http://192.168.55.209:3000/"
                 - name: MAIN_REPOS
                   value: >-
-                    agentic-stoa/hum agentic-stoa/content-factory agentic-stoa/stoa-blog
+                    agentic-stoa/hum agentic-stoa/stoa-blog
                     agentic-stoa/companies agentic-stoa/cnc-fr agentic-stoa/cnc-frd
                     agentic-stoa/cnc-fru agentic-stoa/second-brain agentic-stoa/hermes-brain
-                    agentic-stoa/flexible-health agentic-stoa/site
+                    agentic-stoa/site
                     derio-homelab/kid-laptops derio-homelab/proxmox-cluster
                     derio-homelab/omada-controller derio-homelab/homelab
                     derio-homelab/ansible-pihole
@@ -424,7 +424,7 @@ spec:
                 - name: PR_REPOS
                   value: >-
                     agentic-stoa/cnc-fr agentic-stoa/cnc-frd agentic-stoa/cnc-fru
-                    agentic-stoa/content-factory agentic-stoa/hermes-brain agentic-stoa/hum
+                    agentic-stoa/hermes-brain agentic-stoa/hum
                     agentic-stoa/second-brain agentic-stoa/stoa-blog
                     derio-homelab/ansible-pihole derio-homelab/homelab
                     derio-homelab/kid-laptops

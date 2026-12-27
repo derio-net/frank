@@ -668,7 +668,7 @@ an admin session and the `X-Csrf-Token` taken from the run page's
   TriggerTemplate still pins its PipelineRuns to pc-1, and `longhorn-hdd` exists
   only there. During a drain, webhooks are accepted, but their syncs sit Pending
   and time out. `mirror-reconcile` is then the only path, at ~25 min latency.
-- **A repair re-fires Gitea Actions, not Tekton CI.** hum/content-factory/
+- **A repair re-fires Gitea Actions, not Tekton CI.** The hum and
   stoa-blog test pipelines and cnc-ci's `test` task run only from the PR
   webhook, so redeliver it for those. kid-laptops (`derio-homelab-pull-sync`)
   is not reconciled at all.

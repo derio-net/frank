@@ -334,7 +334,7 @@ kubectl -n tekton-pipelines get pipelinerun -l tekton.dev/pipeline=github-pull-s
   --sort-by=.metadata.creationTimestamp | tail
 ```
 
-Either way, `mirror-reconcile` repairs it within ~25 minutes (the 15-minute schedule plus the 10-minute grace), and the repaired push fires Gitea Actions, so the `gitea-actions/*` statuses arrive. It does **not** re-run a Tekton CI body: for hum, content-factory and stoa-blog, and for cnc-ci's `test` task, redeliver the PR webhook as well. kid-laptops main is also reconciled, using its own org token; it has no mirrored PR/status-bridge coverage. To repair now, run the reconciler by hand (see above). Since 2026-10-12 both EventListeners run two replicas on different hosts behind a PodDisruptionBudget, so draining one node no longer 502s webhooks.
+Either way, `mirror-reconcile` repairs it within ~25 minutes (the 15-minute schedule plus the 10-minute grace), and the repaired push fires Gitea Actions, so the `gitea-actions/*` statuses arrive. It does **not** re-run a Tekton CI body: for hum and stoa-blog, and for cnc-ci's `test` task, redeliver the PR webhook as well. kid-laptops main is also reconciled, using its own org token; it has no mirrored PR/status-bridge coverage. To repair now, run the reconciler by hand (see above). Since 2026-10-12 both EventListeners run two replicas on different hosts behind a PodDisruptionBudget, so draining one node no longer 502s webhooks.
 
 ### Webhook Not Triggering a PipelineRun
 

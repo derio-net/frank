@@ -1016,7 +1016,6 @@ apps:
     - ghcr.io/tektoncd/triggers/eventlistenersink-7ad1faa98cddbcb0c24990303b220bb8:v0.34.0@sha256:6af463bd78b8ce864cc89f961a4c604db297c1a5c375dd038519483b3f85541d
     - ghcr.io/tektoncd/triggers/interceptors-3176d6a3f314c3655b30bfd36e421dd5:v0.34.0@sha256:b7858bddaa29c376c1f79f87c96ccdf9588f320a547950638f51e0c84303fd69
     - ghcr.io/tektoncd/triggers/webhook-dd1edc925ee1772a9f76e2c1bc291ef6:v0.34.0@sha256:71ef9c830240870c76496f1858abc350d08be93365fc8bea17853aa94f64adcd
-    - mcr.microsoft.com/playwright:v1.66.0-noble
     - mcr.microsoft.com/powershell:nanoserver@sha256:b6d5ff841b78bdf2dfed7550000fd4f3437385b8fa686ec0f010be24777654d6
     - node:22.23.3-alpine
     - python:3.13.18-slim
@@ -1340,7 +1339,7 @@ apps:
   hop/blog:
     charts: []
     images:
-    - ghcr.io/derio-net/blog:1b2b32fe51fd4ff7ef62469556a7a0648f8043dc
+    - ghcr.io/derio-net/blog:ca2806360bf32448331696cd756fc6fb8ebd4f44
     paths:
     - clusters/hop/apps/blog/manifests/**
     - clusters/hop/apps/root/templates/blog.yaml

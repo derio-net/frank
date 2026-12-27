@@ -175,7 +175,6 @@ spec:
         metadata: read
       repositories:
         - hum
-        - content-factory
         - stoa-blog
         - companies
         - cnc-fr
@@ -183,5 +182,4 @@ spec:
         - cnc-fru
         - second-brain
         - hermes-brain
-        - flexible-health
         - site

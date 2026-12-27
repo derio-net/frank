@@ -46,7 +46,7 @@ spec:
     # which inlines pull-and-push (GitHub→Gitea) + repo-specific test
     # body + dual-status finally (github + gitea).
     #
-    # content-factory and the three CNC triggers below also fire on a push to
+    # The three CNC triggers below also fire on a push to
     # fr-queue/**: the fr merge queue tests each combination there before it
     # lands, so the combination needs the same mirror + tekton/ci as a PR. The
     # mirror keeps the branch name, which the repo's Gitea Actions workflows
@@ -90,38 +90,6 @@ spec:
       template:
         ref: hum-ci-github-template
 
-    - name: agentic-stoa-content-factory-pr
-      interceptors:
-        - name: github
-          ref: {name: github, kind: ClusterInterceptor}
-          params:
-            - name: secretRef
-              value:
-                secretName: stoa-github-webhook-secret
-                secretKey: secret
-            - name: eventTypes
-              value: ["pull_request", "push"]
-        - name: cel
-          ref: {name: cel, kind: ClusterInterceptor}
-          params:
-            - name: filter
-              value: >-
-                body.repository.full_name == 'agentic-stoa/content-factory' &&
-                (has(body.pull_request)
-                ? body.action in ['opened', 'synchronize', 'reopened']
-                : body.ref.startsWith('refs/heads/fr-queue/') && !body.deleted)
-            - name: overlays
-              value:
-                - {key: sha, expression: "has(body.pull_request) ? body.pull_request.head.sha : body.after"}
-                - {key: ref_to, expression: "has(body.pull_request) ? 'refs/heads/sync-pr-' + string(body.pull_request.number) : body.ref"}
-      bindings:
-        - {name: github-repo, value: "agentic-stoa/content-factory", kind: TriggerBinding}
-        - {name: gitea-repo,  value: "agentic-stoa/content-factory", kind: TriggerBinding}
-        - {name: sha,         value: $(extensions.sha), kind: TriggerBinding}
-        - {name: ref-to,      value: $(extensions.ref_to), kind: TriggerBinding}
-      template:
-        ref: content-factory-ci-github-template
-
     - name: agentic-stoa-stoa-blog-pr
       interceptors:
         - name: github
@@ -158,7 +126,6 @@ spec:
     # Tekton CI body: the mirror push of sync-pr-<N> itself triggers their
     # Gitea Actions workflows, so these bind straight to the shared
     # main-sync template (github-pull-sync only, no test-image/command).
-    # flexible-health has no workflows → main-sync only, no PR trigger.
     # ──────────────────────────────────────────────────────────────────
     # Placement data never enters the product pipelines' force-push path.
     # Each signed trigger binds its repo and GitHub App installation statically.
@@ -260,7 +227,7 @@ spec:
     # Gitea's main branch catches up to GitHub's after a PR is merged.
     # `companies` (added 2026-06-04, gh #444) has no CI pipeline — its mirror
     # feeds the live-mirror-sync EventListener (stoa-live-mirror-sync app).
-    # second-brain/hermes-brain/flexible-health (added 2026-07-19) run their
+    # second-brain/hermes-brain (added 2026-07-19) run their
     # CI as Gitea Actions on the mirror, not as Tekton pipelines.
     # `site` (added 2026-07-25) is the www.derio.net source: main-sync only —
     # its Gitea Actions build produces the image, and a separate Gitea push
@@ -282,7 +249,7 @@ spec:
           params:
             - name: filter
               value: >-
-                body.repository.full_name in ['agentic-stoa/hum', 'agentic-stoa/content-factory', 'agentic-stoa/stoa-blog', 'agentic-stoa/companies', 'agentic-stoa/cnc-fr', 'agentic-stoa/cnc-frd', 'agentic-stoa/cnc-fru', 'agentic-stoa/second-brain', 'agentic-stoa/hermes-brain', 'agentic-stoa/flexible-health', 'agentic-stoa/site']
+                body.repository.full_name in ['agentic-stoa/hum', 'agentic-stoa/stoa-blog', 'agentic-stoa/companies', 'agentic-stoa/cnc-fr', 'agentic-stoa/cnc-frd', 'agentic-stoa/cnc-fru', 'agentic-stoa/second-brain', 'agentic-stoa/hermes-brain', 'agentic-stoa/site']
                 && body.ref == 'refs/heads/main'
             - name: overlays
               value:
@@ -731,45 +698,6 @@ spec:
             secret:
               secretName: stoa-bot-ssh-key
               defaultMode: 0600
----
-apiVersion: triggers.tekton.dev/v1beta1
-kind: TriggerTemplate
-metadata:
-  name: content-factory-ci-github-template
-  namespace: tekton-pipelines
-spec:
-  params:
-    - name: github-repo
-    - name: gitea-repo
-    - name: sha
-    - name: ref-to
-  resourcetemplates:
-    - apiVersion: tekton.dev/v1
-      kind: PipelineRun
-      metadata:
-        generateName: content-factory-ci-
-        namespace: tekton-pipelines
-      spec:
-        pipelineRef: {name: content-factory-ci}
-        timeouts: {pipeline: 1h, tasks: 50m, finally: 10m}
-        params:
-          - {name: github-repo, value: $(tt.params.github-repo)}
-          - {name: gitea-repo,  value: $(tt.params.gitea-repo)}
-          - {name: sha,         value: $(tt.params.sha)}
-          - {name: ref-to,      value: $(tt.params.ref-to)}
-        taskRunTemplate:
-          podTemplate:
-            securityContext: {fsGroup: 65534}
-            nodeSelector: {kubernetes.io/hostname: pc-1}
-        workspaces:
-          - name: shared-workspace
-            volumeClaimTemplate:
-              spec:
-                accessModes: [ReadWriteOnce]
-                storageClassName: longhorn-hdd
-                resources: {requests: {storage: 5Gi}}
-          - name: ssh-creds
-            secret: {secretName: stoa-bot-ssh-key, defaultMode: 0600}
 ---
 apiVersion: triggers.tekton.dev/v1beta1
 kind: TriggerTemplate

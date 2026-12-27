@@ -1,10 +1,9 @@
 """Guard: the agentic-stoa mirror trigger set is complete.
 
-All 10 private agentic-stoa repos must be in the main-sync CEL filter, and the
+All 8 private agentic-stoa repos must be in the main-sync CEL filter, and the
 two workflow-bearing repos added by the 2026-07-19 Gitea Actions plan
 (second-brain, hermes-brain) must have PR-time mirror-sync triggers so Gitea
-Actions can fire on sync-pr-N branches. flexible-health has no workflows and
-deliberately gets main-sync only.
+Actions can fire on sync-pr-N branches.
 
 Plan: docs/fr/implemented/plans/2026-07-19-cicd-stoa-mirror-gitea-actions
 """
@@ -18,7 +17,6 @@ EL_GITHUB = REPO_ROOT / "apps/tekton/triggers/eventlistener-github.yaml"
 
 ALL_PRIVATE_REPOS = [
     "hum",
-    "content-factory",
     "stoa-blog",
     "companies",
     "cnc-fr",
@@ -26,7 +24,6 @@ ALL_PRIVATE_REPOS = [
     "cnc-fru",
     "second-brain",
     "hermes-brain",
-    "flexible-health",
 ]
 
 # repos whose PR CI runs as Gitea Actions on the mirror (mirror-sync trigger
@@ -101,9 +98,3 @@ def test_pr_mirror_sync_triggers_for_gitea_actions_repos():
         binding_names = {b["name"] for b in trig.get("bindings", [])}
         assert "test-image" not in binding_names
         assert "test-command" not in binding_names
-
-
-def test_flexible_health_has_no_pr_trigger():
-    assert _trigger("agentic-stoa-flexible-health-pr") is None, (
-        "flexible-health has no workflows — main-sync only by design"
-    )

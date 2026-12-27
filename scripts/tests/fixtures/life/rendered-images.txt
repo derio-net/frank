@@ -44,7 +44,7 @@ ghcr.io/agentic-stoa/cnc-fru:0.7.5
 ghcr.io/agentic-stoa/site:3d7d24d673485a425b5572bf7f132864b685a016
 ghcr.io/aquasecurity/node-collector:0.3.1
 ghcr.io/berriai/litellm-database:main-v1.83.14-stable.patch.1
-ghcr.io/derio-net/blog:1b2b32fe51fd4ff7ef62469556a7a0648f8043dc
+ghcr.io/derio-net/blog:ca2806360bf32448331696cd756fc6fb8ebd4f44
 ghcr.io/derio-net/caddy-cloudflare:2.11.3
 ghcr.io/derio-net/cluster-update-fr:v0.1.1@sha256:17b4dbd584fea9f1712b1b348124f4f6a9acb862a87071a3dd4a8c662c79168d
 ghcr.io/derio-net/comfyui:comfyui-v0.24.0-pt2.10.0-cu128-stoa5
@@ -84,7 +84,6 @@ gitea/act_runner:0.2.13
 headscale/headscale:0.25.1
 infisical/infisical:v0.151.0
 intel/intel-gpu-resource-driver:v0.7.0
-mcr.microsoft.com/playwright:v1.66.0-noble
 mcr.microsoft.com/powershell:nanoserver@sha256:b6d5ff841b78bdf2dfed7550000fd4f3437385b8fa686ec0f010be24777654d6
 mikefarah/yq:4.44.3
 mirror.gcr.io/aquasec/trivy-operator:0.36.1
