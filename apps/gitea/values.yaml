@@ -44,6 +44,21 @@ gitea:
       ENABLED: true
       DEFAULT_INTERVAL: 10m
 
+    # Periodic full `git gc` on every repo. Gitea ships this task OFF, and
+    # without it a dangling packed commit whose parent an incremental prune
+    # removed is never dropped: Gitea's post-sync `git commit-graph write`
+    # then fails on every mirror sync (tekton-bot/frank, ~80x/day from
+    # 2026-11-12). Plain gc (empty ARGS) is the proven repair; it keeps
+    # unreachable objects younger than gc's 2-week expiry in a cruft pack.
+    # The @every interval counts from scheduler start (RUN_AT_START is off),
+    # so a pod restarted more often than every 72h never gc's; Gitea's admin
+    # Monitor > Cron page can run it by hand.
+    # Guard: scripts/tests/test_gitea_git_gc_cron.py.
+    cron.git_gc_repos:
+      ENABLED: true
+      SCHEDULE: "@every 72h"
+      TIMEOUT: 60m
+
     # Gitea Actions — GitHub-Actions-compatible CI on the agentic-stoa mirrors
     # (2026-07-19 cicd plan). The runner ships separately in apps/gitea-runner
     # (own privileged-labeled namespace; this one stays unprivileged).
