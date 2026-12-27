@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: blog
-          image: ghcr.io/derio-net/blog:ca2806360bf32448331696cd756fc6fb8ebd4f44  # updated by CI — do not pin manually
+          image: ghcr.io/derio-net/blog:db0c5d43cb04f88223ca1aab190c0f252c56b00d  # updated by CI — do not pin manually
           ports:
             - name: http
               containerPort: 8080
