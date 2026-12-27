@@ -263,13 +263,6 @@ webhooks:
 
   - forge: github
     scope: repo
-    target: agentic-stoa/content-factory
-    listener: github-listener
-    events: [push, pull_request]
-    serves: [agentic-stoa-content-factory-pr, agentic-stoa-main-sync]
-
-  - forge: github
-    scope: repo
     target: agentic-stoa/stoa-blog
     listener: github-listener
     events: [push, pull_request]
@@ -288,13 +281,6 @@ webhooks:
     listener: github-listener
     events: [push, pull_request]
     serves: [agentic-stoa-hermes-brain-pr, agentic-stoa-main-sync]
-
-  - forge: github
-    scope: repo
-    target: agentic-stoa/flexible-health
-    listener: github-listener
-    events: [push, pull_request]
-    serves: [agentic-stoa-main-sync]
 
   - forge: github
     scope: repo

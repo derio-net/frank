@@ -26,7 +26,7 @@
 # open PR on every PR trigger that writes one) against what Gitea holds. It
 # pushes any ref that has drifted for longer than GRACE_MINUTES. Younger drift
 # still belongs to the webhook path. A repaired ref fires Gitea Actions again.
-# It does NOT re-run a Tekton CI body (the hum/content-factory/stoa-blog test
+# It does NOT re-run a Tekton CI body (the hum/stoa-blog test
 # pipelines, cnc-ci's test task); those need the PR webhook redelivered.
 #
 # The two private CI mirrors also carry fr and fr-config. Either can appear
@@ -513,10 +513,10 @@ spec:
                 # derio-homelab-main-sync, then derio-net-main-sync (guarded)
                 - name: MAIN_REPOS
                   value: >-
-                    agentic-stoa/hum agentic-stoa/content-factory agentic-stoa/stoa-blog
+                    agentic-stoa/hum agentic-stoa/stoa-blog
                     agentic-stoa/companies agentic-stoa/cnc-fr agentic-stoa/cnc-frd
                     agentic-stoa/cnc-fru agentic-stoa/second-brain agentic-stoa/hermes-brain
-                    agentic-stoa/flexible-health agentic-stoa/site
+                    agentic-stoa/site
                     derio-homelab/kid-laptops derio-homelab/proxmox-cluster
                     derio-homelab/omada-controller derio-homelab/homelab
                     derio-homelab/ansible-pihole
@@ -526,7 +526,7 @@ spec:
                 - name: PR_REPOS
                   value: >-
                     agentic-stoa/cnc-fr agentic-stoa/cnc-frd agentic-stoa/cnc-fru
-                    agentic-stoa/content-factory agentic-stoa/hermes-brain agentic-stoa/hum
+                    agentic-stoa/hermes-brain agentic-stoa/hum
                     agentic-stoa/second-brain agentic-stoa/stoa-blog
                     derio-homelab/ansible-pihole derio-homelab/homelab
                     derio-homelab/kid-laptops
@@ -551,10 +551,10 @@ spec:
                 - {name: HOME, value: /tmp/home}
                 - name: MAIN_REPOS
                   value: >-
-                    agentic-stoa/hum agentic-stoa/content-factory agentic-stoa/stoa-blog
+                    agentic-stoa/hum agentic-stoa/stoa-blog
                     agentic-stoa/companies agentic-stoa/cnc-fr agentic-stoa/cnc-frd
                     agentic-stoa/cnc-fru agentic-stoa/second-brain agentic-stoa/hermes-brain
-                    agentic-stoa/flexible-health agentic-stoa/site
+                    agentic-stoa/site
                     derio-homelab/kid-laptops derio-homelab/proxmox-cluster
                     derio-homelab/omada-controller derio-homelab/homelab
                     derio-homelab/ansible-pihole
@@ -563,7 +563,7 @@ spec:
                 - name: PR_REPOS
                   value: >-
                     agentic-stoa/cnc-fr agentic-stoa/cnc-frd agentic-stoa/cnc-fru
-                    agentic-stoa/content-factory agentic-stoa/hermes-brain agentic-stoa/hum
+                    agentic-stoa/hermes-brain agentic-stoa/hum
                     agentic-stoa/second-brain agentic-stoa/stoa-blog
                     derio-homelab/ansible-pihole derio-homelab/homelab
                     derio-homelab/kid-laptops

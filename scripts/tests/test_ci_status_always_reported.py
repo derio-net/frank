@@ -50,7 +50,7 @@ STATUS_TASKS = {"github-status", "gitea-status"}
 
 # Floor for discovery: these MUST be found. More is fine (new CI pipelines
 # inherit every guard below); fewer means discovery broke.
-EXPECTED_CI_PIPELINES = {"cnc-ci", "hum-ci", "content-factory-ci", "stoa-blog-ci", "gitea-ci"}
+EXPECTED_CI_PIPELINES = {"cnc-ci", "hum-ci", "stoa-blog-ci", "gitea-ci"}
 
 MIN_FINALLY_SECONDS = 5 * 60
 

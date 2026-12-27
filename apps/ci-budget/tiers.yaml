@@ -54,7 +54,6 @@ orgs:
     third_party: true        # the monthly report posts counts only, never repo names
     repos:                   # every currently mirrored agentic-stoa repo
       hum:             {tier: gitea-only}
-      content-factory: {tier: gitea-only}
       stoa-blog:       {tier: gitea-only}
       companies:       {tier: gitea-only}
       cnc-fr:          {tier: gitea-only}
@@ -62,5 +61,4 @@ orgs:
       cnc-fru:         {tier: gitea-only}
       second-brain:    {tier: gitea-only}
       hermes-brain:    {tier: gitea-only}
-      flexible-health: {tier: gitea-only}
       site:            {tier: gitea-only}
